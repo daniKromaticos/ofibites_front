@@ -6,6 +6,25 @@ export interface LoginRequest {
 }
 
 /**
+ * Cuerpo del 401 de `POST /auth/login` con credenciales inválidas (T-49). `remainingAttempts` (3, 2 o 1) falta en un
+ * back anterior a T-49a.
+ */
+export interface LoginInvalidCredentialsError {
+  statusCode: 401;
+  message: "Credenciales inválidas";
+  remainingAttempts?: number;
+}
+
+/** Cuerpo del 429 de `POST /auth/login` con la cuenta bloqueada 15 min por intentos fallidos (T-49). */
+export interface LoginAccountLockedError {
+  statusCode: 429;
+  code: "ACCOUNT_LOCKED";
+  message: string;
+  /** ISO 8601 UTC: fin del bloqueo. */
+  lockedUntil: string;
+}
+
+/**
  * Rol de plataforma (`Role` del back). Se toma del enum de `prisma/schema.prisma`, que es lo que
  * devuelve la BD: el enum TS del back (`domain/enums/role.enum.ts`) aún no tiene `FINANCE_ADMIN` ni `KAM`.
  */

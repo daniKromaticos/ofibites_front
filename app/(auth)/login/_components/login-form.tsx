@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useLogin } from "@/domain/hooks/auth";
 import { getPostLoginPath } from "@/domain/models/auth.model";
 import { useAuthHydrated, useAuthStore } from "@/domain/stores";
-import { getApiErrorMessage, isApiError } from "@/shared/utils";
 import {
   AtButton,
   AtInput,
@@ -17,6 +16,8 @@ import {
   MlFormAlert,
 } from "@/ui/atomic";
 
+import { getErrorLogin } from "../_data/errores-login";
+
 import { LoginVariant } from "./login-variant";
 
 const ERROR_ID = "login-error";
@@ -24,23 +25,6 @@ const PASSWORD_HINT = "Revisa las mayúsculas y minúsculas.";
 const SIN_EMPRESA_MESSAGE =
   "Ya no tienes acceso a ninguna empresa activa. Contacta al administrador de tu empresa.";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/** El back responde 401 "Credenciales inválidas" cuando el correo o la contraseña no coinciden. */
-function isCredentialsError(error: unknown): boolean {
-  return (
-    isApiError(error) &&
-    error.statusCode === 401 &&
-    error.message === "Credenciales inválidas"
-  );
-}
-
-/**
- * Resto de 401 ("cuenta no activada", "desactivada", "sin empresa"...): el mensaje del back tal cual, solo en la alerta.
- * Red, 408 y 5xx: mensaje genérico de `getApiErrorMessage`.
- */
-function getLoginErrorMessage(error: unknown): string {
-  return getApiErrorMessage(error, "¡Algo salió mal! Inténtalo de nuevo en un momento.");
-}
 
 interface FieldErrors {
   email?: string;
@@ -67,7 +51,7 @@ interface LoginFormProps {
 export function LoginForm({ variant = "v1" }: LoginFormProps) {
   const router = useRouter();
   const isV2 = variant === "v2";
-  const { mutate: login, isPending, error, reset } = useLogin();
+  const { mutate: login, isPending, error, reset, submittedAt } = useLogin();
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
@@ -87,8 +71,10 @@ export function LoginForm({ variant = "v1" }: LoginFormProps) {
     if (shouldRedirect) router.replace(redirectPath);
   }, [shouldRedirect, redirectPath, router]);
 
-  // Solo un error de credenciales marca los campos; red, 5xx o "cuenta no activada" van solo en la alerta.
-  const credentialsInvalid = isCredentialsError(error);
+  // Solo un error de credenciales marca los campos; bloqueo, red, 5xx o "cuenta no activada" van solo en la alerta.
+  // Los minutos del bloqueo se cuentan desde el envío (`submittedAt`), no en cada render.
+  const loginError = error ? getErrorLogin(error, submittedAt) : null;
+  const credentialsInvalid = loginError?.marcaCampos ?? false;
 
   const clearErrors = (field: keyof FieldErrors) => {
     if (error) reset();
@@ -142,24 +128,17 @@ export function LoginForm({ variant = "v1" }: LoginFormProps) {
       >
         <div className="flex flex-col gap-[19px] w-full">
           {/*
-            Figma 3388:2250 sin el contador de intentos ni el bloqueo: el back no tiene ninguno (T-09).
-            Solo las credenciales marcan los campos; red, 5xx o "cuenta no activada" van solo en la alerta.
+            Figma 3388:2250 con el contador de intentos y el bloqueo de T-49. La alerta se monta de nuevo en cada
+            envío (la mutación limpia el error al empezar), así que `role="alert"` anuncia cada intento.
           */}
-          {!error && signOutReason === "sin-empresa" && (
+          {!loginError && signOutReason === "sin-empresa" && (
             <MlFormAlert title="Cerramos tu sesión.">
               {SIN_EMPRESA_MESSAGE}
             </MlFormAlert>
           )}
-          {error && (
-            <MlFormAlert
-              id={ERROR_ID}
-              title={
-                credentialsInvalid
-                  ? "Ups, el correo o la contraseña no coinciden."
-                  : undefined
-              }
-            >
-              {credentialsInvalid ? undefined : getLoginErrorMessage(error)}
+          {loginError && (
+            <MlFormAlert id={ERROR_ID} title={loginError.title}>
+              {loginError.detail}
             </MlFormAlert>
           )}
 
