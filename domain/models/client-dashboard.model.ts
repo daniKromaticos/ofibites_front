@@ -62,8 +62,6 @@ export const RECOMMENDATION_CATEGORIES = [
   "desayunos",
   "coffee-break",
   "working-lunch",
-  "snacks",
-  "postres",
   "bebidas",
 ] as const;
 export type ClientRecommendationCategory = (typeof RECOMMENDATION_CATEGORIES)[number];
@@ -73,8 +71,6 @@ export const RECOMMENDATION_CATEGORY_LABELS: Record<ClientRecommendationCategory
   desayunos: "Desayunos",
   "coffee-break": "Coffee break",
   "working-lunch": "Working lunch",
-  snacks: "Snacks",
-  postres: "Postres",
   bebidas: "Bebidas",
 };
 
