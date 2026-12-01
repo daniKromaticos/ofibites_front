@@ -14,14 +14,14 @@ export const SAMPLE_NAV_ITEMS: OrAppSidebarItem[] = [
   {
     key: "dashboard",
     label: "Dashboard",
-    description: "Panel de control",
+    description: "Resumen y pedidos en curso",
     href: "/dev/ui#dashboard",
     icon: <Grid3x3 />,
   },
   {
     key: "ordenar",
     label: "Ordenar",
-    description: "Pide comida a la oficina",
+    description: "Propuestas para cada momento del día",
     href: "/dev/ui#ordenar",
     icon: <UtensilsCrossed />,
   },
@@ -35,7 +35,7 @@ export const SAMPLE_NAV_ITEMS: OrAppSidebarItem[] = [
   {
     key: "administracion",
     label: "Administración",
-    description: "Control de usuarios",
+    description: "Usuarios, sedes y datos",
     href: "/dev/ui#administracion",
     icon: <BookOpen />,
   },

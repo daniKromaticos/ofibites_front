@@ -15,7 +15,7 @@ export const RUTA_PERFIL = "/perfil";
 export const NAV_ITEMS_CLIENTE: OrAppSidebarItem[] = [
   { key: "dashboard", label: "Dashboard", description: "Resumen y pedidos en curso", href: RUTA_DASHBOARD, icon: <Grid3x3 /> },
   { key: "ordenar", label: "Ordenar", description: "Propuestas para cada momento del día", href: RUTA_ORDENAR, icon: <UtensilsCrossed /> },
-  { key: "pedidos", label: "Data y consumo", description: "Reportes por sede y departamento", href: RUTA_PEDIDOS, icon: <ReceiptText /> },
+  { key: "pedidos", label: "Data y consumo", description: "Reportes y consumo", href: RUTA_PEDIDOS, icon: <ReceiptText /> },
   {
     key: "administracion",
     label: "Administración",

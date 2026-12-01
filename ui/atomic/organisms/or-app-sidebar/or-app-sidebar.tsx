@@ -17,7 +17,7 @@ import { cn } from "@heroui/react";
 import { LogOut } from "lucide-react";
 
 import { VIEW_TRANSITION_CLASS, VIEW_TRANSITION_NAME } from "@/shared/motion";
-import { AtAvatar, AtButton, AtChip, AtMenuIcon, AtTooltip } from "@/ui/atomic/atoms";
+import { AtAvatar, AtButton, AtMenuIcon, AtTooltip } from "@/ui/atomic/atoms";
 
 import {
   OrAppSidebarDrawerCloseReason,
@@ -40,9 +40,16 @@ const ICON_LIFT = cn(
  * reflowea al abrir. Abrir: 320 ms ease-out. Cerrar: 200 ms ease-in. Con movimiento reducido el recorte
  * cambia al instante y las etiquetas solo se funden.
  *
- * Cada ítem mide 216 px (la tarjeta del activo del Figma) a 10 px del borde y lleva su propio recorte,
- * sincronizado con el del panel: cerrado se ve el cuadrado de 60 px (x 10-70, centrado en el riel), abierto
- * la tarjeta completa. El icono (caja de 36 px a 12 px del borde del ítem, x 22-58) no se mueve nunca.
+ * Cada ítem mide 216 px de ancho (la tarjeta del activo del Figma) a 10 px del borde y lleva su propio recorte,
+ * sincronizado con el del panel: cerrado se ven sus primeros 60 px (x 10-70, centrado en el riel), abierto la
+ * tarjeta completa.
+ *
+ * Cerrado (Figma Dashboard 3000:17294): alto fijo, que no depende del texto: el activo es el cuadrado amarillo de
+ * 60 × 60 (padding 12) y un inactivo, su caja de icono de 36 dentro de un área de 60 × 36 (la del hover), con
+ * 20 px entre ítems. Abierto (captura del usuario, Figma "abierto" 2308:24768): el alto lo da el texto, con la
+ * descripción en una o dos líneas (inactivo 36 o 52, activo 60 o 76), 24 px entre ítems y los inactivos con
+ * 15 px a la izquierda (icono en x 25; el activo, en x 22). El alto, el padding y el gap se animan con el panel
+ * (`interpolate-size` para ir de un alto fijo a `auto`; donde no existe, el alto cambia sin transición).
  */
 function panelTransition(isOpen: boolean) {
   return cn(
@@ -53,23 +60,46 @@ function panelTransition(isOpen: boolean) {
   );
 }
 
-function itemClip(isOpen: boolean) {
-  // Cerrado: el recorte es el cuadrado de 60 × 60 (216 − 156) centrado en vertical (el ítem mide 60 o 76 según
-  // las líneas de la descripción) con su radio de 12 px (`rounded-control`), como el activo del Figma cerrado.
-  // Abierto y con foco de teclado se abren 4 px por cada lado para no cortar el anillo.
+/** Mismo ritmo que el panel, para el recorte, el alto y el padding del ítem (y el color del hover). */
+function itemTransition(isOpen: boolean) {
   return cn(
-    panelTransition(isOpen),
-    isOpen
-      ? "[clip-path:inset(-4px_-4px_-4px_-4px_round_16px)]"
-      : "[clip-path:inset(calc(50%_-_30px)_156px_calc(50%_-_30px)_0px_round_12px)] focus-visible:[clip-path:inset(calc(50%_-_34px)_152px_calc(50%_-_34px)_-4px_round_16px)]",
+    "transition-[clip-path,height,padding,background-color] motion-reduce:transition-none",
+    isOpen ? "duration-(--duration-base) ease-out" : "duration-(--duration-fast) ease-in",
   );
 }
 
-/** Tarjeta del ítem (Figma: activo de 216 × 76, padding 12, radio 12); el alto lo dan icono y texto. */
-const ITEM_BOX =
-  "group flex items-center gap-3 p-3 rounded-control w-[216px] min-h-[60px] text-left transition-colors";
+function itemClip(isOpen: boolean) {
+  // Cerrado: se ven los primeros 60 px de ancho (216 − 156) con el radio de 12 px (`rounded-control`): el
+  // cuadrado de 60 × 60 del activo o el área de 60 × 36 de un inactivo. Abierto y con foco de teclado se abren
+  // 4 px por cada lado para no cortar el anillo.
+  return cn(
+    itemTransition(isOpen),
+    isOpen
+      ? "[clip-path:inset(-4px_-4px_-4px_-4px_round_16px)]"
+      : "[clip-path:inset(0px_156px_0px_0px_round_12px)] focus-visible:[clip-path:inset(-4px_152px_-4px_-4px_round_16px)]",
+  );
+}
 
-/** Caja del icono: 36 × 36, radio 8, icono de 20 px. */
+/**
+ * Caja del ítem: 216 px de ancho y radio 12. Activo: padding 12. Inactivo: sin padding vertical (mide lo que su
+ * contenido) y 12 px a la izquierda cerrado, 15 abierto. Cerrado, alto fijo (60 / 36): el texto, invisible, puede
+ * desbordar sin mover a los vecinos. Abierto, `auto`: lo que pida la descripción.
+ */
+function itemBox(isOpen: boolean, isActive = false) {
+  return cn(
+    "group flex items-center gap-3 rounded-control w-[216px] text-left",
+    isActive ? "p-3" : cn("pr-3", isOpen ? "pl-[15px]" : "pl-3"),
+    isOpen ? "h-auto" : isActive ? "h-[60px]" : "h-9",
+  );
+}
+
+/**
+ * Columna de texto: 128 px, como en el Figma y la captura. Título (14/20) y descripción (12/16), que puede ocupar
+ * dos líneas ("Resumen y pedidos / en curso"): 36 o 52 px.
+ */
+const TEXT_COLUMN = "flex flex-col w-32 min-w-0";
+
+/** Caja del icono: 36 × 36, radio 8, icono de 20 px (Figma). */
 const ICON_BOX =
   "flex justify-center items-center rounded-lg size-9 [&_svg]:size-5 shrink-0";
 
@@ -147,7 +177,7 @@ function SidebarLink({
         onPointerLeave={liberarTooltip}
         onBlur={liberarTooltip}
         className={cn(
-          ITEM_BOX,
+          itemBox(isOpen, isActive),
           isActive ? "bg-nav-active shadow-xs" : "hover:bg-background",
           itemClip(isOpen),
           FOCUS_RING,
@@ -164,14 +194,11 @@ function SidebarLink({
         >
           {item.icon}
         </span>
-        {/*
-         * Siempre montada; cerrada, fuera del árbol accesible (el nombre lo da el aria-label del enlace).
-         * 128 px de ancho, como en el Figma: la descripción corta en dos líneas ("Resumen y pedidos / en curso").
-         */}
+        {/* Siempre montada; cerrada, fuera del árbol accesible (el nombre lo da el aria-label del enlace). */}
         <span
           aria-hidden={isOpen ? undefined : true}
           style={revealDelay(isOpen, index)}
-          className={cn("flex flex-col w-32 min-w-0", revealClass(isOpen))}
+          className={cn(TEXT_COLUMN, revealClass(isOpen))}
         >
           <span
             className={cn(
@@ -206,8 +233,9 @@ interface SidebarSoonItemProps {
 }
 
 /**
- * Ítem sin `href` (sección del Figma aún sin pantalla): mismo aspecto que un inactivo, con el icono atenuado, sin
- * hover y con el chip "Próximamente" bajo la descripción (junto al título no cabe en los 128 px). Es un enlace
+ * Ítem sin `href` (sección del Figma aún sin pantalla): mismo aspecto que un inactivo (título y descripción, sin
+ * atenuar, como en la captura del usuario), sin hover. "Próximamente" va en el nombre accesible y en el tooltip,
+ * no a la vista. Es un enlace
  * deshabilitado (`role="link"` + `aria-disabled`, sin `href` ni acción): enfocable para que el tooltip y el nombre
  * se anuncien, como las opciones "Próximamente" del menú de cuenta. Pulsarlo no navega ni cierra el drawer, y
  * nunca se marca activo.
@@ -219,22 +247,20 @@ function SidebarSoonItem({ item, index, isOpen }: SidebarSoonItemProps) {
         role="link"
         tabIndex={0}
         aria-disabled="true"
-        aria-label={isOpen ? undefined : `${item.label}, Próximamente`}
-        className={cn(ITEM_BOX, "cursor-default", itemClip(isOpen), FOCUS_RING)}
+        // Abierto o cerrado, el nombre avisa de que aún no hay pantalla (el texto visible no lo dice).
+        aria-label={`${item.label}, Próximamente`}
+        className={cn(itemBox(isOpen), "cursor-default", itemClip(isOpen), FOCUS_RING)}
       >
-        <span aria-hidden="true" className={cn(ICON_BOX, "bg-nav-icon-bg text-primary opacity-50")}>
+        <span aria-hidden="true" className={cn(ICON_BOX, "bg-nav-icon-bg text-primary")}>
           {item.icon}
         </span>
-        {/* Abierto, el nombre sale del contenido ("Facturas Facturas y pagos Próximamente"). */}
         <span
-          aria-hidden={isOpen ? undefined : true}
+          aria-hidden="true"
           style={revealDelay(isOpen, index)}
-          className={cn("flex flex-col items-start w-32 min-w-0", revealClass(isOpen))}
+          className={cn(TEXT_COLUMN, revealClass(isOpen))}
         >
-          <span className="w-full font-semibold text-muted text-sm truncate leading-5">{item.label}</span>
-          {/* Los espacios separan las palabras en el nombre accesible. */}{" "}
-          {item.description && <span className="text-subtle text-xs leading-4">{item.description}</span>}{" "}
-          <AtChip classNames={{ base: "mt-1 shrink-0" }}>Próximamente</AtChip>
+          <span className="font-semibold text-muted text-sm truncate leading-5">{item.label}</span>
+          {item.description && <span className="text-muted text-xs leading-4">{item.description}</span>}
         </span>
       </span>
     </AtTooltip>
@@ -248,7 +274,7 @@ interface LogoutButtonProps {
   onLogout: () => void;
 }
 
-/** Mismo aspecto que un ítem inactivo del menú, con una sola línea (60 px de alto): es una acción, no una sección. */
+/** Mismo aspecto que un ítem inactivo del menú (36 px de alto), con una sola línea: es una acción, no una sección. */
 function LogoutButton({
   index,
   isOpen,
@@ -266,7 +292,7 @@ function LogoutButton({
         aria-disabled={isLoggingOut || undefined}
         aria-label={isOpen ? undefined : label}
         className={cn(
-          ITEM_BOX,
+          itemBox(isOpen),
           "hover:bg-background text-muted",
           itemClip(isOpen),
           isLoggingOut && "cursor-wait opacity-70",
@@ -371,10 +397,9 @@ function SidebarPanel({
   return (
     <>
       {/*
-       * Figma: 40 px entre la cabecera y el primer ítem visible. Aquí, 22 px hasta la caja del ítem (que lleva
-       * 12 px de padding) desde el botón de menú (que deja 6 px bajo su icono): 6 + 22 + 12 = 40.
+       * Figma: 40 px del icono de menú al primer ítem (y 145). El botón de menú deja 6 px bajo su icono: 6 + 34 = 40.
        */}
-      <div className="flex flex-col gap-[22px] w-full shrink-0">
+      <div className="flex flex-col gap-[34px] w-full shrink-0">
         {/* Logo (33 px) y botón de menú de 32 px: 14 + 6 de su padding = los 20 px del Figma hasta el icono. */}
         <div className="flex flex-col items-start gap-3.5">
           <Link
@@ -405,11 +430,18 @@ function SidebarPanel({
 
         <nav id={navId} aria-label="Principal" className="px-2.5 w-full">
           {/*
-           * Figma: ~21 px entre ítems. Con la caja de 12 px de padding (para el hover y el activo), 4 px entre
-           * cajas dan 28 px entre textos y 16 px entre la tarjeta activa y el texto vecino. Sustituye a los ítems
-           * compactos de 48 px de T-35; si no caben, el panel hace scroll.
+           * 20 px entre ítems cerrado (Figma) y 24 abierto (captura del usuario). Si no caben, el panel hace scroll.
+           * `interpolate-size` deja animar el alto de los ítems hasta `auto`.
            */}
-          <ul className="flex flex-col gap-1">
+          <ul
+            className={cn(
+              "flex flex-col [interpolate-size:allow-keywords]",
+              "transition-[gap] motion-reduce:transition-none",
+              isOpen
+                ? "gap-6 duration-(--duration-base) ease-out"
+                : "gap-5 duration-(--duration-fast) ease-in",
+            )}
+          >
             {items.map((item, index) => (
               <li key={item.key}>
                 <SidebarLink
@@ -438,7 +470,29 @@ function SidebarPanel({
         )}
 
         {user && (
-          <div className="flex items-center gap-[15px] px-5 py-4 border-border-subtle border-t w-full h-[84px] shrink-0">
+          /*
+           * Cerrado (Figma): avatar centrado en el riel (x 20) y separador a todo el ancho. Abierto (captura del
+           * usuario y Figma "abierto"): avatar en x 30 y separador con 10 px a cada lado. Se mueven con el panel.
+           */
+          <div
+            className={cn(
+              "relative flex items-center gap-[15px] pr-5 py-4 w-full h-[84px] shrink-0",
+              "transition-[padding] motion-reduce:transition-none",
+              isOpen
+                ? "pl-[30px] duration-(--duration-base) ease-out"
+                : "pl-5 duration-(--duration-fast) ease-in",
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "top-0 absolute bg-border-subtle h-px",
+                "transition-[left,right] motion-reduce:transition-none",
+                isOpen
+                  ? "inset-x-2.5 duration-(--duration-base) ease-out"
+                  : "inset-x-0 duration-(--duration-fast) ease-in",
+              )}
+            />
             {/* Abierto, el nombre se lee al lado: el avatar no lo repite. */}
             <AtAvatar
               src={user.avatarSrc}
@@ -608,12 +662,17 @@ export function OrAppSidebar({
       data-tour={tourId}
       className={cn("z-30 relative md:w-20 h-full shrink-0", className)}
     >
-      {/* Borde del riel cerrado; abierto, el borde es el del panel (a 304 px). */}
+      {/*
+       * Borde del riel cerrado; abierto, el borde es el del panel (a 304 px). Va encima del panel, así que al
+       * cerrar no aparece hasta que el recorte termina (200 ms): antes se pintaba al instante y, durante el cierre,
+       * cruzaba el panel aún abierto como una línea clara sobre la tarjeta activa. Al abrir se va al instante.
+       */}
       <span
         aria-hidden="true"
         className={cn(
           "hidden md:block left-[79px] z-10 absolute inset-y-0 bg-border-subtle w-px pointer-events-none",
-          isOpen ? "opacity-0" : "opacity-100",
+          "transition-opacity duration-0 motion-reduce:transition-none",
+          isOpen ? "opacity-0 delay-0" : "opacity-100 delay-(--duration-fast)",
         )}
       />
       <aside
@@ -646,7 +705,8 @@ export function OrAppSidebar({
               aria-controls={navId}
               onPress={onToggle}
             >
-              <AtMenuIcon isOpen={isOpen} />
+              {/* Captura del usuario: abierto sigue siendo ☰ (el estado lo anuncian aria-label y aria-expanded). */}
+              <AtMenuIcon />
             </AtButton>
           }
         />
