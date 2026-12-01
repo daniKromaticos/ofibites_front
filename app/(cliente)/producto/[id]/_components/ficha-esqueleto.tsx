@@ -10,9 +10,13 @@ export function FichaEsqueleto() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,585fr)_minmax(0,681fr)] lg:items-start xl:gap-[29px]">
         <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[72px_minmax(0,1fr)] lg:gap-4 xl:grid-cols-[92px_minmax(0,1fr)] xl:gap-[19px]">
           <AtSkeleton className="aspect-[4/3] w-full rounded-card sm:aspect-[16/11] lg:order-2 lg:aspect-[474/544]" />
-          <div className="flex gap-2 p-1 lg:order-1 lg:flex-col">
-            {Array.from({ length: 4 }, (_, i) => (
-              <AtSkeleton key={i} className="aspect-[92/102] w-[72px] shrink-0 rounded-[6px] lg:w-full xl:w-[92px]" />
+          {/* Como la galería: 5 miniaturas; en lg reparten el alto de la foto (mismo top y bottom, gap de 8 px). */}
+          <div className="flex gap-2 p-1 lg:order-1 lg:flex-col lg:p-0">
+            {Array.from({ length: 5 }, (_, i) => (
+              <AtSkeleton
+                key={i}
+                className="aspect-[92/102] w-[72px] shrink-0 rounded-[6px] lg:aspect-auto lg:w-full lg:flex-1"
+              />
             ))}
           </div>
         </div>
