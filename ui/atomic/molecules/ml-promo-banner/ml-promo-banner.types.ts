@@ -3,8 +3,9 @@ export type MlPromoBannerVariant = "main" | "secondary" | "hero";
 export interface MlPromoBannerProps {
   /**
    * `main`: banner grande del Dashboard (h307, display 53). `secondary`: banner de categoría (h188, h2 35).
-   * `hero`: cabecera de una sección (Ordenar, h266, display 73 en xl): `imageSrc` es el fondo ya compuesto
-   * (foto y decoración, Figma 3067:17606), anclado a la derecha; por debajo de `lg` solo queda el texto.
+   * `hero`: cabecera de una sección (Ordenar): `imageSrc` es el fondo ya compuesto (foto y decoración) y desde
+   * `lg` el banner toma su proporción 2590:532, con el título en una línea y CTA opcional; por debajo de `lg`
+   * solo queda el texto sobre `surface-sand`.
    */
   variant?: MlPromoBannerVariant;
   title: string;
@@ -16,7 +17,7 @@ export interface MlPromoBannerProps {
   imagePosition?: "start" | "end";
   /** Nivel del título dentro de la página. Por defecto 2. */
   headingLevel?: 1 | 2 | 3;
-  /** Texto del CTA (botón en `main`; con `href`, texto del enlace de `secondary`). Sin `ctaLabel` no se pinta el botón. */
+  /** Texto del CTA (botón en `main` y `hero`; con `href`, texto del enlace de `secondary`). Sin `ctaLabel` no se pinta el botón. */
   ctaLabel?: string;
   onCtaPress?: () => void;
   /** Si se pasa, el CTA es un enlace. */

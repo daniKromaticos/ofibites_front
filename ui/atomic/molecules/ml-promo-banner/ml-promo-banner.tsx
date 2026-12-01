@@ -115,6 +115,30 @@ const IMAGE_HOVER_BLEED = {
   zoom: IMAGE_HOVER.zoom,
 } as const;
 
+/** CTA de los banners: píldora `primary` de 184 px (Figma, "Ordenar ahora"). Con `href` es un enlace. */
+function PromoCta({
+  label,
+  href,
+  onPress,
+  className,
+}: {
+  label: string;
+  href?: string;
+  onPress?: () => void;
+  className?: string;
+}) {
+  const ctaClassName = cn("w-[184px] max-w-full", className);
+  return href ? (
+    <AtButton as={Link} href={href} size="sm" className={ctaClassName}>
+      {label}
+    </AtButton>
+  ) : (
+    <AtButton size="sm" className={ctaClassName} onPress={onPress}>
+      {label}
+    </AtButton>
+  );
+}
+
 export function MlPromoBanner({
   variant = "main",
   title,
@@ -142,6 +166,9 @@ export function MlPromoBanner({
         imageSrc={imageSrc}
         imageAlt={imageAlt}
         headingLevel={headingLevel}
+        ctaLabel={ctaLabel}
+        onCtaPress={onCtaPress}
+        ctaHref={ctaHref}
         className={className}
       />
     );
@@ -170,9 +197,11 @@ export function MlPromoBanner({
 }
 
 /**
- * Cabecera de sección (Ordenar, Figma 3067:17606): el fondo es la composición del Figma (decoración a la
- * izquierda, croissant y hojas a la derecha) anclada a la derecha; el texto ocupa la parte lisa. Por debajo de
- * `lg` la foto taparía el texto: solo queda el fondo `surface-sand`. Sin CTA: es la portada del catálogo.
+ * Cabecera de sección (Ordenar): el fondo es la composición ya montada (decoración a la izquierda, croissant y
+ * hojas a la derecha) y desde `lg` el banner toma su proporción (2590 × 532), así la foto no se recorta y el
+ * texto cae siempre en la parte lisa. Medidas en `cqw` (ancho del banner; referencia del usuario 2026-12-01):
+ * el texto empieza al 11,2 % y el título ocupa ~48 % en una línea. Por debajo de `lg` la foto taparía el
+ * texto: solo queda el fondo `surface-sand` y el título puede partirse en dos líneas.
  */
 function HeroBanner({
   title,
@@ -180,15 +209,21 @@ function HeroBanner({
   imageSrc,
   imageAlt,
   headingLevel = 2,
+  ctaLabel,
+  onCtaPress,
+  ctaHref,
   className,
-}: Pick<MlPromoBannerProps, "title" | "subtitle" | "imageSrc" | "imageAlt" | "headingLevel" | "className">) {
+}: Pick<
+  MlPromoBannerProps,
+  "title" | "subtitle" | "imageSrc" | "imageAlt" | "headingLevel" | "ctaLabel" | "onCtaPress" | "ctaHref" | "className"
+>) {
   const Heading = `h${headingLevel}` as const;
 
   return (
     <section
       className={cn(
-        "group/banner relative isolate flex w-full items-center overflow-hidden rounded-card bg-surface-sand",
-        "lg:min-h-[266px]",
+        "@container group/banner relative isolate flex w-full items-center overflow-hidden rounded-card bg-surface-sand",
+        "lg:aspect-[2590/532]",
         className,
       )}
     >
@@ -207,20 +242,23 @@ function HeroBanner({
           )}
         />
       </div>
-      {/* En el Figma (1295 px de banner) el texto empieza a 178 px: 13,75 % del ancho, para que escale. */}
-      <div className="flex max-w-[560px] flex-col gap-4 px-6 py-8 sm:px-10 lg:max-w-[52%] lg:px-[57px] lg:py-10 xl:max-w-[700px] xl:gap-[18px] xl:pl-[13.75%] xl:pr-6">
+      <div className="flex max-w-[560px] flex-col items-start px-6 py-8 sm:px-10 lg:max-w-[62%] lg:py-4 lg:pl-[11.2%] lg:pr-0">
         <Heading
           className={cn(
             "text-balance font-display font-black text-brand tracking-[-0.04em]",
-            "text-[41px] leading-[42px] md:text-[53px] md:leading-[52px] xl:text-[73px] xl:leading-[62px]",
+            "text-[34px] leading-[38px] md:text-[41px] md:leading-[44px]",
+            "lg:whitespace-nowrap lg:text-[clamp(32px,4.15cqw,60px)] lg:leading-[1.05]",
           )}
         >
           {title}
         </Heading>
         {subtitle && (
-          <p className="max-w-[430px] text-pretty text-sm font-semibold leading-[21px] text-foreground md:text-base">
+          <p className="mt-2 text-pretty text-sm font-semibold leading-[21px] text-foreground md:text-base lg:mt-[0.9cqw]">
             {subtitle}
           </p>
+        )}
+        {ctaLabel && (
+          <PromoCta label={ctaLabel} href={ctaHref} onPress={onCtaPress} className="mt-5 lg:mt-[1.9cqw]" />
         )}
       </div>
     </section>
@@ -257,19 +295,11 @@ function PromoBanner({
 
   // Entrada escalonada al cambiar de diapositiva: título 0 ms, subtítulo 80 ms, CTA 160 ms.
   const enter = (delayClass?: string) => (animateEntrance ? cn("ofi-slide-up", delayClass) : undefined);
-  const ctaClassName = cn("w-[184px] max-w-full", enter("[animation-delay:160ms]"));
+  const ctaClassName = enter("[animation-delay:160ms]");
 
-  const cta = ctaLabel
-    ? ctaHref ? (
-      <AtButton as={Link} href={ctaHref} size="sm" className={ctaClassName}>
-        {ctaLabel}
-      </AtButton>
-    ) : (
-      <AtButton size="sm" className={ctaClassName} onPress={onCtaPress}>
-        {ctaLabel}
-      </AtButton>
-    )
-    : null;
+  const cta = ctaLabel ? (
+    <PromoCta label={ctaLabel} href={ctaHref} onPress={onCtaPress} className={ctaClassName} />
+  ) : null;
 
   // Secundario con `href`: la card entera es un enlace y muestra "Explorar" al pasar o enfocar.
   const isLink = !isMain && Boolean(href);
