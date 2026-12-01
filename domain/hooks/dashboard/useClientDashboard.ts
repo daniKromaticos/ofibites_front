@@ -61,7 +61,7 @@ async function soloConImagenRecorte(
  * Compone el Dashboard con los endpoints existentes (no hay uno propio), todo en paralelo:
  * - promociones: `GET /banners?section=home-carousel&active=true` (público).
  * - recomendaciones: `GET /catalog?section=` de cada sección de `RECOMMENDATION_SECTIONS` (desayunos,
- *   coffee-break, bebidas, working-lunch, snacks y postres), solo los de imagen recortada. Qué se pinta lo decide
+ *   coffee-break, bebidas y working-lunch; snacks y postres están inactivas desde 2026-12-01), solo los de imagen recortada. Qué se pinta lo decide
  *   la pantalla con las preferencias del equipo (`useTeamPreferences` + `toRecommendationView`).
  * - pedidos: `GET /orders` (con `X-Company-Id`), nombrados con el catálogo y las direcciones de la empresa.
  * Sin empresa activa, sin pedidos. El usuario sale de la sesión.
