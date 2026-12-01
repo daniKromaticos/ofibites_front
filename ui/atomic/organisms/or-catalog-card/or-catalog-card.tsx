@@ -78,7 +78,7 @@ export function OrCatalogCard({
             {name}
           </Heading>
           {description && <p className="line-clamp-2 text-xs leading-[18px] text-foreground">{description}</p>}
-          <p className="mt-1 text-[15px] font-bold tabular-nums text-primary">{priceLabel}</p>
+          {priceLabel && <p className="mt-1 text-[15px] font-bold tabular-nums text-primary">{priceLabel}</p>}
         </div>
         <Link
           href={href}
@@ -86,7 +86,9 @@ export function OrCatalogCard({
           className={cn(
             "flex size-[50px] shrink-0 items-center justify-center rounded-[6px] bg-primary text-primary-foreground",
             "transition-[background-color,scale] duration-(--duration-instant) ease-out",
-            "group-hover:bg-brand active:scale-95",
+            // Encoge solo al pulsar el icono: con `active:` el `scale` también saltaba al pulsar el `after:`, el enlace
+            // pasaba a ser su bloque contenedor, el `after:` se encogía al botón y el clic fuera del "+" no navegaba.
+            "group-hover:bg-brand has-[span:active]:scale-95",
             "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
             // Toda la card es zona de clic del enlace.
             "after:absolute after:inset-0 after:rounded-card after:content-['']",
