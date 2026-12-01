@@ -1,11 +1,10 @@
 import { CatalogItem } from "@/domain/types";
-import { formatPriceRange } from "@/shared/utils";
 import { MlCarouselRow, OrCatalogCard } from "@/ui/atomic";
 
 import { IMAGEN_PRODUCTO_POR_DEFECTO } from "../../../_data/imagenes";
 import { rutaProducto } from "../../../_navegacion";
 
-/** "Nuestra recomendación para ti" (Figma 3151:2767): fila deslizable de cards del catálogo con flechas. */
+/** "Nuestra recomendación para ti" (Figma 3151:2767): fila deslizable de cards del catálogo con flechas, sin precio. */
 export function RecomendacionesFicha({ items }: { items: CatalogItem[] }) {
   return (
     <section aria-labelledby="ficha-recomendaciones" className="flex flex-col gap-6 xl:gap-[37px]">
@@ -26,7 +25,6 @@ export function RecomendacionesFicha({ items }: { items: CatalogItem[] }) {
             // La foto es ilustrativa: el nombre ya dice qué es.
             imageSrc={item.image ?? IMAGEN_PRODUCTO_POR_DEFECTO}
             imageAlt=""
-            priceLabel={formatPriceRange(item.priceFrom, item.priceTo)}
             href={rutaProducto(item.id, item.kind)}
             isFeatured={item.isFeatured}
             isOnSale={item.isOnSale}
