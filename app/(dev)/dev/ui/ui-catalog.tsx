@@ -411,6 +411,17 @@ export function UiCatalog() {
         <Specimen label="Principal (main)">
           <MlPromoBanner {...SAMPLE_MAIN_BANNER} />
         </Specimen>
+        <Specimen label="Cabecera de sección (hero, Ordenar)">
+          <MlPromoBanner
+            variant="hero"
+            title="Coffee Break Box premium"
+            subtitle="Elige la combinación ideal para las reuniones, eventos y pausas de tu equipo."
+            imageSrc="/images/banners/ordenar-principal.png"
+            imageAlt=""
+            ctaLabel="Pedir ahora"
+            onCtaPress={() => undefined}
+          />
+        </Specimen>
         <div className="grid gap-[29px] lg:grid-cols-2">
           <Specimen label="Secundario (imagen al inicio)">
             <MlPromoBanner variant="secondary" {...SAMPLE_SECONDARY_BANNER} />

@@ -236,14 +236,19 @@ export function OrdenarCatalogo({ estadoQa }: OrdenarCatalogoProps) {
     actualizar(SIN_FILTROS);
   };
 
-  const irAPagina = (pagina: number) => {
-    actualizar({ pagina });
+  /** Lleva a los resultados (scroll suave salvo movimiento reducido) y deja el foco en su encabezado. */
+  const irAResultados = () => {
     resultadosRef.current?.scrollIntoView({
       block: "start",
       behavior: prefiereMovimientoReducido() ? "auto" : "smooth",
     });
     // El foco pasa al inicio de los resultados (sin otro scroll) para seguir leyendo desde ahí.
     productosTituloRef.current?.focus({ preventScroll: true });
+  };
+
+  const irAPagina = (pagina: number) => {
+    actualizar({ pagina });
+    irAResultados();
   };
 
   const abrirPanel = () => {
@@ -383,6 +388,9 @@ export function OrdenarCatalogo({ estadoQa }: OrdenarCatalogoProps) {
         subtitle="Elige la combinación ideal para las reuniones, eventos y pausas de tu equipo."
         imageSrc="/images/banners/ordenar-principal.png"
         imageAlt=""
+        // Ya estamos en el catálogo: el CTA baja a los resultados de esta misma página.
+        ctaLabel="Pedir ahora"
+        onCtaPress={irAResultados}
       />
 
       {/* Sin datos por un error, la sección no se pinta (el error y "Reintentar" van en los resultados). */}
