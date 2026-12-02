@@ -15,7 +15,7 @@ export const RUTA_PERFIL = "/perfil";
 export const NAV_ITEMS_CLIENTE: OrAppSidebarItem[] = [
   { key: "dashboard", label: "Dashboard", description: "Resumen y pedidos en curso", href: RUTA_DASHBOARD, icon: <Grid3x3 /> },
   { key: "ordenar", label: "Ordenar", description: "Propuestas para cada momento del día", href: RUTA_ORDENAR, icon: <UtensilsCrossed /> },
-  { key: "pedidos", label: "Data y consumo", description: "Reportes y consumo", href: RUTA_PEDIDOS, icon: <ReceiptText /> },
+  { key: "pedidos", label: "Pedidos", description: "Historial por sede y departamento", href: RUTA_PEDIDOS, icon: <ReceiptText /> },
   {
     key: "administracion",
     label: "Administración",
@@ -156,7 +156,7 @@ export interface PaginaCliente {
  * su `href` salvo que tenga entrada propia (gana la más larga).
  */
 export const PAGINAS_CLIENTE: PaginaCliente[] = [
-  // "Data y consumo" (/pedidos) y "Administración" ya salen de NAV_ITEMS_CLIENTE (sidebar); sus h1 propios ("Pedidos
+  // "Pedidos" (/pedidos) y "Administración" ya salen de NAV_ITEMS_CLIENTE (sidebar); sus h1 propios ("Pedidos
   // realizados", "Añadir usuario"...) y las rutas hijas (`/pedidos/<id>`, `/administracion/<id>`) heredan
   // este título: mismo patrón que `/checkout/confirmado/<id>` con "Checkout".
   // Los ítems "Próximamente" (sin `href`) no tienen página: no entran.

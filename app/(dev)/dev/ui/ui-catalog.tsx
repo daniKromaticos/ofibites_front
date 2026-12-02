@@ -100,7 +100,7 @@ const PASSWORD_SAMPLES = ["", "ofibites", "Ofibites2026", "Ofibit3#", "Ofibites2
 const ACTIVE_VARIANTS: { label: string; key?: string }[] = [
   { label: "Dashboard", key: "dashboard" },
   { label: "Ordenar", key: "ordenar" },
-  { label: "Data y consumo", key: "pedidos" },
+  { label: "Pedidos", key: "pedidos" },
   { label: "Administración", key: "administracion" },
   { label: "Sin selección" },
 ];
