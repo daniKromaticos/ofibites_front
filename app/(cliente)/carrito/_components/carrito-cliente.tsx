@@ -45,7 +45,7 @@ import { LineaCarrito } from "./linea-carrito";
 
 const CHECKOUT_NOTE_ID = "carrito-checkout-nota";
 
-/** Avisos bajo "Continuar" (Figma 3339:13048, textos de T-39): lo destacado en negrita y el resto en gris. */
+/** Avisos bajo "Continuar" (Figma 3339:13048, textos de T-39): todo en `primary`; el título (hasta el punto) en 600. */
 const AVISOS_CHECKOUT = [
   {
     titulo: "Formas de pago.",
@@ -59,10 +59,10 @@ function AvisosCheckout() {
   return (
     <ul className="flex flex-col gap-3 border-t border-surface-sand/70 pt-4">
       {AVISOS_CHECKOUT.map((aviso) => (
-        <li key={aviso.titulo} className="flex items-start gap-2 text-[11px] leading-4 text-muted">
+        <li key={aviso.titulo} className="flex items-start gap-2 text-[11px] font-normal leading-4 text-primary">
           <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand" />
           <span>
-            <strong className="font-semibold text-foreground">{aviso.titulo}</strong> {aviso.texto}
+            <strong className="font-semibold">{aviso.titulo}</strong> {aviso.texto}
           </span>
         </li>
       ))}
@@ -453,7 +453,7 @@ export function CarritoCliente() {
           isUpdating={isRecalculando}
           className="lg:sticky lg:top-0"
         >
-          <p className="-mt-2 text-right text-[11px] leading-4 text-secondary-600">
+          <p className="-mt-2 text-right text-[11px] leading-4 text-brand-caption">
             Referencia según la tasa BCV. El monto final en bolívares se calcula el día del pago.
           </p>
           <EnvioGratis summary={cart.summary} />
