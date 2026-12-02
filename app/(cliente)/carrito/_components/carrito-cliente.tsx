@@ -492,11 +492,11 @@ export function CarritoCliente() {
         lineCount={cart && !isUnavailable ? lines.length : undefined}
         enEspera={Boolean(cart?.invoiceAlert?.blocksCheckout)}
       />
-      <p className="flex items-center gap-2.5 rounded-control bg-content1 px-4 py-3 text-xs leading-5 text-muted sm:px-5">
+      <p className="flex items-center gap-2.5 rounded-control bg-content1 px-4 py-3 text-xs font-normal leading-5 sm:px-5">
         <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />
         <span>
-          Recibimos pedidos hasta las{" "}
-          <strong className="font-semibold text-secondary-600">3:00 p. m. del día anterior</strong> a la entrega.
+          <span className="text-accent">Recibimos pedidos hasta las 3:00 p. m.</span>{" "}
+          <span className="text-brand">del día anterior a la entrega.</span>
         </span>
       </p>
       {!isUnavailable &&
