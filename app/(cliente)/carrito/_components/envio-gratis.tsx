@@ -31,8 +31,10 @@ export function EnvioGratis({ summary }: { summary: CartSummary }) {
       <p aria-live="polite" className="text-[13px] leading-5 text-foreground">
         {alcanzado ? (
           <>
-            <strong className="font-semibold text-secondary-600">¡Envío sin costo!</strong> Superaste los{" "}
-            {formatPrice(umbral)} en pedidos dentro de Caracas.
+            <span className="font-normal text-brand">¡Envío sin costo!</span>{" "}
+            <strong className="font-bold text-accent">
+              Superaste los {formatPrice(umbral)} en pedidos dentro de Caracas.
+            </strong>
           </>
         ) : (
           <>

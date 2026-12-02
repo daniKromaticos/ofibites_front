@@ -37,7 +37,8 @@ export function OrOrderSummary({
       aria-busy={isUpdating || undefined}
       className={cn("flex flex-col rounded-card bg-content1 p-5 sm:p-6", className)}
     >
-      <div className={cn("flex flex-col gap-0.5", esPedido ? "pb-2" : "border-b border-border-subtle pb-4")}>
+      {/* Sin separador bajo la cabecera (título + "Entrega en"): la lista o las filas que siguen ya traen su py-4. */}
+      <div className={cn("flex flex-col gap-0.5", esPedido && "pb-2")}>
         <h2 id={titleId} className="font-display text-xl font-bold leading-7 text-foreground">
           {title}
         </h2>
@@ -45,10 +46,10 @@ export function OrOrderSummary({
         {subtitle && <p className="text-xs leading-5 text-brand">{subtitle}</p>}
       </div>
 
-      {header && <div className="border-b border-border-subtle py-4">{header}</div>}
+      {header && <div className="border-b border-surface-sand py-4">{header}</div>}
 
       {lines.length > 0 && (
-        <ul aria-label="Productos" className="flex flex-col gap-3.5 border-b border-border-subtle py-4">
+        <ul aria-label="Productos" className="flex flex-col gap-3.5 border-b border-surface-sand py-4">
           {lines.map((line) => (
             <li key={line.id} className="flex items-center gap-3">
               <span className="relative size-9 shrink-0 overflow-hidden rounded-md bg-surface-sand">
@@ -70,12 +71,18 @@ export function OrOrderSummary({
       <dl
         className={cn(
           "flex flex-col border-b text-[13px] leading-5",
-          esPedido ? "gap-2.5 border-surface-sand pb-4 pt-2" : "gap-2 border-border-subtle py-4",
+          esPedido ? "gap-2.5 border-surface-sand pb-4 pt-2" : "gap-2 border-surface-sand py-4",
         )}
       >
         {rows.map((row) => (
           <div key={row.label} className="flex items-baseline justify-between gap-4">
-            <dt className={esPedido ? "text-placeholder" : "text-foreground"}>{row.label}</dt>
+            <dt
+              className={
+                esPedido ? "text-placeholder" : "font-sans text-[15px] font-normal leading-none text-primary/70"
+              }
+            >
+              {row.label}
+            </dt>
             <dd
               className={cn(
                 "tabular-nums",
@@ -84,7 +91,7 @@ export function OrOrderSummary({
                 isUpdating
                   ? "ofi-busy text-muted delay-(--busy-delay)"
                   : row.isHighlighted
-                    ? "text-secondary-600"
+                    ? "text-accent"
                     : "text-foreground",
               )}
             >
@@ -98,7 +105,7 @@ export function OrOrderSummary({
         <dt className={cn("font-semibold text-foreground", esPedido ? "text-sm" : "text-[15px]")}>Total</dt>
         <dd
           className={cn(
-            "font-bold tracking-[-0.01em] tabular-nums",
+            "font-black tracking-[-0.01em] tabular-nums",
             valorAtenuado,
             isUpdating ? "ofi-busy text-muted delay-(--busy-delay)" : "text-foreground",
             esPedido ? "text-[22px] leading-7" : "text-[26px] leading-8",
