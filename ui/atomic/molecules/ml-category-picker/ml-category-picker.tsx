@@ -105,7 +105,9 @@ export function MlCategoryPicker<T extends string>({
         aria-label={label}
         className={cn(
           // Cards de al menos 188 px que crecen para repartir el ancho; si no caben, la fila se desplaza.
-          "flex snap-x gap-4 overflow-x-auto py-1 [scrollbar-width:none]",
+          // `overflow-x-auto` recorta también en vertical: 12 px arriba y abajo para la sombra del hover
+          // (`shadow-lift` baja 12 px y la card sube 2), compensados con margen negativo (el hueco visible sigue en 4).
+          "-my-2 flex snap-x gap-4 overflow-x-auto py-3 [scrollbar-width:none]",
           className,
         )}
       >
