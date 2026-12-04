@@ -94,10 +94,11 @@ function itemBox(isOpen: boolean, isActive = false) {
 }
 
 /**
- * Columna de texto: 128 px, como en el Figma y la captura. Título (14/20) y descripción (12/16), que puede ocupar
- * dos líneas ("Resumen y pedidos / en curso"): 36 o 52 px.
+ * Columna de texto: 140 px (el Figma dice 128, pero "Historial de pedidos por sede y departamento" necesita
+ * 136 px para quedarse en dos líneas; 141 es lo máximo que cabe en el ítem de 216 sin padding, icono ni gap).
+ * Título (14/20) y descripción (12/16), que puede ocupar dos líneas ("Resumen y pedidos / en curso"): 36 o 52 px.
  */
-const TEXT_COLUMN = "flex flex-col w-32 min-w-0";
+const TEXT_COLUMN = "flex flex-col w-[140px] min-w-0";
 
 /** Caja del icono: 36 × 36, radio 8, icono de 20 px (Figma). */
 const ICON_BOX =
