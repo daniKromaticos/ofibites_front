@@ -7,4 +7,6 @@ export * from "./focus";
 export * from "./image";
 export * from "./money";
 export * from "./password";
+export * from "./phone";
+export * from "./rif";
 export * from "./storage";

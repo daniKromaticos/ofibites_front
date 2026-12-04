@@ -13,6 +13,7 @@ import {
   REGISTRATION_SOLUTION_LABELS,
   RegistrationSolution,
 } from "@/domain/types";
+import { parsePhone, parseRif, RIF_ERROR_MESSAGES } from "@/shared/utils";
 import {
   AtButton,
   AtCheckbox,
@@ -112,12 +113,8 @@ const MAX_LENGTH = {
 /** Parecido a `@IsEmail` del back: dominio con punto y TLD de al menos 2 letras (rechaza `a@b.c`). */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
 const PHONE_PATTERN = /^[\d\s().-]+$/;
-const PHONE_MIN_DIGITS = 7;
-const RIF_PATTERN = /^[\d\s.-]+$/;
 /** "J-123456789", "j 12345678-9", "J123…": letra de prefijo + separador opcional al inicio del número. */
 const RIF_LEADING_PREFIX = /^\s*([A-Za-z])\s*[-.\s]?\s*/;
-const RIF_MIN_DIGITS = 6;
-const RIF_MAX_DIGITS = 10;
 /** Un submit que llega antes de esto tras cambiar de paso es el segundo clic de un doble clic. */
 const STEP_CHANGE_GUARD_MS = 400;
 
@@ -159,19 +156,31 @@ const EMPTY_VALUES: FormValues = {
 
 type FieldErrors = Partial<Record<ErrorKey, string>>;
 
-const digitsOf = (value: string) => value.replace(/\D/g, "");
 const collapseSpaces = (value: string) => value.trim().replace(/\s+/g, " ");
 const countryOf = (code: string) =>
   PHONE_COUNTRIES.find((country) => country.code === code) ?? PHONE_COUNTRIES[0];
 
-/** RIF como lo muestra el Figma: `J-30123456-7` (el último dígito es el verificador). */
-function formatTaxId(prefix: string, number: string): string {
-  const digits = digitsOf(number);
-  return `${prefix}-${digits.slice(0, -1)}-${digits.slice(-1)}`;
+/**
+ * RIF como lo muestra el Figma: `J-30123456-1` (8 dígitos, con ceros a la izquierda en V/E, y el
+ * verificador). Solo se usa con el RIF ya validado; si no lo está, devuelve lo escrito.
+ */
+function formatTaxId(values: FormValues): string {
+  const rif = parseRif(values.taxIdPrefix, values.taxIdNumber);
+  return rif.ok ? rif.value : `${values.taxIdPrefix}-${values.taxIdNumber.trim()}`;
 }
 
-function formatPhone(values: FormValues): string {
-  return `${countryOf(values.phoneCountry).dial} ${collapseSpaces(values.phoneNumber)}`;
+/** Teléfono en E.164 (`+584121234567`), como lo espera el contrato. */
+function phoneE164(values: FormValues): string {
+  const phone = parsePhone(values.phoneNumber, values.phoneCountry);
+  return phone.ok ? phone.e164 : `${countryOf(values.phoneCountry).dial}${values.phoneNumber.replace(/\D/g, "")}`;
+}
+
+/** Teléfono legible para el resumen, p. ej. `+58 412 1234567`. */
+function phoneInternational(values: FormValues): string {
+  const phone = parsePhone(values.phoneNumber, values.phoneCountry);
+  return phone.ok
+    ? phone.international
+    : `${countryOf(values.phoneCountry).dial} ${collapseSpaces(values.phoneNumber)}`;
 }
 
 function validateField(key: ErrorKey, values: FormValues): string | undefined {
@@ -183,14 +192,8 @@ function validateField(key: ErrorKey, values: FormValues): string | undefined {
       return undefined;
     }
     case "taxId": {
-      const value = values.taxIdNumber.trim();
-      if (!value) return "Escribe el RIF de la empresa.";
-      if (!RIF_PATTERN.test(value)) return "Usa solo números y guiones, por ejemplo 30123456-7.";
-      const digits = digitsOf(value).length;
-      if (digits < RIF_MIN_DIGITS || digits > RIF_MAX_DIGITS) {
-        return "Revisa el RIF: incluye el dígito verificador, por ejemplo 30123456-7.";
-      }
-      return undefined;
+      const rif = parseRif(values.taxIdPrefix, values.taxIdNumber);
+      return rif.ok ? undefined : RIF_ERROR_MESSAGES[rif.error];
     }
     case "employeeCount":
       return undefined;
@@ -215,10 +218,9 @@ function validateField(key: ErrorKey, values: FormValues): string | undefined {
       const value = values.phoneNumber.trim();
       if (!value) return "Escribe un teléfono de contacto.";
       if (!PHONE_PATTERN.test(value)) return "Usa solo números, espacios y los signos ( ) -.";
-      if (digitsOf(value).length < PHONE_MIN_DIGITS) {
-        return `Escribe un teléfono de al menos ${PHONE_MIN_DIGITS} dígitos.`;
+      if (!parsePhone(value, values.phoneCountry).ok) {
+        return `Revisa el teléfono: no parece un número válido de ${countryOf(values.phoneCountry).name}.`;
       }
-      if (formatPhone(values).length > MAX_LENGTH.contactPhone) return "El teléfono es demasiado largo.";
       return undefined;
     }
     case "generalNeed": {
@@ -263,10 +265,10 @@ function toPayload(values: FormValues): CreateCompanyRequest {
   const additionalComments = values.additionalComments.trim();
   return {
     legalName: collapseSpaces(values.legalName),
-    taxId: formatTaxId(values.taxIdPrefix, values.taxIdNumber),
+    taxId: formatTaxId(values),
     contactName: collapseSpaces(values.contactName),
     contactEmail: values.contactEmail.trim(),
-    contactPhone: formatPhone(values),
+    contactPhone: phoneE164(values),
     ...(position && { position }),
     ...(values.employeeRange && { employeeCount: Number(values.employeeRange) }),
     generalNeed: collapseSpaces(values.generalNeed),
@@ -598,7 +600,8 @@ export function OrCompanyRequestWizard({
                     />
                   </div>
                   <p id={taxIdHelpId} className="text-xs font-semibold leading-4 text-accent">
-                    Obligatorio. Tal como aparece en tu registro fiscal, por ejemplo J-123456789.
+                    Obligatorio. Tal como aparece en tu registro fiscal, con el dígito verificador
+                    al final, por ejemplo J-30123456-1.
                   </p>
                 </div>
 
@@ -748,7 +751,7 @@ export function OrCompanyRequestWizard({
                     isDisabled={isSubmitting}
                     rows={[
                       { label: "Nombre", value: collapseSpaces(values.legalName) },
-                      { label: "RIF", value: formatTaxId(values.taxIdPrefix, values.taxIdNumber) },
+                      { label: "RIF", value: formatTaxId(values) },
                       { label: "Empleados", value: employeeLabel ?? "Sin indicar" },
                     ]}
                   />
@@ -761,7 +764,7 @@ export function OrCompanyRequestWizard({
                       { label: "Nombre", value: collapseSpaces(values.contactName) },
                       { label: "Cargo", value: collapseSpaces(values.position) || "Sin indicar" },
                       { label: "Correo", value: values.contactEmail.trim() },
-                      { label: "Teléfono", value: `${country.code} ${formatPhone(values)}` },
+                      { label: "Teléfono", value: phoneInternational(values) },
                     ]}
                   />
                   <hr className="border-surface-sand" />

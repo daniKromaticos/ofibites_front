@@ -17,8 +17,9 @@ export interface OrCompanyRequestWizardSubmitError {
 
 export interface OrCompanyRequestWizardProps {
   /**
-   * Recibe el payload ya validado y normalizado según el contrato: RIF como `J-12345678-9`,
-   * teléfono como `+58 412 000 0000`, `employeeCount` numérico (límite inferior del rango) y
+   * Recibe el payload ya validado y normalizado según el contrato: RIF como `J-12345678-4`
+   * (verificador comprobado y ceros a la izquierda en V/E), teléfono en E.164 (`+584120000000`),
+   * `employeeCount` numérico (límite inferior del rango) y
    * opcionales (`position`, `additionalComments`) omitidos si van vacíos, y las necesidades del
    * paso 3 con los valores de enum del contrato. La casilla de términos no se envía.
    * Debe rechazar con `OrCompanyRequestWizardSubmitError`.

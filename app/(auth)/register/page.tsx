@@ -5,7 +5,7 @@ import Image from "next/image";
 
 import { useCreateCompanyRequest } from "@/domain/hooks/company-requests";
 import { CompanyRequestResponse, CreateCompanyRequest } from "@/domain/types";
-import { getApiErrorMessage, getApiErrorMessages, isApiError } from "@/shared/utils";
+import { getApiErrorMessage, getApiErrorMessages, isApiError, RIF_ERROR_MESSAGES } from "@/shared/utils";
 import {
   CompanyRequestField,
   MlAuthHeader,
@@ -21,16 +21,18 @@ const LINK_CLASSES =
 const RIF_CONFLICT_PREFIXES = ["Ya existe una cuenta con este RIF", "Ya existe una empresa registrada con el RIF"];
 
 /**
- * Mensajes en español para los 400 de class-validator, que llegan en inglés y empiezan por el
- * nombre de la propiedad ("contactEmail must be an email"). El orden es el de los pasos.
+ * Mensajes del front para los 400 de class-validator, que empiezan por el nombre de la propiedad
+ * ("contactEmail must be an email", "taxId tiene un dígito verificador inválido"). No se muestran tal
+ * cual: algunos siguen en inglés y otros, sin el nombre del campo, quedan como frase a medias.
+ * El orden es el de los pasos.
  */
 const FIELD_400_MESSAGES: Record<CompanyRequestField, string> = {
   legalName: "Revisa el nombre de la empresa: es obligatorio y admite hasta 200 caracteres.",
-  taxId: "Revisa el RIF: es obligatorio y admite hasta 50 caracteres.",
+  taxId: "Revisa el RIF: lleva la letra, 8 números y el dígito verificador, por ejemplo J-30123456-1.",
   employeeCount: "Elige uno de los rangos de empleados.",
   contactName: "Revisa el nombre: es obligatorio y admite hasta 150 caracteres.",
   contactEmail: "Escribe un correo válido, por ejemplo nombre@empresa.com.",
-  contactPhone: "Revisa el teléfono: es obligatorio y admite hasta 50 caracteres.",
+  contactPhone: "Revisa el teléfono: debe ser un número válido del país que elegiste.",
   position: "Revisa el cargo: admite hasta 100 caracteres.",
   generalNeed: "Revisa la necesidad general: es obligatoria y admite hasta 500 caracteres.",
   interestedSolutions: "Elige al menos una de las soluciones de la lista.",
@@ -66,6 +68,10 @@ function toWizardError(error: unknown): OrCompanyRequestWizardSubmitError {
     const raw = getApiErrorMessages(error);
     const fields = Object.keys(FIELD_400_MESSAGES) as CompanyRequestField[];
     const field = fields.find((name) => raw.some((text) => mentionsField(text, name)));
+    // T-50: el back distingue el verificador del formato ("taxId tiene un dígito verificador inválido").
+    if (field === "taxId" && raw.some((text) => mentionsField(text, field) && /verificador/i.test(text))) {
+      return { message: RIF_ERROR_MESSAGES.checkDigit, field };
+    }
     if (field) return { message: FIELD_400_MESSAGES[field], field };
     return { message: "Algún dato no es válido. Revisa la solicitud e inténtalo de nuevo." };
   }
