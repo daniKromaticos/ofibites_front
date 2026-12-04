@@ -28,7 +28,7 @@ export const SAMPLE_NAV_ITEMS: OrAppSidebarItem[] = [
   {
     key: "pedidos",
     label: "Pedidos",
-    description: "Historial por sede y departamento",
+    description: "Historial de pedidos por sede y departamento",
     href: "/dev/ui#pedidos",
     icon: <FileText />,
   },
