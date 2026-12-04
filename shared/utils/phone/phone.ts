@@ -1,15 +1,24 @@
-import { type CountryCode, isSupportedCountry, parsePhoneNumberFromString } from "libphonenumber-js";
+import {
+  type CountryCode,
+  getCountryCallingCode,
+  isSupportedCountry,
+  parsePhoneNumberFromString,
+} from "libphonenumber-js";
 
 /**
  * Teléfono validado por país con `libphonenumber-js` (metadatos `min`, los de por defecto).
- * `national` es el número sin el código de país; en Venezuela acepta el 0 inicial (0412…).
+ * `value` puede ir con prefijo (`+584121234567`, lo que da `MlPhoneInput`) o sin él (`04121234567`);
+ * en Venezuela acepta el 0 inicial y lo quita del E.164.
  */
 export type PhoneResult = { ok: true; e164: string; international: string } | { ok: false };
 
-export function parsePhone(national: string, country: string): PhoneResult {
+export function parsePhone(value: string, country: string): PhoneResult {
   if (!isSupportedCountry(country)) return { ok: false };
-  const phone = parsePhoneNumberFromString(national, country as CountryCode);
-  // `country` comprueba que no se haya colado otro país (p. ej. un "+34…" con Venezuela elegida).
-  if (!phone || !phone.isValid() || phone.country !== country) return { ok: false };
+  const phone = parsePhoneNumberFromString(value, country as CountryCode);
+  // Mismo prefijo que el país elegido (rechaza un "+34…" con Venezuela). Se compara el prefijo y no
+  // el país: con prefijos compartidos (+1, +7, +44) el selector puede quedarse en otro país del mismo prefijo.
+  if (!phone || !phone.isValid() || phone.countryCallingCode !== getCountryCallingCode(country)) {
+    return { ok: false };
+  }
   return { ok: true, e164: phone.number, international: phone.formatInternational() };
 }
