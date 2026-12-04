@@ -87,61 +87,63 @@ function RequestSent({ request }: { request: CompanyRequestResponse }) {
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-[578px] flex-col items-center">
-      <MlAuthHeader
-        title="¡Solicitud enviada!"
-        titleRef={titleRef}
-        className="gap-2.5"
-        icon={
-          <Image
-            src="/images/auth/tarta-chocolate.webp"
-            alt=""
-            aria-hidden="true"
-            width={66}
-            height={66}
-            className="mb-2.5"
-          />
-        }
-        subtitle={
-          <>
-            Recibimos los datos de <span className="text-accent">{request.legalName}</span>
-            {/* Sin doble punto cuando el nombre ya termina en "." (p. ej. "C.A."). */}
-            {request.legalName.trim().endsWith(".") ? "" : "."}
-            {/* Segunda línea, como en el Figma (3245:12579). */}
-            <span className="block">
-              Tu número de solicitud es <span className="font-bold tabular-nums">{request.folio}</span>.
-            </span>
-          </>
-        }
-      />
-
-      <section aria-labelledby="que-sigue" className="mt-7 flex w-full flex-col gap-[22px]">
-        <h2 id="que-sigue" className="text-center text-base font-semibold leading-[22px] text-foreground">
-          Qué sigue
-        </h2>
-        <ol className="flex flex-col gap-[7px]">
-          {nextSteps.map((text, index) => (
-            <li key={text} className="flex items-start gap-3 rounded-2xl bg-content1 px-[22px] py-5">
-              <span
-                aria-hidden="true"
-                className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-primary"
-              >
-                {index + 1}
+    <div className="-mx-2 flex min-h-0 flex-col items-center overflow-y-auto overscroll-contain px-2 py-1.5">
+      <div className="mx-auto flex w-full max-w-[578px] flex-col items-center">
+        <MlAuthHeader
+          title="¡Solicitud enviada!"
+          titleRef={titleRef}
+          className="gap-2.5"
+          icon={
+            <Image
+              src="/images/auth/tarta-chocolate.webp"
+              alt=""
+              aria-hidden="true"
+              width={66}
+              height={66}
+              className="mb-2.5"
+            />
+          }
+          subtitle={
+            <>
+              Recibimos los datos de <span className="text-accent">{request.legalName}</span>
+              {/* Sin doble punto cuando el nombre ya termina en "." (p. ej. "C.A."). */}
+              {request.legalName.trim().endsWith(".") ? "" : "."}
+              {/* Segunda línea, como en el Figma (3245:12579). */}
+              <span className="block">
+                Tu número de solicitud es <span className="font-bold tabular-nums">{request.folio}</span>.
               </span>
-              <p className="min-w-0 break-words pt-0.5 text-[13px] font-semibold leading-[19px] text-foreground">
-                {text}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
+            </>
+          }
+        />
 
-      <p className="mt-[42px] text-center text-[13px] font-semibold text-placeholder">
-        ¿Tienes dudas? Escríbenos a{" "}
-        <a href="mailto:hola@ofibites.com" className={LINK_CLASSES}>
-          hola@ofibites.com
-        </a>
-      </p>
+        <section aria-labelledby="que-sigue" className="mt-7 flex w-full flex-col gap-[22px]">
+          <h2 id="que-sigue" className="text-center text-base font-semibold leading-[22px] text-foreground">
+            Qué sigue
+          </h2>
+          <ol className="flex flex-col gap-[7px]">
+            {nextSteps.map((text, index) => (
+              <li key={text} className="flex items-start gap-3 rounded-2xl bg-content1 px-[22px] py-5">
+                <span
+                  aria-hidden="true"
+                  className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-primary"
+                >
+                  {index + 1}
+                </span>
+                <p className="min-w-0 break-words pt-0.5 text-[13px] font-semibold leading-[19px] text-foreground">
+                  {text}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <p className="mt-[42px] text-center text-[13px] font-semibold text-placeholder">
+          ¿Tienes dudas? Escríbenos a{" "}
+          <a href="mailto:hola@ofibites.com" className={LINK_CLASSES}>
+            hola@ofibites.com
+          </a>
+        </p>
+      </div>
     </div>
   );
 }
@@ -158,7 +160,12 @@ export default function RegisterPage() {
   };
 
   return (
-    <TmAuthLayout variant="centered" backgroundSrc="/images/auth/solicitud-ingreso-bg.png" showLogo={!data}>
+    <TmAuthLayout
+      variant="centered"
+      backgroundSrc="/images/auth/solicitud-ingreso-bg.png"
+      showLogo={!data}
+      fitViewport
+    >
       {data ? (
         <RequestSent request={data} />
       ) : (

@@ -3,6 +3,11 @@
 /* Ruta relativa a este archivo (app/): ../node_modules. Con ../../ Tailwind no escanea el tema de HeroUI. */
 @source '../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}';
 @custom-variant dark (&:is(.dark *));
+/*
+ * Pantalla fija a la altura de la ventana (TmAuthLayout `fitViewport`): solo en ventanas de al menos
+ * 768 × 560. En móvil o con poca altura (teclado virtual, apaisado) la página hace scroll normal.
+ */
+@custom-variant fit-viewport (@media (min-width: 48rem) and (min-height: 35rem));
 
 /*
  * Tokens del design system que no son de HeroUI (skill ofibites-design → Tokens).

@@ -13,6 +13,12 @@ export interface TmAuthLayoutProps {
   showLogo?: boolean;
   /** Fondo a pantalla completa con las ilustraciones ya compuestas (solo `centered`). Sustituye a las sueltas. */
   backgroundSrc?: string;
+  /**
+   * Solo `centered`: la página mide exactamente la ventana y nunca hace scroll (a partir de 768 × 560;
+   * por debajo, scroll normal). La columna y el panel se encogen (`min-h-0`): el contenido debe
+   * reservar su propia zona con `min-h-0 overflow-y-auto` y dejar fijo lo demás.
+   */
+  fitViewport?: boolean;
   /** Clases extra de la columna en `centered` (p. ej. alinear arriba; por defecto 705 px = 673 + gutter). */
   contentClassName?: string;
   className?: string;
