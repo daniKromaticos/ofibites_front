@@ -4,7 +4,10 @@ import { MlCarouselRow, OrCatalogCard } from "@/ui/atomic";
 import { IMAGEN_PRODUCTO_POR_DEFECTO } from "../../../_data/imagenes";
 import { rutaProducto } from "../../../_navegacion";
 
-/** "Nuestra recomendación para ti" (Figma 3151:2767): fila deslizable de cards del catálogo con flechas, sin precio. */
+/**
+ * "Nuestra recomendación para ti" (Figma 3151:2767): fila deslizable de cards del catálogo con flechas y
+ * autoavance (pausable), sin precio.
+ */
 export function RecomendacionesFicha({ items }: { items: CatalogItem[] }) {
   return (
     <section aria-labelledby="ficha-recomendaciones" className="flex flex-col gap-6 xl:gap-[37px]">
@@ -16,6 +19,7 @@ export function RecomendacionesFicha({ items }: { items: CatalogItem[] }) {
       </h2>
       <MlCarouselRow
         label="Recomendaciones"
+        autoplay
         items={items.map((item) => (
           <OrCatalogCard
             key={`${item.kind}-${item.id}`}

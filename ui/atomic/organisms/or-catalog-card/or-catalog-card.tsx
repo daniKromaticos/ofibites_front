@@ -10,7 +10,7 @@ import { OrCatalogCardProps } from "./or-catalog-card.types";
 
 /**
  * Card de surtido del catálogo (Ordenar, Figma 3067:17606): imagen sobre `surface-sand` con badges
- * ("POPULAR" en `highlight`, "En oferta"), nombre Inter Bold 19, descripción, rango de precio y botón "+"
+ * ("POPULAR" en `highlight`, "EN OFERTA", ambos en mayúsculas), nombre Inter Bold 19, descripción, rango de precio y botón "+"
  * que abre la ficha. El "+" es el único enlace (un solo tab por card) y se estira a toda la card con `after:`
  * para que cualquier clic la abra. Hover: sube 6 px con sombra pasajera, como `OrProductCard`.
  */
@@ -64,7 +64,7 @@ export function OrCatalogCard({
               </span>
             )}
             {isOnSale && (
-              <span className="inline-flex h-[34px] items-center rounded-full bg-content1 px-4 text-[13px] font-semibold text-secondary-700">
+              <span className="inline-flex h-[34px] items-center rounded-full bg-content1 px-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-secondary-700">
                 En oferta
               </span>
             )}
