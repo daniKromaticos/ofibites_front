@@ -27,6 +27,8 @@ import {
   MlChoiceChips,
   MlForm,
   MlFormAlert,
+  MlPhoneInput,
+  MlPhoneInputCountry,
   MlStepIndicator,
 } from "@/ui/atomic/molecules";
 
@@ -34,7 +36,6 @@ import {
   EMPLOYEE_RANGES,
   ORDER_FREQUENCY_OPTIONS,
   PEOPLE_PER_ORDER_OPTIONS,
-  PHONE_COUNTRIES,
   RIF_PREFIXES,
   SOLUTION_OPTIONS,
 } from "./or-company-request-wizard.constants";
@@ -89,7 +90,7 @@ const CONTROL_NAME: Record<ErrorKey, string> = {
   contactName: "contactName",
   position: "position",
   contactEmail: "contactEmail",
-  contactPhone: "phoneNumber",
+  contactPhone: "contactPhone",
   generalNeed: "generalNeed",
   interestedSolutions: "interestedSolutions",
   orderFrequency: "orderFrequency",
@@ -112,7 +113,6 @@ const MAX_LENGTH = {
 
 /** Parecido a `@IsEmail` del back: dominio con punto y TLD de al menos 2 letras (rechaza `a@b.c`). */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
-const PHONE_PATTERN = /^[\d\s().-]+$/;
 /** "J-123456789", "j 12345678-9", "J123…": letra de prefijo + separador opcional al inicio del número. */
 const RIF_LEADING_PREFIX = /^\s*([A-Za-z])\s*[-.\s]?\s*/;
 /** Un submit que llega antes de esto tras cambiar de paso es el segundo clic de un doble clic. */
@@ -126,8 +126,9 @@ interface FormValues {
   contactName: string;
   position: string;
   contactEmail: string;
-  phoneCountry: string;
-  phoneNumber: string;
+  /** Lo que devuelve `MlPhoneInput` (`+584121234567`, o `""`), aún sin validar: el E.164 sale de `parsePhone`. */
+  contactPhone: string;
+  phoneCountry: MlPhoneInputCountry;
   generalNeed: string;
   interestedSolutions: RegistrationSolution[];
   orderFrequency: OrderFrequency | null;
@@ -144,8 +145,8 @@ const EMPTY_VALUES: FormValues = {
   contactName: "",
   position: "",
   contactEmail: "",
-  phoneCountry: "VE",
-  phoneNumber: "",
+  contactPhone: "",
+  phoneCountry: { code: "VE", name: "Venezuela", dialCode: "58" },
   generalNeed: "",
   interestedSolutions: [],
   orderFrequency: null,
@@ -157,8 +158,6 @@ const EMPTY_VALUES: FormValues = {
 type FieldErrors = Partial<Record<ErrorKey, string>>;
 
 const collapseSpaces = (value: string) => value.trim().replace(/\s+/g, " ");
-const countryOf = (code: string) =>
-  PHONE_COUNTRIES.find((country) => country.code === code) ?? PHONE_COUNTRIES[0];
 
 /**
  * RIF como lo muestra el Figma: `J-30123456-1` (8 dígitos, con ceros a la izquierda en V/E, y el
@@ -169,18 +168,16 @@ function formatTaxId(values: FormValues): string {
   return rif.ok ? rif.value : `${values.taxIdPrefix}-${values.taxIdNumber.trim()}`;
 }
 
-/** Teléfono en E.164 (`+584121234567`), como lo espera el contrato. */
+/** Teléfono en E.164 (`+584121234567`, sin el 0 nacional), como lo espera el contrato. */
 function phoneE164(values: FormValues): string {
-  const phone = parsePhone(values.phoneNumber, values.phoneCountry);
-  return phone.ok ? phone.e164 : `${countryOf(values.phoneCountry).dial}${values.phoneNumber.replace(/\D/g, "")}`;
+  const phone = parsePhone(values.contactPhone, values.phoneCountry.code);
+  return phone.ok ? phone.e164 : values.contactPhone;
 }
 
 /** Teléfono legible para el resumen, p. ej. `+58 412 1234567`. */
 function phoneInternational(values: FormValues): string {
-  const phone = parsePhone(values.phoneNumber, values.phoneCountry);
-  return phone.ok
-    ? phone.international
-    : `${countryOf(values.phoneCountry).dial} ${collapseSpaces(values.phoneNumber)}`;
+  const phone = parsePhone(values.contactPhone, values.phoneCountry.code);
+  return phone.ok ? phone.international : values.contactPhone;
 }
 
 function validateField(key: ErrorKey, values: FormValues): string | undefined {
@@ -215,11 +212,9 @@ function validateField(key: ErrorKey, values: FormValues): string | undefined {
       return undefined;
     }
     case "contactPhone": {
-      const value = values.phoneNumber.trim();
-      if (!value) return "Escribe un teléfono de contacto.";
-      if (!PHONE_PATTERN.test(value)) return "Usa solo números, espacios y los signos ( ) -.";
-      if (!parsePhone(value, values.phoneCountry).ok) {
-        return `Revisa el teléfono: no parece un número válido de ${countryOf(values.phoneCountry).name}.`;
+      if (!values.contactPhone) return "Escribe un teléfono de contacto.";
+      if (!parsePhone(values.contactPhone, values.phoneCountry.code).ok) {
+        return `Revisa el teléfono: no parece un número válido de ${values.phoneCountry.name}.`;
       }
       return undefined;
     }
@@ -519,7 +514,6 @@ export function OrCompanyRequestWizard({
     classNames: { label: "text-base font-semibold text-placeholder" },
   });
 
-  const country = countryOf(values.phoneCountry);
   const employeeLabel = EMPLOYEE_RANGES.find((range) => range.value === values.employeeRange)?.label;
   const taxIdHelpId = `${id}-rif-help`;
   const phoneHelpId = `${id}-phone-help`;
@@ -630,42 +624,18 @@ export function OrCompanyRequestWizard({
                   aria-required="true"
                 />
                 <div className="flex flex-col gap-4">
-                  <div className="flex items-start gap-4">
-                    <AtSelect
-                      aria-label="Código de país"
-                      name="phoneCountry"
-                      className="w-[129px] shrink-0"
-                      classNames={{ popoverContent: "min-w-[260px]" }}
-                      selectedKeys={[values.phoneCountry]}
-                      disallowEmptySelection
-                      renderValue={() => `${country.code} ${country.dial}`}
-                      onSelectionChange={(keys) => {
-                        const [key] = Array.from(keys);
-                        if (key) update("phoneCountry", String(key), "contactPhone");
-                      }}
-                    >
-                      {PHONE_COUNTRIES.map((item) => (
-                        <SelectItem key={item.code} textValue={`${item.name} ${item.dial}`}>
-                          {`${item.name} ${item.dial}`}
-                        </SelectItem>
-                      ))}
-                    </AtSelect>
-                    <AtInput
-                      name="phoneNumber"
-                      aria-label={`Teléfono (sin el código ${country.dial})`}
-                      placeholder="412 000 0000"
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel-national"
-                      aria-required="true"
-                      aria-describedby={phoneHelpId}
-                      value={values.phoneNumber}
-                      onValueChange={(value) => update("phoneNumber", value, "contactPhone")}
-                      isInvalid={Boolean(errors.contactPhone)}
-                      errorMessage={errors.contactPhone}
-                      maxLength={30}
-                    />
-                  </div>
+                  <MlPhoneInput
+                    name={CONTROL_NAME.contactPhone}
+                    defaultCountry={values.phoneCountry.code}
+                    label={`Teléfono de contacto, sin el código +${values.phoneCountry.dialCode}`}
+                    placeholder="412 000 0000"
+                    isRequired
+                    aria-describedby={phoneHelpId}
+                    value={values.contactPhone}
+                    onChange={(contactPhone, phoneCountry) => patchValues({ contactPhone, phoneCountry }, "contactPhone")}
+                    isInvalid={Boolean(errors.contactPhone)}
+                    errorMessage={errors.contactPhone}
+                  />
                   <p id={phoneHelpId} className="px-[19px] text-xs font-semibold leading-4 text-placeholder">
                     Elige el código del país. Si tu representante está fuera de Venezuela,
                     búscalo en la lista.

@@ -24,6 +24,7 @@ export * from "./ml-order-timeline";
 export * from "./ml-pagination";
 export * from "./ml-password-checklist";
 export * from "./ml-password-strength-meter";
+export * from "./ml-phone-input";
 export * from "./ml-popover-header";
 export * from "./ml-product-gallery";
 export * from "./ml-product-mini-card";
