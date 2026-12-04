@@ -28,8 +28,12 @@ import {
 const FOCUS_RING =
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-/** Icono de un ítem inactivo: sube 2 px al pasar o enfocar (microfeedback, curva spring). */
-const ICON_LIFT = cn(
+/**
+ * Ítem inactivo: fondo de hover, icono y texto suben 2 px juntos al pasar o enfocar (microfeedback, curva
+ * spring). Se aplica a las capas de dentro, nunca al enlace: si subiera el área de hit, el cursor en su borde
+ * inferior entraría y saldría del hover en bucle.
+ */
+const LIFT = cn(
   "motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-spring",
   "motion-safe:group-hover:-translate-y-0.5 motion-safe:group-focus-visible:-translate-y-0.5",
 );
@@ -68,16 +72,55 @@ function itemTransition(isOpen: boolean) {
   );
 }
 
-function itemClip(isOpen: boolean) {
+function itemClip(isOpen: boolean, hasHoverLayer = false) {
   // Cerrado: se ven los primeros 60 px de ancho (216 − 156) con el radio de 12 px (`rounded-control`): el
   // cuadrado de 60 × 60 del activo o el área de 60 × 36 de un inactivo. Abierto y con foco de teclado se abren
   // 4 px por cada lado para no cortar el anillo.
+  // Con capa de hover (inactivos que se elevan), cerrado el recorte va siempre 4 px por fuera: la capa sube 2 px
+  // y con un top de 0 se cortaba. El fondo ya mide 60 px y lleva su radio (`HoverLayer`), así que no hace falta
+  // que el recorte lo redondee; el texto, cerrado, es invisible.
   return cn(
     itemTransition(isOpen),
     isOpen
       ? "[clip-path:inset(-4px_-4px_-4px_-4px_round_16px)]"
-      : "[clip-path:inset(0px_156px_0px_0px_round_12px)] focus-visible:[clip-path:inset(-4px_152px_-4px_-4px_round_16px)]",
+      : hasHoverLayer
+        ? "[clip-path:inset(-4px_152px_-4px_-4px_round_16px)]"
+        : "[clip-path:inset(0px_156px_0px_0px_round_12px)] focus-visible:[clip-path:inset(-4px_152px_-4px_-4px_round_16px)]",
   );
+}
+
+/**
+ * Fondo de hover de un ítem inactivo, en una capa propia para que suba junto al contenido (`LIFT`) mientras el
+ * enlace se queda quieto. Cerrado mide 60 px (el área visible del riel) y abierto todo el ítem, al ritmo del panel.
+ * El activo también la monta, apagada (`hasHover` false): así activo e inactivo tienen el mismo árbol y al
+ * activarse no se remontan el icono ni el texto (un texto remontado entraba visible y se fundía: "se ven las letras").
+ */
+function HoverLayer({
+  isOpen,
+  canLift,
+  hasHover = true,
+}: {
+  isOpen: boolean;
+  canLift: boolean;
+  hasHover?: boolean;
+}) {
+  return (
+    <span aria-hidden="true" className={cn("absolute inset-0 pointer-events-none", canLift && LIFT)}>
+      <span
+        className={cn(
+          "left-0 absolute inset-y-0 bg-background opacity-0 rounded-control",
+          hasHover && "group-hover:opacity-100",
+          "transition-[width,opacity] motion-reduce:transition-none",
+          isOpen ? "w-full duration-(--duration-base) ease-out" : "w-[60px] duration-(--duration-fast) ease-in",
+        )}
+      />
+    </span>
+  );
+}
+
+/** Contenido (icono y texto) de un ítem inactivo: por encima del fondo de hover y subiendo con él. */
+function liftContent(canLift: boolean) {
+  return cn("relative flex items-center gap-3 min-w-0", canLift && LIFT);
 }
 
 /**
@@ -87,7 +130,7 @@ function itemClip(isOpen: boolean) {
  */
 function itemBox(isOpen: boolean, isActive = false) {
   return cn(
-    "group flex items-center gap-3 rounded-control w-[216px] text-left",
+    "group relative flex items-center gap-3 rounded-control w-[216px] text-left",
     isActive ? "p-3" : cn("pr-3", isOpen ? "pl-[15px]" : "pl-3"),
     isOpen ? "h-auto" : isActive ? "h-[60px]" : "h-9",
   );
@@ -157,6 +200,40 @@ function SidebarLink({
 
   if (!item.href) return <SidebarSoonItem item={item} index={index} isOpen={isOpen} />;
 
+  const content = (
+    <>
+      <span
+        aria-hidden="true"
+        className={cn(
+          ICON_BOX,
+          isActive ? "bg-nav-active-icon-bg text-white" : "bg-nav-icon-bg text-primary",
+        )}
+      >
+        {item.icon}
+      </span>
+      {/* Siempre montada; cerrada, fuera del árbol accesible (el nombre lo da el aria-label del enlace). */}
+      <span
+        aria-hidden={isOpen ? undefined : true}
+        style={revealDelay(isOpen, index)}
+        className={cn(TEXT_COLUMN, revealClass(isOpen))}
+      >
+        <span
+          className={cn(
+            "text-sm truncate leading-5",
+            isActive ? "font-extrabold text-foreground" : "font-semibold text-muted",
+          )}
+        >
+          {item.label}
+        </span>
+        {item.description && (
+          <span className={cn("text-xs leading-4", isActive ? "text-foreground" : "text-muted")}>
+            {item.description}
+          </span>
+        )}
+      </span>
+    </>
+  );
+
   // Cerrado, el nombre lo da el aria-label y el tooltip lo muestra (hover y foco de teclado).
   return (
     <AtTooltip
@@ -179,49 +256,14 @@ function SidebarLink({
         onBlur={liberarTooltip}
         className={cn(
           itemBox(isOpen, isActive),
-          isActive ? "bg-nav-active shadow-xs" : "hover:bg-background",
-          itemClip(isOpen),
+          isActive && "bg-nav-active shadow-xs",
+          itemClip(isOpen, !isActive),
           FOCUS_RING,
         )}
       >
-        <span
-          aria-hidden="true"
-          className={cn(
-            ICON_BOX,
-            isActive
-              ? "bg-nav-active-icon-bg text-white"
-              : cn("bg-nav-icon-bg text-primary", ICON_LIFT),
-          )}
-        >
-          {item.icon}
-        </span>
-        {/* Siempre montada; cerrada, fuera del árbol accesible (el nombre lo da el aria-label del enlace). */}
-        <span
-          aria-hidden={isOpen ? undefined : true}
-          style={revealDelay(isOpen, index)}
-          className={cn(TEXT_COLUMN, revealClass(isOpen))}
-        >
-          <span
-            className={cn(
-              "text-sm truncate leading-5",
-              isActive
-                ? "font-extrabold text-foreground"
-                : "font-semibold text-muted",
-            )}
-          >
-            {item.label}
-          </span>
-          {item.description && (
-            <span
-              className={cn(
-                "text-xs leading-4",
-                isActive ? "text-foreground" : "text-muted",
-              )}
-            >
-              {item.description}
-            </span>
-          )}
-        </span>
+        {/* Mismas capas activo o no (sin remontar al activarse); el activo, sin hover ni elevación. */}
+        <HoverLayer isOpen={isOpen} canLift={!isActive} hasHover={!isActive} />
+        <span className={liftContent(!isActive)}>{content}</span>
       </Link>
     </AtTooltip>
   );
@@ -294,31 +336,25 @@ function LogoutButton({
         aria-label={isOpen ? undefined : label}
         className={cn(
           itemBox(isOpen),
-          "hover:bg-background text-muted",
-          itemClip(isOpen),
+          "text-muted",
+          itemClip(isOpen, true),
           isLoggingOut && "cursor-wait opacity-70",
           FOCUS_RING,
         )}
       >
-        <span
-          aria-hidden="true"
-          className={cn(
-            ICON_BOX,
-            "bg-nav-icon-bg text-primary",
-            !isLoggingOut && ICON_LIFT,
-          )}
-        >
-          <LogOut />
-        </span>
-        <span
-          aria-hidden={isOpen ? undefined : true}
-          style={revealDelay(isOpen, index)}
-          className={cn(
-            "font-semibold text-sm truncate leading-5",
-            revealClass(isOpen),
-          )}
-        >
-          {label}
+        {/* Mientras se cierra la sesión, el hover pinta el fondo pero nada sube. */}
+        <HoverLayer isOpen={isOpen} canLift={!isLoggingOut} />
+        <span className={liftContent(!isLoggingOut)}>
+          <span aria-hidden="true" className={cn(ICON_BOX, "bg-nav-icon-bg text-primary")}>
+            <LogOut />
+          </span>
+          <span
+            aria-hidden={isOpen ? undefined : true}
+            style={revealDelay(isOpen, index)}
+            className={cn("font-semibold text-sm truncate leading-5", revealClass(isOpen))}
+          >
+            {label}
+          </span>
         </span>
       </button>
     </AtTooltip>
