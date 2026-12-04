@@ -60,7 +60,7 @@ function AuthLogo() {
         alt="Ofibites"
         width={162}
         height={48}
-        className="mx-auto w-[162px] h-12"
+        className="mx-auto w-[162px] h-12 shrink-0"
       />
     </ViewTransition>
   );
@@ -71,7 +71,7 @@ function AuthPanel({
   className,
   children,
 }: {
-  className: string;
+  className?: string;
   children: ReactNode;
 }) {
   return (
@@ -99,6 +99,7 @@ export function TmAuthLayout({
   variant = "split",
   showLogo = true,
   backgroundSrc,
+  fitViewport = false,
   contentClassName,
   className,
 }: TmAuthLayoutProps) {
@@ -108,6 +109,7 @@ export function TmAuthLayout({
         <div
           className={cn(
             "isolate relative bg-background min-h-dvh overflow-hidden",
+            fitViewport && "fit-viewport:h-dvh",
             className,
           )}
         >
@@ -126,10 +128,17 @@ export function TmAuthLayout({
           <div
             className={cn(
               "flex flex-col justify-center mx-auto px-4 sm:px-6 py-10 lg:py-14 w-full max-w-[705px] min-h-dvh",
+              // Altura fija: la columna no crece y el contenido se encoge hasta su zona con scroll interno.
+              fitViewport && "fit-viewport:h-dvh fit-viewport:py-6 lg:fit-viewport:py-8",
               contentClassName,
             )}
           >
-            <AuthPanel className="flex flex-col gap-12 w-full">
+            <AuthPanel
+              className={cn(
+                "flex flex-col gap-12 w-full",
+                fitViewport && "fit-viewport:gap-7 fit-viewport:min-h-0",
+              )}
+            >
               {showLogo && <AuthLogo />}
               {children}
             </AuthPanel>

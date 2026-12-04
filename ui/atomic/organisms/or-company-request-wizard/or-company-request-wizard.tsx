@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
 
-import { SelectItem } from "@heroui/react";
+import { ScrollShadow, SelectItem } from "@heroui/react";
 
 import {
   CreateCompanyRequest,
@@ -349,6 +349,8 @@ export function OrCompanyRequestWizard({
   const [isEditingFromSummary, setIsEditingFromSummary] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const formErrorRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<ErrorKey | null>(null);
   const hasMounted = useRef(false);
   const stepChangedAt = useRef(0);
@@ -359,7 +361,22 @@ export function OrCompanyRequestWizard({
     const control =
       containerRef.current?.querySelector<HTMLElement>(`[name="${name}"]:checked`) ??
       containerRef.current?.querySelector<HTMLElement>(`[name="${name}"]`);
-    control?.focus();
+    if (!control) return;
+    control.focus();
+    // El foco solo muestra el control; con scroll interno el mensaje de error (debajo) puede quedar
+    // fuera. Tras pintar el error, se lleva a la vista el más bajo de los textos de `aria-describedby`.
+    requestAnimationFrame(() => {
+      // HeroUI `Checkbox` deja `aria-describedby` en su `<label>`, no en el input.
+      const describedBy =
+        control.getAttribute("aria-describedby") ?? control.closest("label")?.getAttribute("aria-describedby");
+      const ids = describedBy?.split(/\s+/) ?? [];
+      const described = ids
+        .map((describedId) => document.getElementById(describedId))
+        .filter((element): element is HTMLElement => element !== null);
+      const bottomOf = (element: HTMLElement) => element.getBoundingClientRect().bottom;
+      const lowest = described.sort((a, b) => bottomOf(b) - bottomOf(a))[0];
+      lowest?.scrollIntoView({ block: "nearest" });
+    });
   };
 
   // Al cambiar de paso, el foco va al título del paso nuevo (o al campo con el error).
@@ -370,12 +387,19 @@ export function OrCompanyRequestWizard({
     }
     const key = pendingFocus.current;
     pendingFocus.current = null;
+    // La zona de campos es el mismo elemento en todos los pasos: el paso nuevo empieza arriba.
+    scrollAreaRef.current?.scrollTo({ top: 0 });
     if (key) {
       focusControl(key);
       return;
     }
     titleRef.current?.focus();
   }, [step]);
+
+  // El error del envío sale al final del resumen: si la zona de campos tiene scroll, se lleva a la vista.
+  useEffect(() => {
+    if (formError) formErrorRef.current?.scrollIntoView({ block: "nearest" });
+  }, [formError]);
 
   const patchValues = (patch: Partial<FormValues>, errorKey: ErrorKey) => {
     const next = { ...values, ...patch };
@@ -507,275 +531,295 @@ export function OrCompanyRequestWizard({
     step === LAST_STEP ? "Enviar solicitud" : isEditingFromSummary ? "Volver al resumen" : "Continuar";
 
   return (
-    <div ref={containerRef} className="flex flex-col gap-12">
-      <MlStepIndicator steps={STEP_NAMES} currentStep={step} label="Solicitud de ingreso" />
+    <div ref={containerRef} className="flex min-h-0 flex-col gap-12 fit-viewport:gap-8">
+      <MlStepIndicator steps={STEP_NAMES} currentStep={step} label="Solicitud de ingreso" className="shrink-0" />
 
-      <div className="flex flex-col gap-[25px]">
+      <div className="flex min-h-0 flex-col gap-[25px] fit-viewport:gap-5">
         <MlAuthHeader
           title={STEP_COPY[step].title}
           subtitle={STEP_COPY[step].subtitle}
+          className="shrink-0"
           titleRef={titleRef}
         />
 
-        <MlForm validationBehavior="aria" onSubmit={handleSubmit} className="mx-auto w-full max-w-[578px] gap-[33px]">
-          {step === 0 && (
-            <div className="flex w-full flex-col gap-[15px]">
-              <AtInput {...inputProps("legalName", "Nombre de la empresa")} autoComplete="organization" aria-required="true" />
+        <MlForm
+          validationBehavior="aria"
+          onSubmit={handleSubmit}
+          className="mx-auto min-h-0 w-full max-w-[578px] flex-nowrap gap-[33px] fit-viewport:gap-6"
+        >
+          {/*
+            Zona de campos: con TmAuthLayout `fitViewport` es lo único que hace scroll (el stepper, el
+            título y los botones quedan fijos). El padding con margen negativo evita que el overflow
+            recorte los anillos de foco; la sombra (máscara) avisa de que hay más contenido arriba o abajo.
+          */}
+          <ScrollShadow
+            ref={scrollAreaRef}
+            size={32}
+            className="-mx-2 min-h-0 w-[calc(100%+1rem)] scroll-py-8 overscroll-contain px-2 py-1.5"
+          >
+            {step === 0 && (
+              <div className="flex w-full flex-col gap-[15px]">
+                <AtInput {...inputProps("legalName", "Nombre de la empresa")} autoComplete="organization" aria-required="true" />
 
-              <div className="flex flex-col gap-[15px]">
-                <div className="flex items-start gap-3">
-                  <AtSelect
-                    aria-label="Tipo de RIF"
-                    name="taxIdPrefix"
-                    className="w-[88px] shrink-0"
-                    classNames={{ popoverContent: "min-w-[220px]" }}
-                    selectedKeys={[values.taxIdPrefix]}
-                    disallowEmptySelection
-                    renderValue={(items) => items.map((item) => item.key)}
-                    onSelectionChange={(keys) => {
-                      const [key] = Array.from(keys);
-                      if (key) update("taxIdPrefix", String(key), "taxId");
-                    }}
-                  >
-                    {RIF_PREFIXES.map((prefix) => (
-                      <SelectItem key={prefix.key} textValue={prefix.label}>
-                        {prefix.label}
-                      </SelectItem>
-                    ))}
-                  </AtSelect>
+                <div className="flex flex-col gap-[15px]">
+                  <div className="flex items-start gap-3">
+                    <AtSelect
+                      aria-label="Tipo de RIF"
+                      name="taxIdPrefix"
+                      className="w-[88px] shrink-0"
+                      classNames={{ popoverContent: "min-w-[220px]" }}
+                      selectedKeys={[values.taxIdPrefix]}
+                      disallowEmptySelection
+                      renderValue={(items) => items.map((item) => item.key)}
+                      onSelectionChange={(keys) => {
+                        const [key] = Array.from(keys);
+                        if (key) update("taxIdPrefix", String(key), "taxId");
+                      }}
+                    >
+                      {RIF_PREFIXES.map((prefix) => (
+                        <SelectItem key={prefix.key} textValue={prefix.label}>
+                          {prefix.label}
+                        </SelectItem>
+                      ))}
+                    </AtSelect>
+                    <AtInput
+                      name="taxIdNumber"
+                      aria-label="Número de RIF"
+                      placeholder="1234567"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      aria-required="true"
+                      aria-describedby={taxIdHelpId}
+                      value={values.taxIdNumber}
+                      onValueChange={updateTaxIdNumber}
+                      isInvalid={Boolean(errors.taxId)}
+                      errorMessage={errors.taxId}
+                      maxLength={20}
+                    />
+                  </div>
+                  <p id={taxIdHelpId} className="text-xs font-semibold leading-4 text-accent">
+                    Obligatorio. Tal como aparece en tu registro fiscal, por ejemplo J-123456789.
+                  </p>
+                </div>
+
+                <MlChoiceChips
+                  name="employeeRange"
+                  label="¿Cuántos empleados tiene la empresa?"
+                  options={[...EMPLOYEE_RANGES]}
+                  value={values.employeeRange}
+                  onChange={(value) => !isJustAfterStepChange() && update("employeeRange", value, "employeeCount")}
+                  isInvalid={Boolean(errors.employeeCount)}
+                  errorMessage={errors.employeeCount}
+                />
+              </div>
+            )}
+
+            {step === 1 && (
+              <div className="flex w-full flex-col gap-4">
+                <div className="flex flex-col gap-4 sm:flex-row">
+                  <AtInput {...inputProps("contactName", "Nombre y apellido")} autoComplete="name" aria-required="true" />
+                  <AtInput {...inputProps("position", "Cargo en la empresa")} autoComplete="organization-title" />
+                </div>
+                <AtInput
+                  {...inputProps("contactEmail", "Correo corporativo")}
+                  type="email"
+                  autoComplete="email"
+                  aria-required="true"
+                />
+                <div className="flex flex-col gap-4">
+                  <div className="flex items-start gap-4">
+                    <AtSelect
+                      aria-label="Código de país"
+                      name="phoneCountry"
+                      className="w-[129px] shrink-0"
+                      classNames={{ popoverContent: "min-w-[260px]" }}
+                      selectedKeys={[values.phoneCountry]}
+                      disallowEmptySelection
+                      renderValue={() => `${country.code} ${country.dial}`}
+                      onSelectionChange={(keys) => {
+                        const [key] = Array.from(keys);
+                        if (key) update("phoneCountry", String(key), "contactPhone");
+                      }}
+                    >
+                      {PHONE_COUNTRIES.map((item) => (
+                        <SelectItem key={item.code} textValue={`${item.name} ${item.dial}`}>
+                          {`${item.name} ${item.dial}`}
+                        </SelectItem>
+                      ))}
+                    </AtSelect>
+                    <AtInput
+                      name="phoneNumber"
+                      aria-label={`Teléfono (sin el código ${country.dial})`}
+                      placeholder="412 000 0000"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel-national"
+                      aria-required="true"
+                      aria-describedby={phoneHelpId}
+                      value={values.phoneNumber}
+                      onValueChange={(value) => update("phoneNumber", value, "contactPhone")}
+                      isInvalid={Boolean(errors.contactPhone)}
+                      errorMessage={errors.contactPhone}
+                      maxLength={30}
+                    />
+                  </div>
+                  <p id={phoneHelpId} className="px-[19px] text-xs font-semibold leading-4 text-placeholder">
+                    Elige el código del país. Si tu representante está fuera de Venezuela,
+                    búscalo en la lista.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {step === 2 && (
+              <div className="flex w-full flex-col gap-[25px]">
+                <div className="flex flex-col gap-2">
                   <AtInput
-                    name="taxIdNumber"
-                    aria-label="Número de RIF"
-                    placeholder="1234567"
-                    inputMode="numeric"
+                    {...inputProps("generalNeed", "Necesidad general")}
                     autoComplete="off"
                     aria-required="true"
-                    aria-describedby={taxIdHelpId}
-                    value={values.taxIdNumber}
-                    onValueChange={updateTaxIdNumber}
-                    isInvalid={Boolean(errors.taxId)}
-                    errorMessage={errors.taxId}
-                    maxLength={20}
+                    aria-describedby={needHelpId}
                   />
-                </div>
-                <p id={taxIdHelpId} className="text-xs font-semibold leading-4 text-accent">
-                  Obligatorio. Tal como aparece en tu registro fiscal, por ejemplo J-123456789.
-                </p>
-              </div>
-
-              <MlChoiceChips
-                name="employeeRange"
-                label="¿Cuántos empleados tiene la empresa?"
-                options={[...EMPLOYEE_RANGES]}
-                value={values.employeeRange}
-                onChange={(value) => !isJustAfterStepChange() && update("employeeRange", value, "employeeCount")}
-                isInvalid={Boolean(errors.employeeCount)}
-                errorMessage={errors.employeeCount}
-              />
-            </div>
-          )}
-
-          {step === 1 && (
-            <div className="flex w-full flex-col gap-4">
-              <div className="flex flex-col gap-4 sm:flex-row">
-                <AtInput {...inputProps("contactName", "Nombre y apellido")} autoComplete="name" aria-required="true" />
-                <AtInput {...inputProps("position", "Cargo en la empresa")} autoComplete="organization-title" />
-              </div>
-              <AtInput
-                {...inputProps("contactEmail", "Correo corporativo")}
-                type="email"
-                autoComplete="email"
-                aria-required="true"
-              />
-              <div className="flex flex-col gap-4">
-                <div className="flex items-start gap-4">
-                  <AtSelect
-                    aria-label="Código de país"
-                    name="phoneCountry"
-                    className="w-[129px] shrink-0"
-                    classNames={{ popoverContent: "min-w-[260px]" }}
-                    selectedKeys={[values.phoneCountry]}
-                    disallowEmptySelection
-                    renderValue={() => `${country.code} ${country.dial}`}
-                    onSelectionChange={(keys) => {
-                      const [key] = Array.from(keys);
-                      if (key) update("phoneCountry", String(key), "contactPhone");
-                    }}
-                  >
-                    {PHONE_COUNTRIES.map((item) => (
-                      <SelectItem key={item.code} textValue={`${item.name} ${item.dial}`}>
-                        {`${item.name} ${item.dial}`}
-                      </SelectItem>
-                    ))}
-                  </AtSelect>
-                  <AtInput
-                    name="phoneNumber"
-                    aria-label={`Teléfono (sin el código ${country.dial})`}
-                    placeholder="412 000 0000"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel-national"
-                    aria-required="true"
-                    aria-describedby={phoneHelpId}
-                    value={values.phoneNumber}
-                    onValueChange={(value) => update("phoneNumber", value, "contactPhone")}
-                    isInvalid={Boolean(errors.contactPhone)}
-                    errorMessage={errors.contactPhone}
-                    maxLength={30}
-                  />
-                </div>
-                <p id={phoneHelpId} className="px-[19px] text-xs font-semibold leading-4 text-placeholder">
-                  Elige el código del país. Si tu representante está fuera de Venezuela,
-                  búscalo en la lista.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="flex w-full flex-col gap-[25px]">
-              <div className="flex flex-col gap-2">
-                <AtInput
-                  {...inputProps("generalNeed", "Necesidad general")}
-                  autoComplete="off"
-                  aria-required="true"
-                  aria-describedby={needHelpId}
-                />
-                <p id={needHelpId} className="px-[19px] text-xs font-semibold leading-4 text-placeholder">
-                  En una frase, por ejemplo: desayunos para las reuniones de los lunes.
-                </p>
-              </div>
-
-              <MlChoiceChips
-                selectionMode="multiple"
-                name={CONTROL_NAME.interestedSolutions}
-                label="¿Qué soluciones te interesan?"
-                description="Elige todas las que apliquen."
-                options={SOLUTION_OPTIONS}
-                columns={3}
-                value={values.interestedSolutions}
-                onChange={(value) =>
-                  !isJustAfterStepChange() && update("interestedSolutions", value as RegistrationSolution[], "interestedSolutions")
-                }
-                isInvalid={Boolean(errors.interestedSolutions)}
-                errorMessage={errors.interestedSolutions}
-              />
-
-              <MlChoiceChips
-                name={CONTROL_NAME.orderFrequency}
-                label="¿Cada cuánto harían pedidos?"
-                options={ORDER_FREQUENCY_OPTIONS}
-                columns={3}
-                value={values.orderFrequency}
-                onChange={(value) => !isJustAfterStepChange() && update("orderFrequency", value as OrderFrequency, "orderFrequency")}
-                isInvalid={Boolean(errors.orderFrequency)}
-                errorMessage={errors.orderFrequency}
-              />
-
-              <MlChoiceChips
-                name={CONTROL_NAME.peoplePerOrder}
-                label="¿Para cuántas personas sería cada pedido?"
-                description="Un aproximado está bien."
-                options={PEOPLE_PER_ORDER_OPTIONS}
-                value={values.peoplePerOrder}
-                onChange={(value) => !isJustAfterStepChange() && update("peoplePerOrder", value as PeoplePerOrderRange, "peoplePerOrder")}
-                isInvalid={Boolean(errors.peoplePerOrder)}
-                errorMessage={errors.peoplePerOrder}
-              />
-
-              <AtTextarea
-                name={CONTROL_NAME.additionalComments}
-                label="Comentarios adicionales (opcional)"
-                labelPlacement="outside-top"
-                placeholder="Alergias, horarios de entrega o cualquier detalle que debamos saber."
-                minRows={3}
-                maxRows={8}
-                value={values.additionalComments}
-                onValueChange={(value) => update("additionalComments", value, "additionalComments")}
-                isInvalid={Boolean(errors.additionalComments)}
-                errorMessage={errors.additionalComments}
-                maxLength={MAX_LENGTH.additionalComments}
-                classNames={{ label: "text-[17px] font-semibold leading-[21px] text-primary pb-2.5" }}
-              />
-            </div>
-          )}
-
-          {step === LAST_STEP && (
-            <div className="flex w-full flex-col gap-[18px]">
-              <div className="flex flex-col gap-[18px] rounded-2xl bg-content1 px-[22px] py-5">
-                <SummaryBlock
-                  title="Tu empresa"
-                  onEdit={() => !isJustAfterStepChange() && editFromSummary(0)}
-                  isDisabled={isSubmitting}
-                  rows={[
-                    { label: "Nombre", value: collapseSpaces(values.legalName) },
-                    { label: "RIF", value: formatTaxId(values.taxIdPrefix, values.taxIdNumber) },
-                    { label: "Empleados", value: employeeLabel ?? "Sin indicar" },
-                  ]}
-                />
-                <hr className="border-surface-sand" />
-                <SummaryBlock
-                  title="Tu contacto"
-                  onEdit={() => !isJustAfterStepChange() && editFromSummary(1)}
-                  isDisabled={isSubmitting}
-                  rows={[
-                    { label: "Nombre", value: collapseSpaces(values.contactName) },
-                    { label: "Cargo", value: collapseSpaces(values.position) || "Sin indicar" },
-                    { label: "Correo", value: values.contactEmail.trim() },
-                    { label: "Teléfono", value: `${country.code} ${formatPhone(values)}` },
-                  ]}
-                />
-                <hr className="border-surface-sand" />
-                <SummaryBlock
-                  title="Tus necesidades"
-                  onEdit={() => !isJustAfterStepChange() && editFromSummary(2)}
-                  isDisabled={isSubmitting}
-                  rows={[
-                    { label: "Necesidad", value: collapseSpaces(values.generalNeed), isLong: true },
-                    { label: "Soluciones", value: solutionsLabel },
-                    {
-                      label: "Frecuencia",
-                      value: values.orderFrequency ? ORDER_FREQUENCY_LABELS[values.orderFrequency] : "Sin indicar",
-                    },
-                    {
-                      label: "Personas por pedido",
-                      value: values.peoplePerOrder ? PEOPLE_PER_ORDER_LABELS[values.peoplePerOrder] : "Sin indicar",
-                    },
-                    { label: "Comentarios", value: additionalComments || "Sin comentarios", isLong: Boolean(additionalComments) },
-                  ]}
-                />
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <AtCheckbox
-                  name="acceptTerms"
-                  isSelected={values.acceptTerms}
-                  onValueChange={(checked) => {
-                    // El consentimiento tiene que ser deliberado, no el 2.º clic de un doble clic.
-                    if (isJustAfterStepChange()) return;
-                    update("acceptTerms", checked, "terms");
-                  }}
-                  isInvalid={Boolean(errors.terms)}
-                  aria-describedby={errors.terms ? termsErrorId : undefined}
-                  isDisabled={isSubmitting}
-                >
-                  Acepto los términos de servicio y la política de privacidad de Ofibites.
-                </AtCheckbox>
-                {errors.terms && (
-                  <p
-                    id={termsErrorId}
-                    className="flex items-center gap-2 text-[13px] font-semibold text-accent before:size-[7px] before:shrink-0 before:rounded-full before:bg-accent before:content-['']"
-                  >
-                    {errors.terms}
+                  <p id={needHelpId} className="px-[19px] text-xs font-semibold leading-4 text-placeholder">
+                    En una frase, por ejemplo: desayunos para las reuniones de los lunes.
                   </p>
+                </div>
+
+                <MlChoiceChips
+                  selectionMode="multiple"
+                  name={CONTROL_NAME.interestedSolutions}
+                  label="¿Qué soluciones te interesan?"
+                  description="Elige todas las que apliquen."
+                  options={SOLUTION_OPTIONS}
+                  columns={3}
+                  value={values.interestedSolutions}
+                  onChange={(value) =>
+                    !isJustAfterStepChange() && update("interestedSolutions", value as RegistrationSolution[], "interestedSolutions")
+                  }
+                  isInvalid={Boolean(errors.interestedSolutions)}
+                  errorMessage={errors.interestedSolutions}
+                />
+
+                <MlChoiceChips
+                  name={CONTROL_NAME.orderFrequency}
+                  label="¿Cada cuánto harían pedidos?"
+                  options={ORDER_FREQUENCY_OPTIONS}
+                  columns={3}
+                  value={values.orderFrequency}
+                  onChange={(value) => !isJustAfterStepChange() && update("orderFrequency", value as OrderFrequency, "orderFrequency")}
+                  isInvalid={Boolean(errors.orderFrequency)}
+                  errorMessage={errors.orderFrequency}
+                />
+
+                <MlChoiceChips
+                  name={CONTROL_NAME.peoplePerOrder}
+                  label="¿Para cuántas personas sería cada pedido?"
+                  description="Un aproximado está bien."
+                  options={PEOPLE_PER_ORDER_OPTIONS}
+                  value={values.peoplePerOrder}
+                  onChange={(value) => !isJustAfterStepChange() && update("peoplePerOrder", value as PeoplePerOrderRange, "peoplePerOrder")}
+                  isInvalid={Boolean(errors.peoplePerOrder)}
+                  errorMessage={errors.peoplePerOrder}
+                />
+
+                <AtTextarea
+                  name={CONTROL_NAME.additionalComments}
+                  label="Comentarios adicionales (opcional)"
+                  labelPlacement="outside-top"
+                  placeholder="Alergias, horarios de entrega o cualquier detalle que debamos saber."
+                  minRows={3}
+                  maxRows={8}
+                  value={values.additionalComments}
+                  onValueChange={(value) => update("additionalComments", value, "additionalComments")}
+                  isInvalid={Boolean(errors.additionalComments)}
+                  errorMessage={errors.additionalComments}
+                  maxLength={MAX_LENGTH.additionalComments}
+                  classNames={{ label: "text-[17px] font-semibold leading-[21px] text-primary pb-2.5" }}
+                />
+              </div>
+            )}
+
+            {step === LAST_STEP && (
+              <div className="flex w-full flex-col gap-[18px]">
+                <div className="flex flex-col gap-[18px] rounded-2xl bg-content1 px-[22px] py-5">
+                  <SummaryBlock
+                    title="Tu empresa"
+                    onEdit={() => !isJustAfterStepChange() && editFromSummary(0)}
+                    isDisabled={isSubmitting}
+                    rows={[
+                      { label: "Nombre", value: collapseSpaces(values.legalName) },
+                      { label: "RIF", value: formatTaxId(values.taxIdPrefix, values.taxIdNumber) },
+                      { label: "Empleados", value: employeeLabel ?? "Sin indicar" },
+                    ]}
+                  />
+                  <hr className="border-surface-sand" />
+                  <SummaryBlock
+                    title="Tu contacto"
+                    onEdit={() => !isJustAfterStepChange() && editFromSummary(1)}
+                    isDisabled={isSubmitting}
+                    rows={[
+                      { label: "Nombre", value: collapseSpaces(values.contactName) },
+                      { label: "Cargo", value: collapseSpaces(values.position) || "Sin indicar" },
+                      { label: "Correo", value: values.contactEmail.trim() },
+                      { label: "Teléfono", value: `${country.code} ${formatPhone(values)}` },
+                    ]}
+                  />
+                  <hr className="border-surface-sand" />
+                  <SummaryBlock
+                    title="Tus necesidades"
+                    onEdit={() => !isJustAfterStepChange() && editFromSummary(2)}
+                    isDisabled={isSubmitting}
+                    rows={[
+                      { label: "Necesidad", value: collapseSpaces(values.generalNeed), isLong: true },
+                      { label: "Soluciones", value: solutionsLabel },
+                      {
+                        label: "Frecuencia",
+                        value: values.orderFrequency ? ORDER_FREQUENCY_LABELS[values.orderFrequency] : "Sin indicar",
+                      },
+                      {
+                        label: "Personas por pedido",
+                        value: values.peoplePerOrder ? PEOPLE_PER_ORDER_LABELS[values.peoplePerOrder] : "Sin indicar",
+                      },
+                      { label: "Comentarios", value: additionalComments || "Sin comentarios", isLong: Boolean(additionalComments) },
+                    ]}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <AtCheckbox
+                    name="acceptTerms"
+                    isSelected={values.acceptTerms}
+                    onValueChange={(checked) => {
+                      // El consentimiento tiene que ser deliberado, no el 2.º clic de un doble clic.
+                      if (isJustAfterStepChange()) return;
+                      update("acceptTerms", checked, "terms");
+                    }}
+                    isInvalid={Boolean(errors.terms)}
+                    aria-describedby={errors.terms ? termsErrorId : undefined}
+                    isDisabled={isSubmitting}
+                  >
+                    Acepto los términos de servicio y la política de privacidad de Ofibites.
+                  </AtCheckbox>
+                  {errors.terms && (
+                    <p
+                      id={termsErrorId}
+                      className="flex items-center gap-2 text-[13px] font-semibold text-accent before:size-[7px] before:shrink-0 before:rounded-full before:bg-accent before:content-['']"
+                    >
+                      {errors.terms}
+                    </p>
+                  )}
+                </div>
+
+                {formError && (
+                  <div ref={formErrorRef}>
+                    <MlFormAlert>{formError}</MlFormAlert>
+                  </div>
                 )}
               </div>
+            )}
+          </ScrollShadow>
 
-              {formError && <MlFormAlert>{formError}</MlFormAlert>}
-            </div>
-          )}
-
-          <div className="flex w-full gap-4">
+          <div className="flex w-full shrink-0 gap-4">
             {step > 0 && (
               <AtButton
                 type="button"
