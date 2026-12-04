@@ -513,6 +513,52 @@
   animation: ofi-slide-in var(--duration-base) var(--ease-out) both;
 }
 
+/*
+ * Fila deslizable (MlCarouselRow): fundido de los bordes laterales solo del lado donde queda contenido
+ * (`data-fade-start` / `data-fade-end`). Máscara horizontal sobre la caja del scroll (no se desplaza con el
+ * contenido) y constante en vertical, así que no corta las sombras del `py-10`. Los anchos son propiedades
+ * registradas para que el fundido aparezca y se vaya con transición en vez de saltar.
+ */
+@property --ofi-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --ofi-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.ofi-fade-x {
+  --ofi-fade-size: 40px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--ofi-fade-start),
+    #000 calc(100% - var(--ofi-fade-end)),
+    transparent
+  );
+  transition:
+    --ofi-fade-start var(--duration-base) var(--ease-out),
+    --ofi-fade-end var(--duration-base) var(--ease-out);
+}
+
+@media (width >= 40rem) {
+  .ofi-fade-x {
+    --ofi-fade-size: 64px;
+  }
+}
+
+.ofi-fade-x[data-fade-start] {
+  --ofi-fade-start: var(--ofi-fade-size);
+}
+
+.ofi-fade-x[data-fade-end] {
+  --ofi-fade-end: var(--ofi-fade-size);
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Sin desplazamientos ni bucles; se conservan los fundidos que comunican un cambio. */
   .ofi-ping::after,
