@@ -4,14 +4,14 @@ import { AtStatusChipProps, AtStatusChipTone } from "./at-status-chip.types";
 
 /**
  * Colores de los chips de pago y estado del Figma (Pedidos realizados 3562:1180, detalle del pedido y comprobante),
- * todos en AA a 11 px: `brand` sobre `brand-tint` (Completado/Entregado), `secondary-600` sobre `secondary-100`
- * (Pendiente/Cancelado; el naranja `accent` del Figma solo llega a 3,4:1), `info-foreground` sobre `info-soft` (Recibido, ~6,5:1), `primary` sobre
+ * `brand` sobre `brand-tint` (Completado/Entregado), `accent` sobre `secondary-100`
+ * (Pendiente/Cancelado; naranja de marca), `info-foreground` sobre `info-soft` (Recibido, ~6,5:1), `primary` sobre
  * arena (Programado) y sobre `primary-100` (En tránsito, sin Figma).
  */
 const TONOS: Record<AtStatusChipTone, { base: string; dot: string }> = {
   success: { base: "bg-brand-tint text-brand", dot: "bg-brand" },
   warning: { base: "bg-surface-sand/70 text-strength-medium-foreground", dot: "bg-strength-medium" },
-  danger: { base: "bg-secondary-100 text-secondary-600", dot: "bg-accent" },
+  danger: { base: "bg-secondary-100 text-accent", dot: "bg-accent" },
   neutral: { base: "bg-track text-muted", dot: "bg-muted" },
   info: { base: "bg-info-soft text-info-foreground", dot: "bg-info-foreground" },
   sand: { base: "bg-surface-sand text-primary", dot: "bg-primary" },

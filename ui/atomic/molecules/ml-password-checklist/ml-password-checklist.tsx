@@ -5,8 +5,8 @@ import { MlPasswordChecklistProps } from "./ml-password-checklist.types";
 
 /**
  * Checklist de requisitos de la contraseña (Figma 3236:12333): dos columnas, Inter 12 semibold.
- * Cumplido: check en `brand`. Pendiente: aspa en `secondary-600` (en el Figma, `accent`, que en
- * 12 px no llega a AA). Sin contraseña, neutro en `muted`. El estado no depende solo del color:
+ * Cumplido: check en `brand`. Pendiente: aspa en `accent`, el naranja
+ * de marca. Sin contraseña, neutro en `muted`. El estado no depende solo del color:
  * cambia el icono y hay un prefijo para lectores de pantalla.
  */
 export function MlPasswordChecklist({
@@ -29,7 +29,7 @@ export function MlPasswordChecklist({
             className={cn(
               "flex items-center gap-2 text-xs font-semibold leading-4",
               state === "met" && "text-brand",
-              state === "missing" && "text-secondary-600",
+              state === "missing" && "text-accent",
               state === "idle" && "text-muted",
             )}
           >

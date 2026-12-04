@@ -54,7 +54,7 @@ export function OrStatusModal({
             aria-hidden="true"
             className={cn(
               "flex size-14 items-center justify-center rounded-full",
-              isError ? "bg-accent/15 text-secondary-600" : "bg-brand-soft/50 text-primary",
+              isError ? "bg-accent/15 text-accent" : "bg-brand-soft/50 text-primary",
             )}
           >
             {isError ? <span className="text-2xl font-bold leading-none">!</span> : <Check className="size-6" strokeWidth={2.5} />}

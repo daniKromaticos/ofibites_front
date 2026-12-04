@@ -16,7 +16,7 @@ export interface OrOrderSummaryRow {
   label: string;
   /** Importe ya formateado ("$205,50", "Sin costo"). */
   value: string;
-  /** Resalta el valor (p. ej. "Sin costo"), en `secondary-600` para que llegue a AA. */
+  /** Resalta el valor (p. ej. "Sin costo"), en `accent` (naranja de marca). */
   isHighlighted?: boolean;
 }
 

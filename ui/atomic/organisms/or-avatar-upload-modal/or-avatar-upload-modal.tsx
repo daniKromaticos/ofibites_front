@@ -306,7 +306,7 @@ export function OrAvatarUploadModal({
                     aria-hidden="true"
                     className={
                       rechazo
-                        ? "text-[10px] font-semibold text-secondary-600"
+                        ? "text-[10px] font-semibold text-accent"
                         : "text-[10px] font-semibold text-brand"
                     }
                   >
@@ -318,7 +318,7 @@ export function OrAvatarUploadModal({
                     </p>
                     <p
                       className={
-                        rechazo ? "text-[11px] leading-4 text-secondary-600" : "text-[11px] leading-4 text-muted"
+                        rechazo ? "text-[11px] leading-4 text-accent" : "text-[11px] leading-4 text-muted"
                       }
                     >
                       {descripcionRechazo

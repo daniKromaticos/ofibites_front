@@ -196,7 +196,7 @@ export function DetallePedido({ orderId, qa }: DetallePedidoProps) {
                 className={cn(
                   CLASE_BOTON_CABECERA,
                   accion.variant === "bordered" && CLASE_BOTON_BORDE,
-                  accion.variant === "accent" && "bg-secondary-600 text-white",
+                  accion.variant === "accent" && "bg-accent text-white",
                 )}
                 onPress={accion.onPress}
               >

@@ -77,7 +77,7 @@ export function OrCartLineItem({
           </ul>
         )}
         {unitPriceLabel && (
-          <p className="mt-2 text-xs leading-5 text-secondary-600">{unitPriceLabel} por unidad</p>
+          <p className="mt-2 text-xs leading-5 text-accent">{unitPriceLabel} por unidad</p>
         )}
         {notice && <p className="mt-2 text-xs font-medium leading-5 text-danger-700">{notice}</p>}
       </div>

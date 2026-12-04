@@ -48,8 +48,8 @@ const CLASES_ACCION: Record<NonNullable<MlNoticeBannerAction["variant"]>, string
   primary: "",
   bordered: "border-1 border-primary bg-content1 text-primary",
   "danger-bordered": "border-1 border-accent bg-content1 text-secondary-700",
-  // `secondary-600` con texto blanco da 5,3:1 (el `accent` del Figma, 4,0:1, no llega a AA en 13 px).
-  accent: "bg-secondary-600 text-white",
+  // Naranja de marca (`accent`) con texto blanco, como en el Figma.
+  accent: "bg-accent text-white",
 };
 
 function Accion({ action }: { action: MlNoticeBannerAction }) {

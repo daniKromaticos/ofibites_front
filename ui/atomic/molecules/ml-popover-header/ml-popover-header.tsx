@@ -4,7 +4,7 @@ import { MlPopoverHeaderProps } from "./ml-popover-header.types";
 
 /**
  * Cabecera de un popover de la top bar: título (Inter Bold 15) y una acción con aspecto de enlace a la derecha.
- * La acción va en `secondary-600` (el naranja `accent` no llega a AA en 13 px) con subrayado que crece al pasar
+ * La acción va en `accent` (naranja de marca) con subrayado que crece al pasar
  * el ratón o con el foco.
  */
 export function MlPopoverHeader({ title, titleId, action, actionRef, className }: MlPopoverHeaderProps) {
@@ -21,7 +21,7 @@ export function MlPopoverHeader({ title, titleId, action, actionRef, className }
           disabled={action.isDisabled}
           aria-label={action["aria-label"]}
           className={cn(
-            "relative shrink-0 rounded-sm text-[13px] font-medium text-secondary-600",
+            "relative shrink-0 rounded-sm text-[13px] font-medium text-accent",
             "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current",
             "after:transition-[scale] after:duration-(--duration-fast) after:ease-out",
             "hover:after:scale-x-100 focus-visible:after:scale-x-100",

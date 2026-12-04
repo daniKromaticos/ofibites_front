@@ -8,7 +8,7 @@ type InputSlots = NonNullable<AtInputProps["classNames"]>;
 
 // Estilo base del Figma: píldora, fondo crema, borde border-input y foco visible (ring).
 // Error (Figma 3388:2250): borde accent de 2 px y mensaje con punto. El texto de error va en
-// secondary-600 (#BD3800): el accent (#E64400) sobre crema da ~3,5:1 y no llega a AA en 11-13 px.
+// accent (#E64400), el naranja de marca, también en tamaños pequeños.
 const BASE_SLOTS: InputSlots = {
   inputWrapper: [
     "bg-background border-small border-border-input",
@@ -23,9 +23,9 @@ const BASE_SLOTS: InputSlots = {
     "text-foreground placeholder:text-placeholder",
     "group-data-[invalid=true]:!text-foreground group-data-[invalid=true]:placeholder:!text-placeholder",
   ].join(" "),
-  label: "group-data-[invalid=true]:!text-secondary-600",
+  label: "group-data-[invalid=true]:!text-accent",
   errorMessage: [
-    "flex items-center gap-2 text-[13px] font-semibold text-secondary-600",
+    "flex items-center gap-2 text-[13px] font-semibold text-accent",
     "before:size-[7px] before:shrink-0 before:rounded-full before:bg-accent before:content-['']",
   ].join(" "),
 };

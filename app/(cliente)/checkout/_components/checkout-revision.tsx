@@ -35,7 +35,7 @@ import { useCarritoCheckout } from "./use-carrito-checkout";
 const NO_DISPONIBLES_ID = "checkout-no-disponibles";
 
 const CLASE_ENLACE =
-  "rounded-sm text-xs font-semibold text-secondary-600 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "rounded-sm text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** Filas etiqueta / valor de la revisión (Figma "Datos de facturación"). */
 function Filas({ filas }: { filas: { label: string; value: string | null | undefined }[] }) {

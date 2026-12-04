@@ -129,7 +129,7 @@ export function MlChoiceChips(props: MlChoiceChipsProps) {
       {isInvalid && errorMessage && (
         <p
           id={errorId}
-          className="flex items-center gap-2 px-[18px] text-[13px] font-semibold text-secondary-600 before:size-[7px] before:shrink-0 before:rounded-full before:bg-accent before:content-['']"
+          className="flex items-center gap-2 px-[18px] text-[13px] font-semibold text-accent before:size-[7px] before:shrink-0 before:rounded-full before:bg-accent before:content-['']"
         >
           {errorMessage}
         </p>

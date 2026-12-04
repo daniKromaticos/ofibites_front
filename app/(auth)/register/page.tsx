@@ -104,7 +104,7 @@ function RequestSent({ request }: { request: CompanyRequestResponse }) {
         }
         subtitle={
           <>
-            Recibimos los datos de <span className="text-secondary-600">{request.legalName}</span>
+            Recibimos los datos de <span className="text-accent">{request.legalName}</span>
             {/* Sin doble punto cuando el nombre ya termina en "." (p. ej. "C.A."). */}
             {request.legalName.trim().endsWith(".") ? "" : "."}
             {/* Segunda línea, como en el Figma (3245:12579). */}

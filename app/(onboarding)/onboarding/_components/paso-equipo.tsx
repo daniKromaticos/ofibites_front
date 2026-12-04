@@ -231,7 +231,7 @@ export function PasoEquipo({
           >
             Tu equipo
           </h2>
-          <span className="bg-secondary-600 px-2.5 py-0.5 rounded-full font-semibold text-primary-foreground text-xs leading-4">
+          <span className="bg-accent px-2.5 py-0.5 rounded-full font-semibold text-primary-foreground text-xs leading-4">
             {integrantesLabel(integrantes.length)}
           </span>
         </div>

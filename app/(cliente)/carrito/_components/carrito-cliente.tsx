@@ -98,7 +98,7 @@ function CabeceraCarrito({
           Tu carrito
         </h2>
         {enEspera && lineCount !== undefined && lineCount > 0 && (
-          <p className="inline-flex w-fit items-center gap-2 rounded-full bg-secondary-600 px-5 py-1 text-sm leading-5 text-white">
+          <p className="inline-flex w-fit items-center gap-2 rounded-full bg-accent px-5 py-1 text-sm leading-5 text-white">
             <Truck aria-hidden="true" className="size-4" />
             {productos(lineCount)} · en espera por una factura pendiente
           </p>
@@ -436,7 +436,7 @@ export function CarritoCliente() {
               <button
                 type="button"
                 onClick={() => setIsConfirmOpen(true)}
-                className="rounded-sm text-[13px] font-medium text-secondary-600 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="rounded-sm text-[13px] font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 Vaciar carrito
               </button>

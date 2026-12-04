@@ -7,8 +7,8 @@ import { MlPasswordStrengthMeterProps } from "./ml-password-strength-meter.types
 const SEGMENTS = [1, 2, 3, 4] as const;
 
 const LEVELS: Record<PasswordStrengthLevel, { text: string; bar: string; label: string }> = {
-  // Figma: barra y texto en accent; el texto va en secondary-600 (accent en 12 px no llega a AA).
-  weak: { text: "Débil", bar: "bg-accent", label: "text-secondary-600" },
+  // Figma: barra y texto en accent (naranja de marca).
+  weak: { text: "Débil", bar: "bg-accent", label: "text-accent" },
   medium: { text: "Media", bar: "bg-strength-medium", label: "text-strength-medium-foreground" },
   strong: { text: "Fuerte", bar: "bg-brand", label: "text-brand" },
 };

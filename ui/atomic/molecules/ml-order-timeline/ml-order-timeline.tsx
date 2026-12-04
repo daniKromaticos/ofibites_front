@@ -85,7 +85,7 @@ export function MlOrderTimeline({
                 className={cn(
                   "text-xs leading-4",
                   isDone && "font-semibold text-brand",
-                  isCurrent && "font-semibold text-secondary-600",
+                  isCurrent && "font-semibold text-accent",
                   !isDone && !isCurrent && "text-muted",
                 )}
               >

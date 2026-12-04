@@ -113,7 +113,7 @@ function RowMenu({
             key="estado"
             textValue={row.isActive ? "Desactivar usuario" : "Reactivar usuario"}
             className={esDestructiva ? "data-[hover=true]:bg-secondary-50" : undefined}
-            classNames={esDestructiva ? { ...CLASES_ITEM, title: cn(CLASES_ITEM.title, "text-secondary-600") } : undefined}
+            classNames={esDestructiva ? { ...CLASES_ITEM, title: cn(CLASES_ITEM.title, "text-accent") } : undefined}
             startContent={
               esDestructiva ? <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-accent" /> : vineta
             }

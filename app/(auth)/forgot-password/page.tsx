@@ -190,8 +190,8 @@ function CheckInbox({ email, cooldownUntil, onResent }: CheckInboxProps) {
         subtitle={
           <span className="mx-auto block max-w-[502px]">
             Si{" "}
-            {/* Figma en accent; secondary-600 para llegar a AA sobre crema. */}
-            <span className="break-all text-secondary-600">{email}</span> tiene cuenta, te enviaremos un enlace
+            {/* Naranja de marca (accent), como en el Figma. */}
+            <span className="break-all text-accent">{email}</span> tiene cuenta, te enviaremos un enlace
             para crear tu nueva contraseña.
           </span>
         }
