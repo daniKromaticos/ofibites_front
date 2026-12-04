@@ -164,7 +164,7 @@ export function OrPaymentProofModal({
             {primaryAction && (
               <AtButton
                 size="lg"
-                className={cn("h-12 px-6 text-sm", primaryAction.tone === "accent" && "bg-secondary-600 text-white")}
+                className={cn("h-12 px-6 text-sm", primaryAction.tone === "accent" && "bg-accent text-white")}
                 onPress={primaryAction.onPress}
                 isLoading={primaryAction.isLoading}
               >

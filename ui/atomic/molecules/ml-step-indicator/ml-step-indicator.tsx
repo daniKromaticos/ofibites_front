@@ -10,7 +10,7 @@ import { MlStepIndicatorProps } from "./ml-step-indicator.types";
  *
  * Diferencia con el Figma (AA): los pasos completados muestran un check y no el número, porque
  * el número blanco de 15 px sobre `accent` da 4,0:1. El paso actual
- * es blanco (no `step-idle`) con el número en `secondary-600`.
+ * es blanco (no `step-idle`) con el número en `accent`.
  */
 export function MlStepIndicator({
   steps,
@@ -41,8 +41,8 @@ export function MlStepIndicator({
                 className={cn(
                   "flex size-[47px] items-center justify-center rounded-full text-[15px] font-semibold",
                   isDone && "bg-accent text-primary-foreground",
-                  // Figma: fondo step-idle; sobre blanco el número secondary-600 llega a AA (~5,7:1 frente a ~3,9:1).
-                  isCurrent && "border-2 border-accent bg-content1 text-secondary-600",
+                  // Figma: fondo step-idle; sobre blanco el número va en accent.
+                  isCurrent && "border-2 border-accent bg-content1 text-accent",
                   !isDone && !isCurrent && "bg-step-idle text-foreground",
                 )}
               >

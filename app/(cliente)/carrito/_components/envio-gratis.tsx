@@ -38,7 +38,7 @@ export function EnvioGratis({ summary }: { summary: CartSummary }) {
           </>
         ) : (
           <>
-            Agrega <strong className="font-semibold text-secondary-600">{formatPrice(faltan)}</strong> más y el envío
+            Agrega <strong className="font-semibold text-accent">{formatPrice(faltan)}</strong> más y el envío
             dentro de Caracas no tiene costo.
           </>
         )}

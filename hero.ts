@@ -40,7 +40,7 @@ export default heroui({
           300: "#F4AB8C",
           400: "#EE7C4D",
           500: "#E64400",
-          600: "#BD3800",
+          600: "#E64400", // Igual al naranja de marca (accent): no se usa un tono más oscuro.
           700: "#932C00",
           800: "#6E2100",
           900: "#4A1600",

@@ -33,7 +33,7 @@ function OrderRowSkeleton() {
 /**
  * Card "Últimos pedidos" del Dashboard (Figma 3216:28339): título + "Ver todos" y una lista
  * de `MlOrderRow` separadas por divisores. Incluye carga y vacío.
- * "Ver todos" va en `secondary-600` y subrayado al pasar: el `accent` a 13 px no llega a AA.
+ * "Ver todos" va en `accent` (naranja de marca) y subrayado al pasar.
  */
 export function OrRecentOrders({
   orders,
@@ -76,7 +76,7 @@ export function OrRecentOrders({
             href={viewAllHref}
             aria-label="Ver todos los pedidos"
             className={cn(
-              "rounded-sm px-1 text-[13px] leading-4 text-secondary-600 underline-offset-2 hover:underline",
+              "rounded-sm px-1 text-[13px] leading-4 text-accent underline-offset-2 hover:underline",
               "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
             )}
           >

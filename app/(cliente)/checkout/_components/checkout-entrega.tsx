@@ -241,7 +241,7 @@ function PasoEntrega() {
         id="checkout-sin-sedes"
         role="alert"
         tabIndex={-1}
-        className={errors.deliveryAddressId ? "text-sm font-semibold leading-5 text-secondary-600" : "text-sm leading-5 text-muted"}
+        className={errors.deliveryAddressId ? "text-sm font-semibold leading-5 text-accent" : "text-sm leading-5 text-muted"}
       >
         {esAdminEmpresa
           ? "Tu empresa aún no tiene sedes de entrega. Agrega la primera para continuar."
@@ -330,7 +330,7 @@ function PasoEntrega() {
                   ref={agregarRef}
                   type="button"
                   onClick={() => setAgregando(true)}
-                  className="inline-flex w-fit items-center gap-1.5 rounded-sm text-xs font-semibold text-secondary-600 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="inline-flex w-fit items-center gap-1.5 rounded-sm text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   <Plus aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
                   {sedes.length === 0 ? "Agregar una dirección" : "Agregar otra dirección"}

@@ -63,7 +63,7 @@ export function MlFileDropzone({
         aria-hidden="true"
         className={cn(
           "mb-2 flex size-14 items-center justify-center rounded-full",
-          isInvalid ? "bg-accent/15 text-secondary-600" : "bg-brand-soft/40 text-brand",
+          isInvalid ? "bg-accent/15 text-accent" : "bg-brand-soft/40 text-brand",
         )}
       >
         <ArrowUp className="size-5" strokeWidth={2.5} />

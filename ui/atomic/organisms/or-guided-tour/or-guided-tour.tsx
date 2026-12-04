@@ -601,7 +601,7 @@ function GuidedTourLayer({
             {/* `accent` en texto de 15 px no llega a AA: el tono oscuro (tech-rules/theming). */}
             <p
               id={stepId}
-              className="font-semibold text-[15px] text-secondary-600 leading-[18px]"
+              className="font-semibold text-[15px] text-accent leading-[18px]"
             >
               Paso {index + 1} de {steps.length}
             </p>

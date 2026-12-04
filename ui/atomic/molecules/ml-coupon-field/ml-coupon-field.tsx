@@ -96,7 +96,7 @@ export function MlCouponField({
               {applied.code}
             </AtChip>
             {applied.isValid && (
-              <span className="text-[13px] font-semibold text-secondary-600">
+              <span className="text-[13px] font-semibold text-accent">
                 {porcentaje(applied.discountPercent)}
               </span>
             )}
@@ -114,7 +114,7 @@ export function MlCouponField({
             </AtButton>
           </div>
           {applied.isValid && appliedMessage && (
-            <p className="text-xs leading-5 text-secondary-600">{appliedMessage}</p>
+            <p className="text-xs leading-5 text-accent">{appliedMessage}</p>
           )}
           {!applied.isValid && (
             <p id={avisoId} className="text-xs leading-5 text-danger-700">

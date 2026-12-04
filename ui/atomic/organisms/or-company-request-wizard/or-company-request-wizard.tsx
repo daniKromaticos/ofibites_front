@@ -304,7 +304,7 @@ function SummaryBlock({ title, rows, onEdit, isDisabled }: SummaryBlockProps) {
           variant="light"
           color="default"
           aria-label={`Editar ${title.toLowerCase()}`}
-          className="-my-1.5 -mr-2 h-7 px-2 text-[13px] font-semibold text-secondary-600 data-[hover=true]:bg-surface-sand/60"
+          className="-my-1.5 -mr-2 h-7 px-2 text-[13px] font-semibold text-accent data-[hover=true]:bg-surface-sand/60"
           onPress={onEdit}
           isDisabled={isDisabled}
         >
@@ -558,7 +558,7 @@ export function OrCompanyRequestWizard({
                     maxLength={20}
                   />
                 </div>
-                <p id={taxIdHelpId} className="text-xs font-semibold leading-4 text-secondary-600">
+                <p id={taxIdHelpId} className="text-xs font-semibold leading-4 text-accent">
                   Obligatorio. Tal como aparece en tu registro fiscal, por ejemplo J-123456789.
                 </p>
               </div>
@@ -764,7 +764,7 @@ export function OrCompanyRequestWizard({
                 {errors.terms && (
                   <p
                     id={termsErrorId}
-                    className="flex items-center gap-2 text-[13px] font-semibold text-secondary-600 before:size-[7px] before:shrink-0 before:rounded-full before:bg-accent before:content-['']"
+                    className="flex items-center gap-2 text-[13px] font-semibold text-accent before:size-[7px] before:shrink-0 before:rounded-full before:bg-accent before:content-['']"
                   >
                     {errors.terms}
                   </p>

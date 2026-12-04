@@ -228,7 +228,7 @@ export function PasoSedes({ addresses, isRefreshing, onContinue }: PasoSedesProp
             <h2 id={`${id}-titulo`} className="font-display text-[21px] font-bold leading-7 text-foreground">
               Tus sedes
             </h2>
-            <span className="rounded-full bg-secondary-600 px-2.5 py-0.5 text-xs font-semibold leading-4 text-primary-foreground">
+            <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold leading-4 text-primary-foreground">
               {sedesLabel(sedes.length)}
             </span>
           </div>
@@ -280,7 +280,7 @@ export function PasoSedes({ addresses, isRefreshing, onContinue }: PasoSedesProp
           <p
             id={errorContinuarId}
             role="alert"
-            className="flex items-center justify-center gap-2 text-[13px] font-semibold text-secondary-600 before:size-[7px] before:shrink-0 before:rounded-full before:bg-accent before:content-['']"
+            className="flex items-center justify-center gap-2 text-[13px] font-semibold text-accent before:size-[7px] before:shrink-0 before:rounded-full before:bg-accent before:content-['']"
           >
             {errorContinuar}
           </p>

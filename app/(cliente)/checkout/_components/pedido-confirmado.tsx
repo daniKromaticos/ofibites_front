@@ -166,7 +166,7 @@ export function PedidoConfirmado({ orderId }: { orderId: string }) {
         </h2>
         {/* El doc de textos (T-39) añade "…y enviamos el detalle a {correo}": vuelve cuando exista el correo de pedido. */}
         <p className="max-w-[52ch] text-pretty text-sm leading-[22px] text-foreground">
-          Registramos el pedido <strong className="font-semibold text-secondary-600">N.º {numero}</strong>.
+          Registramos el pedido <strong className="font-semibold text-accent">N.º {numero}</strong>.
         </p>
       </section>
 

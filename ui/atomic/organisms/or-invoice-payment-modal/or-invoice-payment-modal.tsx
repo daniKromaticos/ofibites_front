@@ -293,7 +293,7 @@ export function OrInvoicePaymentModal({
                 JPG, PNG o PDF · hasta 5 MB
               </p>
               {errores.file && (
-                <p id={errorArchivoId} className="flex items-center gap-2 text-[13px] font-semibold text-secondary-600 before:size-[7px] before:shrink-0 before:rounded-full before:bg-accent before:content-['']">
+                <p id={errorArchivoId} className="flex items-center gap-2 text-[13px] font-semibold text-accent before:size-[7px] before:shrink-0 before:rounded-full before:bg-accent before:content-['']">
                   {errores.file}
                 </p>
               )}

@@ -457,7 +457,7 @@ export function usePagoPedido(order: Order | undefined) {
   } else if (estado === "REJECTED") {
     if (pagable) {
       botonResumen = (
-        <AtButton size="lg" className="h-[52px] w-full bg-secondary-600 text-sm text-white" onPress={abrirPago}>
+        <AtButton size="lg" className="h-[52px] w-full bg-accent text-sm text-white" onPress={abrirPago}>
           Subir otro comprobante
         </AtButton>
       );
@@ -465,7 +465,7 @@ export function usePagoPedido(order: Order | undefined) {
     if (ultimo) enlaces.push({ label: "Ver comprobante rechazado", onPress: abrirComprobante, tone: "primary" });
   } else if (estado === "OVERDUE" && pagable) {
     botonResumen = (
-      <AtButton size="lg" className="h-[52px] w-full bg-secondary-600 text-sm text-white" onPress={abrirPago}>
+      <AtButton size="lg" className="h-[52px] w-full bg-accent text-sm text-white" onPress={abrirPago}>
         Pagar factura vencida
       </AtButton>
     );
