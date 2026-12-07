@@ -5,8 +5,8 @@ import { MlStatusNoteProps, MlStatusNoteTone } from "./ml-status-note.types";
 const TONOS: Record<MlStatusNoteTone, { caja: string; punto: string; titulo: string }> = {
   success: { caja: "bg-brand-tint", punto: "bg-brand", titulo: "text-brand" },
   warning: { caja: "bg-surface-sand/50", punto: "bg-strength-medium", titulo: "text-strength-medium-foreground" },
-  // `secondary-700` sobre `secondary-100` da ~7:1 (AA).
-  danger: { caja: "bg-secondary-100", punto: "bg-accent", titulo: "text-secondary-700" },
+  // Naranja de marca (`accent`) sobre `secondary-100` (decisión del usuario: siempre `accent`, aunque no llegue a AA).
+  danger: { caja: "bg-secondary-100", punto: "bg-accent", titulo: "text-accent" },
   neutral: { caja: "bg-background", punto: "bg-muted", titulo: "text-foreground" },
 };
 

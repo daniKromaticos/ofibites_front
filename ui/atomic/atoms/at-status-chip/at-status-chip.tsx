@@ -23,7 +23,7 @@ const TONOS: Record<AtStatusChipTone, { base: string; dot: string }> = {
 const TONOS_OSCURO: Record<AtStatusChipTone, string> = {
   success: "bg-surface-cream text-brand",
   warning: "bg-surface-cream text-strength-medium-foreground",
-  danger: "bg-secondary-50 text-secondary-700",
+  danger: "bg-secondary-50 text-accent",
   neutral: "bg-track text-muted",
   info: "bg-info-soft text-info-foreground",
   sand: "bg-surface-sand text-primary",

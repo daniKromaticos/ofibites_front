@@ -64,7 +64,7 @@ export function OrCatalogCard({
               </span>
             )}
             {isOnSale && (
-              <span className="inline-flex h-[34px] items-center rounded-full bg-content1 px-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-secondary-700">
+              <span className="inline-flex h-[34px] items-center rounded-full bg-content1 px-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-accent">
                 En oferta
               </span>
             )}

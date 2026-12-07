@@ -47,6 +47,22 @@ export default heroui({
           DEFAULT: "#E64400",
           foreground: "#FFFFFF",
         },
+        // Sin esto HeroUI usa su rojo por defecto (#F31260), fuera de la paleta. Errores y acciones destructivas van
+        // en el naranja de marca: 50-400 como fondo, 500-700 = accent para texto y bordes.
+        danger: {
+          50: "#FEF4F0",
+          100: "#FCE5DB",
+          200: "#F8CBB8",
+          300: "#F4AB8C",
+          400: "#EE7C4D",
+          500: "#E64400",
+          600: "#E64400",
+          700: "#E64400",
+          800: "#6E2100",
+          900: "#4A1600",
+          DEFAULT: "#E64400",
+          foreground: "#FFFFFF",
+        },
       },
     },
   },

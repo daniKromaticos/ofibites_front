@@ -64,7 +64,7 @@ export function AgregadoAlCarrito(props: AgregadoAlCarritoProps) {
               </div>
             ))}
           </dl>
-          {aviso && <p className="rounded-control bg-secondary-100 px-4 py-3 text-xs leading-[18px] text-secondary-700">{aviso}</p>}
+          {aviso && <p className="rounded-control bg-secondary-100 px-4 py-3 text-xs leading-[18px] text-accent">{aviso}</p>}
         </ModalBody>
         <ModalFooter className="flex flex-col-reverse gap-3 px-8 pb-8 pt-5 sm:flex-row">
           <AtButton

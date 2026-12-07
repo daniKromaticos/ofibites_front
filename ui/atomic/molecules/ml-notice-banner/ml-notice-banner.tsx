@@ -33,7 +33,7 @@ const TONOS: Record<MlNoticeBannerTone, EstiloTono> = {
   danger: {
     caja: "border-accent bg-secondary-50",
     icono: "bg-accent text-white",
-    titulo: "text-secondary-700",
+    titulo: "text-accent",
     defecto: <AlertCircle strokeWidth={2.5} />,
   },
   credit: {
@@ -47,7 +47,7 @@ const TONOS: Record<MlNoticeBannerTone, EstiloTono> = {
 const CLASES_ACCION: Record<NonNullable<MlNoticeBannerAction["variant"]>, string> = {
   primary: "",
   bordered: "border-1 border-primary bg-content1 text-primary",
-  "danger-bordered": "border-1 border-accent bg-content1 text-secondary-700",
+  "danger-bordered": "border-1 border-accent bg-content1 text-accent",
   // Naranja de marca (`accent`) con texto blanco, como en el Figma.
   accent: "bg-accent text-white",
 };
