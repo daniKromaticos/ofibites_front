@@ -5,6 +5,7 @@ import { Avatar, cn } from "@heroui/react";
 import { AtAvatarProps, AtAvatarSize } from "./at-avatar.types";
 
 const SIZE_CLASS: Record<AtAvatarSize, string> = {
+  sm: "size-9 text-xs",
   md: "size-10 text-sm",
 };
 

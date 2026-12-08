@@ -98,7 +98,7 @@ export function MlChoiceChips(props: MlChoiceChipsProps) {
                 "text-center font-semibold transition-colors",
                 isSmall
                   ? "min-h-8 px-4 py-1 text-[13px] leading-4"
-                  : "min-h-[57px] px-3 py-1.5 text-sm leading-[18px]",
+                  : "min-h-12 px-3 py-1.5 text-sm leading-[18px]",
                 "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus has-[:focus-visible]:ring-offset-2",
                 selected
                   ? "border-primary bg-primary text-primary-foreground"

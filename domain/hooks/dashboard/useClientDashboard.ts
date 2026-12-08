@@ -33,12 +33,16 @@ const itemsDeSeccion = (section: string): Promise<CatalogItem[]> =>
     .catch(() => []);
 
 /**
- * Deja en cada categoría solo los ítems con imagen propia recortada (fondo transparente, como Morning Bite), para
- * que todas las cards de recomendación se vean iguales. Las URLs únicas se comprueban en paralelo.
+ * Deja en cada categoría los ítems con imagen propia y devuelve cuáles son recortes (fondo transparente, como
+ * Morning Bite). Los recortes van primero en las recomendaciones; las fotos normales solo completan hasta el
+ * máximo (se pintan a sangre). Las URLs únicas se comprueban en paralelo.
  */
-async function soloConImagenRecorte(
+async function conImagenPropia(
   porCategoria: Record<ClientRecommendationCategory, CatalogItem[]>,
-): Promise<Record<ClientRecommendationCategory, CatalogItem[]>> {
+): Promise<{
+  porCategoria: Record<ClientRecommendationCategory, CatalogItem[]>;
+  recortes: Set<string>;
+}> {
   const urls = [
     ...new Set(
       Object.values(porCategoria)
@@ -48,20 +52,23 @@ async function soloConImagenRecorte(
     ),
   ];
   const resultados = await Promise.all(urls.map((url) => esImagenRecorte(url)));
-  const recortes = new Set(urls.filter((_, i) => resultados[i]));
-  return Object.fromEntries(
-    Object.entries(porCategoria).map(([categoria, items]) => [
-      categoria,
-      items.filter((item) => item.image !== null && recortes.has(item.image)),
-    ]),
-  ) as Record<ClientRecommendationCategory, CatalogItem[]>;
+  return {
+    porCategoria: Object.fromEntries(
+      Object.entries(porCategoria).map(([categoria, items]) => [
+        categoria,
+        items.filter((item) => item.image !== null),
+      ]),
+    ) as Record<ClientRecommendationCategory, CatalogItem[]>,
+    recortes: new Set(urls.filter((_, i) => resultados[i])),
+  };
 }
 
 /**
  * Compone el Dashboard con los endpoints existentes (no hay uno propio), todo en paralelo:
  * - promociones: `GET /banners?section=home-carousel&active=true` (público).
  * - recomendaciones: `GET /catalog?section=` de cada sección de `RECOMMENDATION_SECTIONS` (desayunos,
- *   coffee-break, bebidas y working-lunch; snacks y postres están inactivas desde 2026-12-01), solo los de imagen recortada. Qué se pinta lo decide
+ *   coffee-break, bebidas y working-lunch; snacks y postres están inactivas desde 2026-12-01), con imagen propia
+ *   (recortes primero; las fotos normales completan). Qué se pinta lo decide
  *   la pantalla con las preferencias del equipo (`useTeamPreferences` + `toRecommendationView`).
  * - pedidos: `GET /orders` (con `X-Company-Id`), nombrados con el catálogo y las direcciones de la empresa.
  * Sin empresa activa, sin pedidos. El usuario sale de la sesión.
@@ -85,13 +92,13 @@ async function getClientDashboard(companyId: string | null): Promise<ClientDashb
   const porCategoria = Object.fromEntries(
     categorias.map((categoria, i) => [categoria, porSeccion[i]]),
   ) as Record<ClientRecommendationCategory, CatalogItem[]>;
-  const recomendables = await soloConImagenRecorte(porCategoria);
+  const recomendables = await conImagenPropia(porCategoria);
   const { user, memberships } = useAuthStore.getState();
 
   return {
     user: toClientDashboardUser(user, memberships, companyId),
     promotions: toPromotions(banners),
-    recommendations: toRecommendations(recomendables),
+    recommendations: toRecommendations(recomendables.porCategoria, recomendables.recortes),
     ...toDashboardOrders(orders, toCatalogNames(catalogo, ...porSeccion), toAddressNames(addresses)),
   };
 }

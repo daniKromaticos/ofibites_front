@@ -102,7 +102,7 @@ export function TmAppLayout({
 
       <div inert={isDrawerOpen} className="flex min-w-0 flex-1 flex-col">
         <ViewTransition enter={VIEW_TRANSITION_CLASS.page} default="none">
-          <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border-subtle bg-content1 px-4 md:h-[72px] md:gap-4 md:px-6 md:py-4">
+          <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border-subtle bg-content1 px-4 md:h-[60px] md:gap-4 md:px-6 md:py-3">
             <div className="flex min-w-0 items-center gap-2.5 text-foreground-strong">
               <AtButton
                 ref={menuButtonRef}
@@ -130,14 +130,14 @@ export function TmAppLayout({
               <h1 className="truncate text-base font-black md:text-lg">{title}</h1>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 md:gap-4">
+            <div className="flex shrink-0 items-center gap-2 md:gap-3">
               {/* Popovers: el panel va en un portal (fuera del `inert` del drawer) y solo hay uno abierto. */}
               {cart && <OrCartPopover {...cart} />}
               {notifications && <OrNotificationsPopover {...notifications} />}
               {account ? (
                 <OrAccountMenu {...account} />
               ) : (
-                user && <AtAvatar src={user.avatarSrc} name={user.name} />
+                user && <AtAvatar src={user.avatarSrc} name={user.name} size="sm" />
               )}
             </div>
           </header>

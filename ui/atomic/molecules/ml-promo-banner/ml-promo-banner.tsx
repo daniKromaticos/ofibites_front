@@ -103,7 +103,7 @@ const IMAGE_HOVER = {
 
 /**
  * Foto a sangre (`imageFit="bleed"`): girar o subir dejaría ver el borde por el lado a sangre. Se escala
- * desde el centro lo justo para cubrir el giro (6 % cubre 2° en una caja de 216 × 188).
+ * desde el centro lo justo para cubrir el giro (6 % cubre 2° en una caja de 170 × 148).
  */
 const IMAGE_HOVER_BLEED = {
   tilt: cn(
@@ -198,10 +198,12 @@ export function MlPromoBanner({
 
 /**
  * Cabecera de sección (Ordenar): el fondo es la composición ya montada (decoración a la izquierda, croissant y
- * hojas a la derecha) y desde `lg` el banner toma su proporción (2590 × 532), así la foto no se recorta y el
- * texto cae siempre en la parte lisa. Medidas en `cqw` (ancho del banner; referencia del usuario 2026-12-01):
- * el texto empieza al 11,2 % y el título ocupa ~48 % en una línea. Por debajo de `lg` la foto taparía el
- * texto: solo queda el fondo `surface-sand` y el título puede partirse en dos líneas.
+ * hojas a la derecha) y desde `lg` el banner toma su proporción (2590 × 532) con un tope de 200 px de alto
+ * (reducción de escala 2026-12-08). Con el tope, el banner es más ancho que la foto: el PNG se pinta a su alto en
+ * dos recortes, la decoración pegada a la izquierda y el croissant pegado a la derecha, y el centro es el mismo color
+ * liso del PNG (`surface-sand-hero`). Así no se recorta ni se deforma nada a ningún ancho. Medidas en `cqw` (ancho del banner; referencia del usuario 2026-12-01): el texto empieza
+ * al 11,2 %. Por debajo de `lg` la foto taparía el texto: solo queda el fondo `surface-sand` y el título puede
+ * partirse en dos líneas.
  */
 function HeroBanner({
   title,
@@ -223,31 +225,47 @@ function HeroBanner({
     <section
       className={cn(
         "@container group/banner relative isolate flex w-full items-center overflow-hidden rounded-card bg-surface-sand",
-        "lg:aspect-[2590/532]",
+        "lg:aspect-[2590/532] lg:max-h-[200px] lg:bg-surface-sand-hero",
         className,
       )}
     >
       <div className="absolute inset-0 -z-10 hidden lg:block">
-        <Image
-          src={imageSrc}
-          alt={imageAlt}
-          fill
-          preload
-          sizes="(min-width: 1024px) 1300px, 1px"
-          className={cn(
-            "object-cover object-right",
-            // La foto crece un poco al pasar (700 ms), como la del banner del dashboard.
-            "origin-right motion-safe:transition-[scale] motion-safe:duration-(--duration-focal) motion-safe:ease-out",
-            "motion-safe:group-hover/banner:scale-[1.02]",
-          )}
-        />
+        {/* Decoración de la izquierda: los primeros 400 de 2590 px del PNG. */}
+        <div className="absolute inset-y-0 left-0 aspect-[400/532] overflow-hidden">
+          <Image
+            src={imageSrc}
+            alt=""
+            aria-hidden="true"
+            width={2590}
+            height={532}
+            sizes="(min-width: 1024px) 980px, 1px"
+            className="absolute left-0 top-0 h-full w-auto max-w-none"
+          />
+        </div>
+        {/* Croissant y hojas: los últimos 1030 px del PNG (desde x 1560, aún fondo liso). */}
+        <div className="absolute inset-y-0 right-0 aspect-[1030/532] overflow-hidden">
+          <Image
+            src={imageSrc}
+            alt={imageAlt}
+            width={2590}
+            height={532}
+            preload
+            sizes="(min-width: 1024px) 980px, 1px"
+            className={cn(
+              "absolute right-0 top-0 h-full w-auto max-w-none",
+              // La foto crece un poco al pasar (700 ms), como la del banner del dashboard.
+              "origin-right motion-safe:transition-[scale] motion-safe:duration-(--duration-focal) motion-safe:ease-out",
+              "motion-safe:group-hover/banner:scale-[1.02]",
+            )}
+          />
+        </div>
       </div>
       <div className="flex max-w-[560px] flex-col items-start px-6 py-8 sm:px-10 lg:max-w-[62%] lg:py-4 lg:pl-[11.2%] lg:pr-0">
         <Heading
           className={cn(
             "text-balance font-display font-black text-brand tracking-[-0.04em]",
-            "text-[34px] leading-[38px] md:text-[41px] md:leading-[44px]",
-            "lg:whitespace-nowrap lg:text-[clamp(32px,4.15cqw,60px)] lg:leading-[1.05]",
+            "text-[30px] leading-[34px] md:text-[36px] md:leading-[40px]",
+            "lg:whitespace-nowrap lg:text-[clamp(32px,4.15cqw,44px)] lg:leading-[1.05]",
           )}
         >
           {title}
@@ -305,7 +323,7 @@ function PromoBanner({
   const isLink = !isMain && Boolean(href);
   const rootClassName = cn(
         "group/banner relative isolate flex w-full items-stretch overflow-hidden rounded-card bg-surface-sand",
-        isMain ? "min-h-[307px]" : "min-h-[188px]",
+        isMain ? "min-h-[240px]" : "min-h-[148px]",
         imageAtStart && "flex-row-reverse",
         // Secundario (categoría): sube 4 px con sombra pasajera. Con movimiento reducido, solo la sombra.
         !isMain &&
@@ -333,15 +351,15 @@ function PromoBanner({
       <div
         className={cn(
           "relative z-10 flex flex-1 flex-col justify-center",
-          isMain ? "gap-[17px] px-6 py-10 md:px-[57px] md:py-[52px]" : "gap-2 p-6 sm:px-8",
+          isMain ? "gap-3.5 px-6 py-8 md:px-10 md:py-9" : "gap-2 p-5 sm:px-7",
         )}
       >
         <Heading
           className={cn(
             "font-display font-black text-brand",
             isMain
-              ? "max-w-[331px] text-[41px] leading-[44px] tracking-[-0.04em] md:text-[53px] md:leading-[55px]"
-              : "text-[28px] leading-tight sm:text-[35px]",
+              ? "max-w-[300px] text-[32px] leading-[36px] tracking-[-0.04em] md:text-[40px] md:leading-[44px]"
+              : "text-[22px] leading-tight sm:text-[26px]",
             enter(),
           )}
         >
@@ -386,7 +404,7 @@ function PromoBanner({
         className={cn(
           "relative z-10 shrink-0",
           // Sin diseño móvil en Figma: por debajo de sm el banner principal oculta la foto.
-          isMain ? "hidden w-1/2 max-w-[500px] sm:block" : "w-[40%] max-w-[216px] sm:w-[45%]",
+          isMain ? "hidden w-1/2 max-w-[500px] sm:block" : "w-[40%] max-w-[170px] sm:w-[45%]",
           // La foto se eleva y gira 1° al pasar sobre el banner principal.
           isMain &&
             cn(
@@ -400,7 +418,7 @@ function PromoBanner({
           src={imageSrc}
           alt={imageAlt}
           fill
-          sizes={isMain ? "500px" : "216px"}
+          sizes={isMain ? "500px" : "170px"}
           className={cn(
             // Anclada a la derecha: las fotos de producto que llegan como banner traen aire transparente a la
             // izquierda (p. ej. la caja de coffee break, 2:1); con `object-left` se veía el aire y la caja quedaba

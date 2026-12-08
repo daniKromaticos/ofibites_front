@@ -112,8 +112,8 @@ export function OnboardingCliente() {
         <span className="sr-only">Cargando los datos de tu empresa…</span>
         <AtSkeleton className="h-[47px] w-full rounded-full" />
         <AtSkeleton className="h-10 w-3/4 rounded-full" />
-        <AtSkeleton className="h-[57px] w-full max-w-[578px] rounded-full" />
-        <AtSkeleton className="h-[57px] w-full max-w-[578px] rounded-full" />
+        <AtSkeleton className="h-12 w-full max-w-[578px] rounded-full" />
+        <AtSkeleton className="h-12 w-full max-w-[578px] rounded-full" />
       </div>
     );
   }

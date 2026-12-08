@@ -170,7 +170,7 @@ export function PanelCompra({ item, imagenCaja }: PanelCompraProps) {
   return (
     <section
       aria-labelledby="ficha-nombre"
-      className="flex flex-col gap-[22px] rounded-card bg-content1 px-5 py-7 sm:px-8 sm:py-9 xl:px-[47px] xl:pb-[39px] xl:pt-[39px]"
+      className="flex flex-col gap-[18px] rounded-card bg-content1 px-5 py-6 sm:p-7 xl:px-8 xl:py-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
@@ -202,10 +202,10 @@ export function PanelCompra({ item, imagenCaja }: PanelCompraProps) {
         )}
       </div>
 
-      <div className="flex flex-col gap-[22px]">
+      <div className="flex flex-col gap-[18px]">
         <h2
           id="ficha-nombre"
-          className="text-balance font-display text-[30px] font-extrabold leading-[1.1] tracking-[-0.03em] text-primary sm:text-[36px]"
+          className="text-balance font-display text-[26px] font-extrabold leading-[1.1] tracking-[-0.03em] text-primary sm:text-[28px]"
         >
           {item.name}
         </h2>
@@ -230,7 +230,7 @@ export function PanelCompra({ item, imagenCaja }: PanelCompraProps) {
       </div>
 
       {/* `mt-auto`: con la fila más alta que el contenido (lg), el bloque de compra baja hasta el pie del panel. */}
-      <div className="flex flex-col gap-[35px] pt-1 lg:mt-auto">
+      <div className="flex flex-col gap-6 pt-1 lg:mt-auto">
         {!isCombo && opciones.length > 1 && (
           <MlSegmentedControl
             name="personas"
@@ -275,7 +275,7 @@ export function PanelCompra({ item, imagenCaja }: PanelCompraProps) {
             id="ficha-total"
             aria-live="polite"
             aria-atomic="true"
-            className="flex h-[52px] min-w-[138px] items-center justify-center rounded-control border-1 border-primary px-5 text-[19px] font-bold tabular-nums text-primary"
+            className="flex h-11 min-w-[124px] items-center justify-center rounded-control border-1 border-primary px-5 text-[17px] font-bold tabular-nums text-primary"
           >
             <span className="sr-only">Total del pedido: </span>
             {total}

@@ -10,16 +10,16 @@ import { AtIconButton } from "@/ui/atomic/atoms";
 
 import { MlCarouselRowProps } from "./ml-carousel-row.types";
 
-// Figma 3151:2135: zona de 49 px con un círculo gris de 41 px y una flecha `brand` de trazo 2, sobre las cards
-// (a 14 px del borde de la fila). El círculo es el `span` interior; el botón conserva el área táctil.
+// Figma 3151:2135: zona táctil (44 px) con un círculo gris (36 px desde la reducción de escala; Figma: 49 / 41) y una
+// flecha `brand` de trazo 2, sobre las cards (a 14 px del borde de la fila). El círculo es el `span` interior; el botón conserva el área táctil.
 const ARROW = cn(
-  "absolute top-1/2 z-10 hidden size-[49px] -translate-y-1/2 items-center justify-center rounded-full md:flex",
+  "absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full md:flex",
   "text-brand",
   "transition-[opacity,scale] duration-(--duration-instant) ease-out active:scale-95",
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
 );
 
-const ARROW_CIRCLE = "flex size-[41px] items-center justify-center rounded-full bg-control-fill";
+const ARROW_CIRCLE = "flex size-9 items-center justify-center rounded-full bg-control-fill";
 
 /** Tras tocar, arrastrar, usar la rueda o el teclado en la fila, el autoavance espera esto antes de seguir. */
 const RESUME_DELAY_MS = 5000;
@@ -38,7 +38,7 @@ type PlayPreference = "auto" | "playing" | "paused";
 export function MlCarouselRow({
   label,
   items,
-  itemClassName = "w-[300px] sm:w-[332px]",
+  itemClassName = "w-[260px] sm:w-[280px]",
   autoplay = false,
   autoplayInterval = 5,
   className,
@@ -156,7 +156,7 @@ export function MlCarouselRow({
           data-fade-start={!edges.start || undefined}
           data-fade-end={!edges.end || undefined}
           className={cn(
-            "flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth sm:gap-[27px]",
+            "flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth sm:gap-5",
             "motion-reduce:scroll-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
             // `overflow-x` también recorta en vertical: aire alrededor (anulado con margen negativo) para que la card
             // que sube al pasar y su `shadow-lift-card` (hasta ~36 px abajo y ~14 a los lados) no se corten. Simétrico
@@ -181,7 +181,7 @@ export function MlCarouselRow({
           className={cn(ARROW, "left-[10px]", edges.start && "cursor-not-allowed opacity-40")}
         >
           <span aria-hidden="true" className={ARROW_CIRCLE}>
-            <ArrowLeft className="size-6" strokeWidth={2} />
+            <ArrowLeft className="size-5" strokeWidth={2} />
           </span>
         </button>
         <button
@@ -193,7 +193,7 @@ export function MlCarouselRow({
           className={cn(ARROW, "right-[10px]", edges.end && "cursor-not-allowed opacity-40")}
         >
           <span aria-hidden="true" className={ARROW_CIRCLE}>
-            <ArrowRight className="size-6" strokeWidth={2} />
+            <ArrowRight className="size-5" strokeWidth={2} />
           </span>
         </button>
       </div>

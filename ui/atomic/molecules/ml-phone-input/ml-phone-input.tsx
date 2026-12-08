@@ -187,7 +187,7 @@ export function MlPhoneInput({
         onKeyDown={handleTriggerKeyDown}
         data-open={isOpen}
         className={cn(
-          "flex h-[57px] min-w-[129px] shrink-0 items-center gap-2 rounded-full border-small border-border-input bg-background pl-[18px] pr-3.5",
+          "flex h-12 min-w-[129px] shrink-0 items-center gap-2 rounded-full border-small border-border-input bg-background pl-[18px] pr-3.5",
           "text-base font-semibold text-foreground outline-none transition-colors duration-(--duration-instant)",
           "data-[open=true]:border-primary",
           "focus-visible:ring-2 focus-visible:ring-focus",

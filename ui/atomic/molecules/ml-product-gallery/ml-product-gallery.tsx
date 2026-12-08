@@ -31,12 +31,12 @@ function revealThumb(container: HTMLElement, thumb: HTMLElement) {
 }
 
 /**
- * Galería de la ficha (Figma 3097:28706): miniaturas (92 × 102, radio 6) y foto grande (radio 22). En `lg` la foto
+ * Galería de la ficha (Figma 3097:28706): miniaturas (Figma 92 × 102, radio 6) y foto grande (radio de card). En `lg` la foto
  * llena el alto que le da el contenedor (en la ficha, el del panel de compra; mínimo 400 px) y las miniaturas van
  * en columna a la izquierda: cada una mide 1/5 de ese alto menos los huecos, así que con 5 fotos la columna empieza
  * y acaba con la foto (con menos, quedan arriba con ese mismo tamaño; con más, se desplaza dentro de ese alto). El
- * ancho es el de la columna (72 / 92 px) y la foto se recorta con `object-cover`: a 1440 (544 px de alto) salen
- * 92 × 102,4, el tamaño del Figma. Por debajo de `lg`, en una fila deslizable bajo la foto. Cada miniatura es un
+ * ancho es el de la columna (64 / 72 px desde la reducción de escala de 2026-12-08; Figma: 92) y la foto se recorta
+ * con `object-cover`. Por debajo de `lg`, en una fila deslizable bajo la foto. Cada miniatura es un
  * botón con `aria-pressed`; las flechas pasan a la anterior o la siguiente (y la eligen), Inicio y Fin a los
  * extremos. La foto nueva entra con un fundido (200 ms).
  */
@@ -75,7 +75,7 @@ export function MlProductGallery({
       className={cn(
         "flex flex-col gap-3",
         total > 1 &&
-          "lg:grid lg:grid-cols-[72px_minmax(0,1fr)] lg:gap-4 xl:grid-cols-[92px_minmax(0,1fr)] xl:gap-[19px]",
+          "lg:grid lg:grid-cols-[64px_minmax(0,1fr)] lg:gap-3 xl:grid-cols-[72px_minmax(0,1fr)] xl:gap-4",
         className,
       )}
     >
@@ -138,7 +138,7 @@ export function MlProductGallery({
                     if (thumbsRef.current) revealThumb(thumbsRef.current, event.currentTarget);
                   }}
                   className={cn(
-                    // En lg el ancho lo da la columna del grid (72 / 92 px) y el alto, 1/5 del de la foto menos los 4
+                    // En lg el ancho lo da la columna del grid (64 / 72 px) y el alto, 1/5 del de la foto menos los 4
                     // huecos de 8 px (`gap-2`); fuera de lg, 72 px con la proporción del Figma.
                     "relative aspect-[92/102] w-[72px] shrink-0 overflow-hidden rounded-[6px] bg-content1",
                     "lg:aspect-auto lg:h-[calc((100%-4*0.5rem)/5)] lg:w-full",
@@ -147,7 +147,7 @@ export function MlProductGallery({
                     "group",
                   )}
                 >
-                  <Image src={src} alt="" fill sizes="92px" className="object-cover" />
+                  <Image src={src} alt="" fill sizes="72px" className="object-cover" />
                   {/* Figma: la elegida va limpia, sin borde; las demás, bajo un velo blanco que se aclara al pasar. */}
                   <span
                     aria-hidden

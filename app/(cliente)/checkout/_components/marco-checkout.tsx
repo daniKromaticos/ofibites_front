@@ -49,7 +49,7 @@ export function EsqueletoCheckout() {
           {[0, 1, 2].map((key) => (
             <div key={key} className="flex flex-col gap-4 rounded-card bg-content1 p-6">
               <AtSkeleton className="h-6 w-1/3 rounded-full" />
-              <AtSkeleton className="h-[57px] w-full rounded-full" />
+              <AtSkeleton className="h-12 w-full rounded-full" />
             </div>
           ))}
         </div>

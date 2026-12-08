@@ -53,7 +53,7 @@ export function MlSearchBar({
         startContent={<Search aria-hidden="true" className="size-[18px] shrink-0 text-muted" />}
         className={cn("w-full", className)}
         classNames={{
-          inputWrapper: "h-12 bg-content1 px-4 gap-2",
+          inputWrapper: "h-10 bg-content1 px-4 gap-2",
           input: "text-sm font-semibold [&::-webkit-search-cancel-button]:hidden",
           clearButton: "text-muted",
         }}

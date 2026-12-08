@@ -119,7 +119,7 @@ export function OrAccountMenu({
             HeroUI lleva `tabindex="-1"`: el clic lo enfocaría a él y, al cerrar, el foco volvería al avatar y no al
             botón.
           */}
-          <AtAvatar src={user.avatarSrc} name={user.name} isDecorative className="pointer-events-none" />
+          <AtAvatar src={user.avatarSrc} name={user.name} size="sm" isDecorative className="pointer-events-none" />
         </button>
       </DropdownTrigger>
 

@@ -33,6 +33,7 @@ export * from "./ml-quantity-stepper";
 export * from "./ml-radio-card-group";
 export * from "./ml-ranked-list";
 export * from "./ml-role-guide";
+export * from "./ml-scroll-cue";
 export * from "./ml-search-bar";
 export * from "./ml-section-nav";
 export * from "./ml-segmented-control";

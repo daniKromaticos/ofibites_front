@@ -33,7 +33,7 @@ export function MlSegmentedControl({
         <p id={labelId} className="text-sm font-bold leading-[22px] text-primary">
           {label}
         </p>
-        <div className="flex h-[46px] w-full overflow-hidden rounded-control border-1 border-primary @[580px]:w-auto">
+        <div className="flex h-10 w-full overflow-hidden rounded-control border-1 border-primary @[580px]:w-auto">
           {options.map((option) => {
             const selected = option.value === value;
             return (
@@ -41,7 +41,7 @@ export function MlSegmentedControl({
                 key={option.value}
                 className={cn(
                   "relative flex min-w-[62px] flex-1 cursor-pointer items-center justify-center px-3",
-                  "text-[15px] font-bold tabular-nums leading-6",
+                  "text-sm font-bold tabular-nums leading-6",
                   "transition-colors duration-(--duration-instant) ease-out",
                   // Foco visible dentro de la caja (el borde exterior recortaría un anillo externo).
                   "has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-4 has-[:focus-visible]:outline-focus",
