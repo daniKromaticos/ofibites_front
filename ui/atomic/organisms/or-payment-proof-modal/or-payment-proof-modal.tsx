@@ -127,7 +127,7 @@ export function OrPaymentProofModal({
                     className={cn(
                       "text-right font-semibold text-foreground",
                       row.emphasis && "text-base font-bold tabular-nums",
-                      row.emphasis === "danger" && "text-secondary-700",
+                      row.emphasis === "danger" && "text-accent",
                     )}
                   >
                     {row.value}
@@ -144,7 +144,7 @@ export function OrPaymentProofModal({
             <AtButton
               size="md"
               variant="light"
-              className="h-11 px-2 text-[13px] text-secondary-700 sm:mr-auto"
+              className="h-11 px-2 text-[13px] text-accent sm:mr-auto"
               onPress={dangerAction.onPress}
               isLoading={dangerAction.isLoading}
             >
