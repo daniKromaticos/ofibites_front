@@ -100,6 +100,8 @@ export function OrCartPopover({
           aria-label={count ? `Carrito, ${unidades(count)}` : "Carrito"}
           aria-controls={isOpen ? panelId : undefined}
           badgeContent={count}
+          // Top bar: 36 px con icono de 18 (reducción de escala 2026-12-08; el átomo sigue en 40 / 20).
+          className="size-9 min-w-9 [&_svg]:size-[18px]"
         >
           <ShoppingCart aria-hidden="true" />
         </AtIconButton>

@@ -25,7 +25,7 @@ export function AtSelect<T extends object = object>({
       classNames={{
         ...classNames,
         trigger: cn(
-          "h-[57px] min-h-[57px] bg-background border-small border-border-input px-[18px]",
+          "h-12 min-h-12 bg-background border-small border-border-input px-[18px]",
           "data-[hover=true]:border-border-input data-[open=true]:border-primary",
           "data-[focus-visible=true]:ring-2 data-[focus-visible=true]:ring-focus",
           "group-data-[invalid=true]:!border-accent group-data-[invalid=true]:border-2",

@@ -10,10 +10,10 @@ import { rutaProducto } from "../../../_navegacion";
  */
 export function RecomendacionesFicha({ items }: { items: CatalogItem[] }) {
   return (
-    <section aria-labelledby="ficha-recomendaciones" className="flex flex-col gap-6 xl:gap-[37px]">
+    <section aria-labelledby="ficha-recomendaciones" className="flex flex-col gap-5 xl:gap-7">
       <h2
         id="ficha-recomendaciones"
-        className="text-balance text-center font-display text-[24px] font-bold leading-tight tracking-[-0.03em] text-foreground sm:text-[28px]"
+        className="text-balance text-center font-display text-[20px] font-bold leading-tight tracking-[-0.03em] text-foreground sm:text-[22px]"
       >
         Nuestra recomendación para ti
       </h2>

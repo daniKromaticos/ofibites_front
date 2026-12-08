@@ -48,10 +48,11 @@ const LIFT = cn(
  * sincronizado con el del panel: cerrado se ven sus primeros 60 px (x 10-70, centrado en el riel), abierto la
  * tarjeta completa.
  *
- * Cerrado (Figma Dashboard 3000:17294): alto fijo, que no depende del texto: el activo es el cuadrado amarillo de
- * 60 × 60 (padding 12) y un inactivo, su caja de icono de 36 dentro de un área de 60 × 36 (la del hover), con
- * 20 px entre ítems. Abierto (captura del usuario, Figma "abierto" 2308:24768): el alto lo da el texto, con la
- * descripción en una o dos líneas (inactivo 36 o 52, activo 60 o 76), 24 px entre ítems y los inactivos con
+ * Cerrado (Figma Dashboard 3000:17294, con la reducción de escala de 2026-12-08): alto fijo, que no depende del
+ * texto: el activo es la caja amarilla de 60 × 48 (padding 14 × 8; Figma: cuadrado de 60) y un inactivo, su caja de
+ * icono de 32 (Figma: 36) dentro de un área de 60 × 32 (la del hover), con 20 px entre ítems; la caja del icono
+ * queda centrada en los 60 px visibles (14 + 32 + 14). Abierto (captura del usuario, Figma "abierto" 2308:24768):
+ * el alto lo da el texto, con la descripción en una o dos líneas (inactivo 36 o 52, activo 52 o 68), 24 px entre ítems y los inactivos con
  * 15 px a la izquierda (icono en x 25; el activo, en x 22). El alto, el padding y el gap se animan con el panel
  * (`interpolate-size` para ir de un alto fijo a `auto`; donde no existe, el alto cambia sin transición).
  */
@@ -74,7 +75,7 @@ function itemTransition(isOpen: boolean) {
 
 function itemClip(isOpen: boolean, hasHoverLayer = false) {
   // Cerrado: se ven los primeros 60 px de ancho (216 − 156) con el radio de 12 px (`rounded-control`): el
-  // cuadrado de 60 × 60 del activo o el área de 60 × 36 de un inactivo. Abierto y con foco de teclado se abren
+  // caja de 60 × 48 del activo o el área de 60 × 32 de un inactivo. Abierto y con foco de teclado se abren
   // 4 px por cada lado para no cortar el anillo.
   // Con capa de hover (inactivos que se elevan), cerrado el recorte va siempre 4 px por fuera: la capa sube 2 px
   // y con un top de 0 se cortaba. El fondo ya mide 60 px y lleva su radio (`HoverLayer`), así que no hace falta
@@ -124,15 +125,15 @@ function liftContent(canLift: boolean) {
 }
 
 /**
- * Caja del ítem: 216 px de ancho y radio 12. Activo: padding 12. Inactivo: sin padding vertical (mide lo que su
- * contenido) y 12 px a la izquierda cerrado, 15 abierto. Cerrado, alto fijo (60 / 36): el texto, invisible, puede
+ * Caja del ítem: 216 px de ancho y radio 12. Activo: padding 14 × 8. Inactivo: sin padding vertical (mide lo que su
+ * contenido) y 14 px a la izquierda cerrado, 15 abierto. Cerrado, alto fijo (48 / 32): el texto, invisible, puede
  * desbordar sin mover a los vecinos. Abierto, `auto`: lo que pida la descripción.
  */
 function itemBox(isOpen: boolean, isActive = false) {
   return cn(
     "group relative flex items-center gap-3 rounded-control w-[216px] text-left",
-    isActive ? "p-3" : cn("pr-3", isOpen ? "pl-[15px]" : "pl-3"),
-    isOpen ? "h-auto" : isActive ? "h-[60px]" : "h-9",
+    isActive ? "px-3.5 py-2" : cn("pr-3", isOpen ? "pl-[15px]" : "pl-3.5"),
+    isOpen ? "h-auto" : isActive ? "h-12" : "h-8",
   );
 }
 
@@ -143,9 +144,9 @@ function itemBox(isOpen: boolean, isActive = false) {
  */
 const TEXT_COLUMN = "flex flex-col w-[140px] min-w-0";
 
-/** Caja del icono: 36 × 36, radio 8, icono de 20 px (Figma). */
+/** Caja del icono: 32 × 32 (Figma: 36; reducción de escala 2026-12-08), radio 8, icono de 18 px. */
 const ICON_BOX =
-  "flex justify-center items-center rounded-lg size-9 [&_svg]:size-5 shrink-0";
+  "flex justify-center items-center rounded-lg size-8 [&_svg]:size-[18px] shrink-0";
 
 /** Texto que entra con el panel: fundido + 6 px desde la izquierda, escalonado; al cerrar se va al instante. */
 function revealClass(isOpen: boolean) {

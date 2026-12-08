@@ -98,7 +98,8 @@ export function AppCliente({ children }: { children: ReactNode }) {
       tourTargets={{ navigation: OBJETIVOS_TOUR.menuLateral, menuButton: OBJETIVOS_TOUR.menuMovil }}
       mainClassName="px-4 pb-10 pt-6 sm:px-8 xl:pt-[42px]"
     >
-      {children}
+      {/* Tope de 1440 px (el ancho del Figma): en pantallas grandes el contenido no se estira. */}
+      <div className="mx-auto w-full max-w-[1440px]">{children}</div>
     </TmAppLayout>
   );
 }

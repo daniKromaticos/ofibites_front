@@ -2,7 +2,7 @@ import { InputProps } from "@heroui/react";
 
 /**
  * Props de HeroUI `Input`. Por defecto: `variant="bordered"`, `radius="full"`, `size="md"`
- * con el estilo del Figma (h57, fondo `background`, borde `border-input`). Los `classNames`
+ * con el estilo del Figma (h48, fondo `background`, borde `border-input`). Los `classNames`
  * del caller se fusionan por slot y ganan sobre los del átomo.
  *
  * Estado de error (Figma 3388:2250): borde `accent` de 2 px, label y mensaje en `accent`

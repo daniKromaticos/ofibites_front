@@ -22,8 +22,9 @@ import {
   OrderStatus,
   RECOMMENDATION_CATEGORY_LABELS,
 } from "@/domain/models";
-import { useCartNoticeStore } from "@/domain/stores";
+import { useCartNoticeStore, useTourStore } from "@/domain/stores";
 import { duration, ease, fadeRise, listStagger } from "@/shared/motion";
+import { usePrefersReducedMotion } from "@/shared/motion/hooks";
 import { formatCaracasShortDate, formatCaracasTime, isCaracasToday } from "@/shared/utils";
 import {
   AtButton,
@@ -36,6 +37,7 @@ import {
   MlFormAlert,
   MlGreetingCard,
   MlPromoBanner,
+  MlScrollCue,
   OrProductCard,
   OrPromoCarousel,
   OrRecentOrders,
@@ -56,6 +58,7 @@ import {
 import { CATEGORIAS_DASHBOARD } from "../_data/categorias";
 
 import { TourBienvenida } from "./tour-bienvenida";
+import { useSeccionAlcanzada } from "./use-seccion-alcanzada";
 
 // Reacción de la imagen de cada categoría al pasar (entrega de diseño): botellas que se inclinan, cajas que crecen.
 // Si las categorías llegan a venir del back, esto pasa a ser un dato de la categoría.
@@ -138,11 +141,11 @@ function toRecentOrderItem(order: ClientRecentOrder): OrRecentOrdersItem {
 
 function TopSkeleton() {
   return (
-    <div className="flex flex-col gap-[27px] xl:gap-[14px]">
-      <AtSkeleton className="h-[307px] xl:h-[320px] rounded-card" />
-      <div className="grid gap-[27px] lg:grid-cols-2 xl:gap-[14px]">
-        <AtSkeleton className="h-[188px] rounded-card" />
-        <AtSkeleton className="h-[188px] rounded-card" />
+    <div className="flex flex-col gap-5 xl:gap-[14px]">
+      <AtSkeleton className="h-[240px] xl:h-[308px] rounded-card" />
+      <div className="grid gap-5 lg:grid-cols-2 xl:gap-[14px]">
+        <AtSkeleton className="h-[148px] rounded-card" />
+        <AtSkeleton className="h-[148px] rounded-card" />
       </div>
     </div>
   );
@@ -152,10 +155,11 @@ function RecommendationsSkeleton() {
   return (
     <div className="flex flex-col gap-6">
       <AtSkeleton className="h-9 w-72 max-w-full rounded-full" />
-      <div className="grid gap-[21px] sm:grid-cols-2 lg:grid-cols-3">
-        <AtSkeleton className="h-[407px] rounded-card" />
-        <AtSkeleton className="hidden h-[407px] rounded-card sm:block" />
-        <AtSkeleton className="hidden h-[407px] rounded-card lg:block" />
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <AtSkeleton className="h-[389px] rounded-card" />
+        <AtSkeleton className="hidden h-[389px] rounded-card sm:block" />
+        <AtSkeleton className="hidden h-[389px] rounded-card lg:block" />
+        <AtSkeleton className="hidden h-[389px] rounded-card 2xl:block" />
       </div>
     </div>
   );
@@ -239,6 +243,38 @@ export function DashboardCliente({
   const recommendationsMotion = listStagger(visibleRecommendations.length);
   const categoriesMotion = listStagger(CATEGORIAS_DASHBOARD.length);
 
+  // Píldora "N recomendaciones para ti": solo si las tarjetas están bajo el pliegue al cargar y hasta que el usuario
+  // llega a ellas (no reaparece al subir). Se oculta con cualquier tour abierto para no tapar su tarjeta.
+  const recomendadosRef = useRef<HTMLDivElement>(null);
+  const tituloRecomendadosRef = useRef<HTMLHeadingElement>(null);
+  const tarjetasRecomendadasRef = useRef<HTMLDivElement>(null);
+  const totalRecomendaciones = recommendationView.todos.length;
+  // Se observan las tarjetas, no el título: en pantallas de ~700-900 px el título asoma abajo con las tarjetas aún
+  // fuera y la píldora no llegaba a salir. Cuenta como vista con ~160 px de la primera fila sobre la píldora.
+  const { estado: estadoRecomendados, marcarAlcanzada } = useSeccionAlcanzada(
+    tarjetasRecomendadasRef,
+    !isPending && totalRecomendaciones > 0,
+    64 + 160,
+  );
+  const tourAbierto = useTourStore((state) => state.activeTour !== null);
+  const prefiereMenosMovimiento = usePrefersReducedMotion();
+  const irARecomendaciones = () => {
+    // Sin scrollIntoView: también desplaza los ancestros (la página entera) cuando la sección no puede subir del todo
+    // dentro de `<main>`, y el layout quedaba corrido con un hueco abajo. Solo se desplaza el contenedor de scroll.
+    const seccion = recomendadosRef.current;
+    const contenedor = seccion?.closest("main");
+    if (seccion && contenedor) {
+      const desplazamiento =
+        seccion.getBoundingClientRect().top - contenedor.getBoundingClientRect().top - 24;
+      contenedor.scrollTo({
+        top: contenedor.scrollTop + desplazamiento,
+        behavior: prefiereMenosMovimiento ? "auto" : "smooth",
+      });
+    }
+    tituloRecomendadosRef.current?.focus({ preventScroll: true });
+    marcarAlcanzada();
+  };
+
   // De la sesión, no del snapshot cacheado del Dashboard: así el saludo cambia al editar el nombre en Mi perfil.
   const user = useClientUser();
 
@@ -282,7 +318,7 @@ export function DashboardCliente({
       />
     );
     content = (
-      <div className="flex flex-col gap-[27px]">
+      <div className="flex flex-col gap-5">
         {/* Falló una actualización pero hay datos previos: aviso discreto y se siguen mostrando. */}
         {isError && (
           <MlFormAlert title="No pudimos actualizar tu dashboard.">
@@ -303,7 +339,7 @@ export function DashboardCliente({
           xl:grid-rows-[auto_1fr]: la fila 2 (recomendaciones) es flexible, así absorbe lo que la columna derecha (filas
           1-2) mida de más. Sin ella, esa altura se repartía también a la fila 1 y dejaba un hueco bajo las promos.
         */}
-        <div className="grid grid-cols-1 items-start gap-[27px] xl:grid-cols-[minmax(0,1fr)_288px] xl:grid-rows-[auto_1fr] xl:gap-x-[29px]">
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_288px] xl:grid-rows-[auto_1fr] xl:gap-x-6">
           <div
             aria-busy={isPending || undefined}
             className="min-w-0 xl:col-start-1 xl:row-start-1"
@@ -314,15 +350,15 @@ export function DashboardCliente({
                 <TopSkeleton />
               </>
             ) : (
-              <div className="flex flex-col gap-[27px] xl:gap-[14px]">
-                {/* Alto común con "Tu actividad" (320 px, ver abajo). En xl, el mismo gap vertical que la columna
+              <div className="flex flex-col gap-5 xl:gap-[14px]">
+                {/* Alto común con "Tu actividad" (308 px, ver abajo). En xl, el mismo gap vertical que la columna
                     derecha (14 px): las categorías arrancan a la altura de "Últimos pedidos" y se
                     separan igual entre sí. */}
-                <OrPromoCarousel slides={data.promotions} bannerClassName="xl:min-h-[320px]" />
+                <OrPromoCarousel slides={data.promotions} bannerClassName="xl:min-h-[308px]" />
 
                 {/* Cada categoría enlaza a Ordenar filtrado (la pantalla real llega con T-19). */}
                 <motion.div
-                  className="grid gap-[27px] lg:grid-cols-2 xl:gap-[14px]"
+                  className="grid gap-5 lg:grid-cols-2 xl:gap-[14px]"
                   variants={categoriesMotion.container}
                   initial={startedLoading ? "hidden" : false}
                   animate="visible"
@@ -359,9 +395,9 @@ export function DashboardCliente({
           <div className="contents xl:sticky xl:top-0 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:flex xl:flex-col xl:gap-[14px] xl:self-start">
             <section
               aria-label="Tu actividad"
-              // xl: alto común con el banner principal (320 px, mayor que estas cards con los pasos del pedido desplegados,
-              // ~313 px): ambas columnas acaban a la misma altura y el hover se despliega dentro, sin mover nada.
-              className="flex min-w-0 flex-col gap-[14px] md:grid md:grid-cols-2 md:gap-[27px] xl:flex xl:min-h-[320px] xl:gap-[14px]"
+              // xl: alto común con el banner principal (308 px, mayor que estas cards con los pasos del pedido desplegados,
+              // ~305 px): ambas columnas acaban a la misma altura y el hover se despliega dentro, sin mover nada.
+              className="flex min-w-0 flex-col gap-[14px] md:grid md:grid-cols-2 md:gap-5 xl:flex xl:min-h-[308px] xl:gap-[14px]"
             >
               <MlGreetingCard
                 name={user?.displayName ?? ""}
@@ -398,7 +434,7 @@ export function DashboardCliente({
             >
               <h2
                 id="preferencias-titulo"
-                className="font-display text-[28px] font-bold leading-[37px] tracking-[-0.04em] text-foreground"
+                className="font-display text-section font-bold tracking-[-0.04em] text-foreground"
               >
                 Según tus preferencias
               </h2>
@@ -416,6 +452,7 @@ export function DashboardCliente({
           {(isPending || recommendationView.todos.length > 0) && (
             <div
               aria-busy={isPending || undefined}
+              ref={recomendadosRef}
               data-tour={OBJETIVOS_TOUR.recomendados}
               className="min-w-0 xl:col-start-1 xl:row-start-2"
             >
@@ -424,9 +461,12 @@ export function DashboardCliente({
               ) : (
                 <section aria-labelledby="preferencias-titulo" className="flex flex-col gap-6">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+                    {/* tabIndex -1: recibe el foco al bajar con la píldora (sin anillo: no es un control). */}
                     <h2
+                      ref={tituloRecomendadosRef}
                       id="preferencias-titulo"
-                      className="font-display text-[28px] font-bold leading-[37px] tracking-[-0.04em] text-foreground"
+                      tabIndex={-1}
+                      className="font-display text-section font-bold tracking-[-0.04em] text-foreground outline-none"
                     >
                       Según tus preferencias
                     </h2>
@@ -442,21 +482,23 @@ export function DashboardCliente({
                     {filterAnnouncement}
                   </p>
                   {/* Al filtrar: la lista sale con un fundido corto y la nueva entra escalonada. */}
-                  <AnimatePresence mode="wait" initial={startedLoading}>
-                    <motion.div
+                  {/* Envoltorio estable (la rejilla se re-monta al filtrar): lo observa la píldora. */}
+                  <div ref={tarjetasRecomendadasRef}>
+                    <AnimatePresence mode="wait" initial={startedLoading}>
+                      <motion.div
                       key={filter}
-                      className="grid gap-[21px] sm:grid-cols-2 lg:grid-cols-3"
+                      className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
                       variants={{ ...recommendationsMotion.container, exit: LIST_EXIT }}
                       initial="hidden"
                       animate="visible"
                       exit="exit"
                     >
-                      {visibleRecommendations.length === 0 ? (
-                        <motion.div
+                        {visibleRecommendations.length === 0 ? (
+                          <motion.div
                           variants={recommendationsMotion.item}
-                          className="rounded-card bg-content1 sm:col-span-2 lg:col-span-3"
+                          className="rounded-card bg-content1 sm:col-span-2 lg:col-span-3 2xl:col-span-4"
                         >
-                          <MlEmptyState
+                            <MlEmptyState
                             size="sm"
                             headingLevel={3}
                             title={`Aún no tenemos recomendaciones de ${filterLabel.toLowerCase()}`}
@@ -464,7 +506,7 @@ export function DashboardCliente({
                             actionLabel="Ver todas"
                             onAction={() => setFilter("todos")}
                           />
-                        </motion.div>
+                          </motion.div>
                       ) : (
                         visibleRecommendations.map((product) => {
                           const quantity = quantities[product.id] ?? 1;
@@ -488,8 +530,9 @@ export function DashboardCliente({
                           );
                         })
                       )}
-                    </motion.div>
-                  </AnimatePresence>
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
                 </section>
               )}
             </div>
@@ -497,6 +540,25 @@ export function DashboardCliente({
 
           {/* Hasta xl: al final, tras las recomendaciones (el orden del DOM coincide con el visual). */}
           {ultimasOrdenes("min-w-0 xl:hidden")}
+        </div>
+
+        {/*
+          Píldora flotante: franja sticky de alto 0 al final del contenido (el scroll es del `<main>`, no de la
+          ventana), con -mt que anula el gap. `bottom-0` cuenta desde el padding inferior de `<main>` (40 px) y la
+          píldora baja 16 px más: ~24 px sobre el borde. Las mismas columnas que la rejilla: en xl se centra en la
+          columna izquierda. z-20: sobre las cards; bajo el sidebar (30), drawer y modales (50) y el tour (70).
+        */}
+        <div className="pointer-events-none sticky bottom-0 z-20 -mt-5 grid h-0 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_288px] xl:gap-x-6">
+          <div className="relative min-w-0">
+            <div className="absolute bottom-[-16px] left-1/2 -translate-x-1/2">
+              <MlScrollCue
+                className="pointer-events-auto"
+                isVisible={estadoRecomendados === "por-debajo" && !tourAbierto}
+                label={`${totalRecomendaciones} ${totalRecomendaciones === 1 ? "recomendación" : "recomendaciones"} para ti`}
+                onPress={irARecomendaciones}
+              />
+            </div>
+          </div>
         </div>
       </div>
     );

@@ -120,7 +120,7 @@ export function MlCategoryPicker<T extends string>({
               aria-pressed={isSelected}
               onClick={() => onChange(option.value)}
               className={cn(
-                "group flex h-[83px] min-w-[188px] flex-[1_0_auto] snap-start items-center gap-[19px]",
+                "group flex h-16 min-w-[188px] flex-[1_0_auto] snap-start items-center gap-3.5",
                 "rounded-[10px] border bg-content1 p-2 pr-3 text-left",
                 "transition-[border-color,box-shadow,translate] duration-(--duration-fast) ease-out",
                 "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
@@ -129,12 +129,12 @@ export function MlCategoryPicker<T extends string>({
                   : "border-transparent hover:border-surface-sand hover:shadow-lift motion-safe:hover:-translate-y-0.5",
               )}
             >
-              <span className="relative size-[66px] shrink-0 overflow-hidden rounded-[6px] bg-surface-sand">
+              <span className="relative size-12 shrink-0 overflow-hidden rounded-[6px] bg-surface-sand">
                 <Image
                   src={option.imageSrc}
                   alt=""
                   fill
-                  sizes="66px"
+                  sizes="48px"
                   className={cn(
                     "object-contain p-1",
                     "motion-safe:transition-[scale,rotate] motion-safe:duration-(--duration-base)",

@@ -72,10 +72,10 @@ export function FichaProducto({ id, kind, estadoQa }: FichaProductoProps) {
 
 function FichaContenido({ item }: { item: CatalogItemDetail }) {
   return (
-    <div className="mx-auto flex w-full max-w-[1296px] flex-col gap-12 xl:gap-[60px]">
+    <div className="mx-auto flex w-full max-w-[1296px] flex-col gap-10 xl:gap-12">
       {/* Figma 3100:29600: galería (585) y panel (681) con el mismo alto (544 en 1440) y bordes alineados: la fila
           toma el alto del panel y la galería se estira hasta él (la foto llena ese alto). */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,585fr)_minmax(0,681fr)] lg:items-stretch xl:gap-[29px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,585fr)_minmax(0,681fr)] lg:items-stretch xl:gap-6">
         <MlProductGallery
           images={item.images}
           productName={item.name}

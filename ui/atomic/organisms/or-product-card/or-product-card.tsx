@@ -42,7 +42,7 @@ export function OrProductCard({
     <article
       data-hover={isHovered || undefined}
       className={cn(
-        "group flex w-[295px] max-w-full flex-col gap-[18px] rounded-card bg-content1 px-[11px] pb-[18px] pt-[9px]",
+        "group flex w-[295px] max-w-full flex-col gap-3 rounded-card bg-content1 p-3 pb-4",
         // Hover: sube 6 px con una sombra pasajera (en reposo, sin sombra). Con movimiento reducido, solo la sombra.
         "transition-[translate,box-shadow] duration-(--duration-base) ease-out",
         "hover:shadow-lift-card data-[hover=true]:shadow-lift-card",
@@ -50,10 +50,10 @@ export function OrProductCard({
         className,
       )}
     >
-      <div className="relative flex h-[193px] items-center justify-center overflow-hidden rounded-control bg-surface-sand">
+      <div className="relative flex h-40 items-center justify-center overflow-hidden rounded-control bg-surface-sand">
         <div
           className={cn(
-            imageKind === "photo" ? "absolute inset-0" : "relative h-[165px] w-[240px] max-w-[88%]",
+            imageKind === "photo" ? "absolute inset-0" : "relative h-[137px] w-[200px] max-w-[88%]",
             "motion-safe:transition-transform motion-safe:duration-(--duration-slow) motion-safe:ease-out",
             "motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:scale-105",
             "motion-safe:group-data-[hover=true]:-translate-y-1 motion-safe:group-data-[hover=true]:scale-105",
@@ -63,7 +63,7 @@ export function OrProductCard({
             src={imageSrc}
             alt={imageAlt}
             fill
-            sizes={imageKind === "photo" ? "295px" : "240px"}
+            sizes={imageKind === "photo" ? "295px" : "200px"}
             className={IMAGE_CLASS[imageKind]}
           />
         </div>
@@ -77,7 +77,7 @@ export function OrProductCard({
       <div className="flex flex-1 flex-col gap-3 px-[14px]">
         <Heading
           title={title}
-          className="line-clamp-2 min-h-10 text-center text-[21px] font-bold leading-5 text-foreground"
+          className="line-clamp-2 min-h-11 text-center text-[17px] font-bold leading-[22px] text-foreground"
         >
           {title}
         </Heading>

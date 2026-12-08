@@ -30,11 +30,11 @@ const BASE_SLOTS: InputSlots = {
   ].join(" "),
 };
 
-// Dimensiones del Figma (h57, Inter semibold 16, padding-x 18) en el tamaño por defecto.
+// Tamaño por defecto: h48 (Figma: h57; reducción de escala 2026-12-08), Inter semibold 16, padding-x 18.
 // Solo `h-*` (sin min-h) para que un `h-*` del caller lo pueda sustituir.
 // `size="sm"` conserva la altura compacta de HeroUI para filas de formulario.
 const FIGMA_SIZE_SLOTS: InputSlots = {
-  inputWrapper: "h-[57px] px-[18px]",
+  inputWrapper: "h-12 px-[18px]",
   // Alineado con el texto del input; con size="sm" (celdas estrechas, ml-size-row) no se aplica.
   helperWrapper: "px-[18px]",
   input: "text-base font-semibold",

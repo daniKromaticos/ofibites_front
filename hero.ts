@@ -8,7 +8,8 @@ export default heroui({
     radius: {
       small: "8px",
       medium: "12px",
-      large: "22px",
+      // Igual que --radius-card (reducción de escala 2026-12-08; Figma: 22).
+      large: "16px",
     },
   },
   themes: {

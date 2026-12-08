@@ -82,7 +82,7 @@ function CategoriasSkeleton() {
   return (
     <div aria-hidden="true" className="flex gap-4 overflow-hidden py-1">
       {Array.from({ length: 6 }, (_, i) => (
-        <AtSkeleton key={i} className="h-[83px] min-w-[188px] flex-[1_0_auto] rounded-[10px]" />
+        <AtSkeleton key={i} className="h-16 min-w-[188px] flex-[1_0_auto] rounded-[10px]" />
       ))}
     </div>
   );
@@ -90,13 +90,13 @@ function CategoriasSkeleton() {
 
 function ProductosSkeleton() {
   return (
-    <div aria-hidden="true" className="grid gap-[27px] sm:grid-cols-2 xl:grid-cols-3">
+    <div aria-hidden="true" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {Array.from({ length: 6 }, (_, i) => (
         <div
           key={i}
-          className={i >= 2 ? "hidden flex-col gap-4 rounded-card bg-content1 p-4 sm:flex" : "flex flex-col gap-4 rounded-card bg-content1 p-4"}
+          className={i >= 2 ? "hidden flex-col gap-3 rounded-card bg-content1 p-3 sm:flex" : "flex flex-col gap-3 rounded-card bg-content1 p-3"}
         >
-          <AtSkeleton className="aspect-[297/294] w-full rounded-2xl" />
+          <AtSkeleton className="aspect-[4/3] w-full rounded-control" />
           <AtSkeleton className="h-5 w-3/4 rounded-full" />
           <AtSkeleton className="h-3 w-full rounded-full" />
           <AtSkeleton className="h-4 w-24 rounded-full" />
@@ -340,7 +340,7 @@ export function OrdenarCatalogo({ estadoQa }: OrdenarCatalogoProps) {
       <AnimatePresence mode="wait" initial={startedLoading}>
         <motion.ul
           key={listaKey}
-          className="grid gap-[27px] sm:grid-cols-2 xl:grid-cols-3"
+          className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
           variants={{ ...listaMotion.container, exit: LIST_EXIT }}
           initial="hidden"
           animate="visible"
@@ -371,9 +371,9 @@ export function OrdenarCatalogo({ estadoQa }: OrdenarCatalogoProps) {
   const fallaActualizar = isError && !(rechazo404 || rechazo400) && muestraAnteriores;
 
   return (
-    <div className="flex flex-col gap-10 xl:gap-[50px]">
+    <div className="flex flex-col gap-7">
       {aviso && (
-        <div className="-mb-4 flex flex-col gap-3 xl:-mb-6">
+        <div className="-mb-4 flex flex-col gap-3">
           <AvisoCatalogo icon={<TriangleAlert />} onClose={() => setAviso(undefined)}>
             {aviso.tipo === "categoria"
               ? `No encontramos la categoría «${aviso.slug}». Te mostramos todo el catálogo.`
@@ -395,10 +395,10 @@ export function OrdenarCatalogo({ estadoQa }: OrdenarCatalogoProps) {
 
       {/* Sin datos por un error, la sección no se pinta (el error y "Reintentar" van en los resultados). */}
       {data || isPending ? (
-        <section aria-labelledby="categorias-titulo" className="flex flex-col gap-6">
+        <section aria-labelledby="categorias-titulo" className="flex flex-col gap-4">
           <h2
             id="categorias-titulo"
-            className="font-display text-[28px] font-bold leading-[37px] tracking-[-0.04em] text-foreground"
+            className="font-display text-section font-bold tracking-[-0.04em] text-foreground"
           >
             Nuestras categorías
           </h2>
@@ -417,8 +417,8 @@ export function OrdenarCatalogo({ estadoQa }: OrdenarCatalogoProps) {
         </section>
       ) : null}
 
-      <div className="grid gap-[29px] lg:grid-cols-[180px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)]">
-        <aside aria-label="Filtros del catálogo" className="hidden lg:block lg:pl-[25px] lg:pt-2.5">
+      <div className="grid gap-6 lg:grid-cols-[180px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)]">
+        <aside aria-label="Filtros del catálogo" className="hidden lg:block lg:pt-2.5">
           <OrCatalogFilters idPrefix="columna" layout="column" {...filtrosProps} />
         </aside>
 
@@ -450,7 +450,7 @@ export function OrdenarCatalogo({ estadoQa }: OrdenarCatalogoProps) {
                 aria-label={filtrosActivos ? `Filtros, ${filtrosActivos} activos` : "Filtros"}
                 onPress={abrirPanel}
                 startContent={<SlidersHorizontal aria-hidden="true" className="size-4" />}
-                className="h-12 shrink-0 border-small border-border-input bg-content1 px-4 text-sm text-primary lg:hidden"
+                className="h-10 shrink-0 border-small border-border-input bg-content1 px-4 text-sm text-primary lg:hidden"
               >
                 Filtros
                 {filtrosActivos > 0 && (

@@ -19,6 +19,8 @@
   --color-brand-soft: #d0cd90;
   --color-accent: #e64400;
   --color-surface-sand: #e5d8bc;
+  /* Fondo liso del PNG del hero de Ordenar (ordenar-principal.png): rellena el centro cuando el banner es más ancho. */
+  --color-surface-sand-hero: #e8dcc6;
   --color-nav-active: #ffb93a;
   --color-track: #ece7d9;
   --color-border-input: #7d7561;
@@ -70,8 +72,17 @@
   /* T-22b: popovers de la top bar (carrito, notificaciones), suspendidos bajo el botón. */
   --shadow-popover: 0 24px 48px -20px rgb(54 56 28 / 0.35);
 
-  --radius-card: 22px;
+  /* Reducción de escala del cliente (2026-12-08, decisión del usuario): cards, banners y modales a 16 (Figma: 22). */
+  --radius-card: 16px;
   --radius-control: 12px;
+
+  /*
+   * Título de sección (Playfair Bold): "Según tus preferencias", "Nuestras categorías". 22/28 desde la reducción de
+   * escala (Figma: 28/37). Ojo: `cn` (tailwind-merge) no sabe que `text-section` es un tamaño y lo trataría como un
+   * color (quitaría `text-foreground`): úsalo en `className` directo, no dentro de `cn`.
+   */
+  --text-section: 22px;
+  --text-section--line-height: 28px;
 }
 
 /*
@@ -117,6 +128,41 @@
 ::selection {
   background-color: var(--color-brand-soft);
   color: var(--color-foreground-strong);
+}
+
+/*
+ * Barra de scroll de marca para contenedores con scroll interno (p. ej. el pop-up "Detalles de la caja"): fina,
+ * pista transparente y pulgar `brand-soft` que pasa a `brand` al pasar o arrastrar. La pista se separa de los
+ * extremos (`margin-block`) para no pisar las esquinas redondeadas del contenedor. Las propiedades estándar
+ * (`scrollbar-color`, `scrollbar-width`) solo para Firefox: en Chrome ≥ 121 anulan los `::-webkit-scrollbar`.
+ */
+@utility scrollbar-ofi {
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-brand-soft) transparent;
+  }
+
+  &::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    margin-block: 14px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-color: var(--color-brand-soft);
+    background-clip: padding-box;
+  }
+
+  &::-webkit-scrollbar-thumb:hover,
+  &::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-brand);
+  }
 }
 
 /*

@@ -111,6 +111,8 @@ export function OrNotificationsPopover({
           aria-controls={isOpen ? panelId : undefined}
           badgeDot={unreadCount > 0}
           badgePing
+          // Top bar: 36 px con icono de 18 (reducción de escala 2026-12-08; el átomo sigue en 40 / 20).
+          className="size-9 min-w-9 [&_svg]:size-[18px]"
         >
           <span key={ringKey} aria-hidden="true" className={ringKey ? "ofi-ring flex" : "flex"}>
             <Bell />

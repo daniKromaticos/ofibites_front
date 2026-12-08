@@ -39,7 +39,7 @@ export function BannerFinal() {
     <section
       ref={sectionRef}
       aria-labelledby="ficha-banner"
-      className="@container group/banner relative isolate flex min-h-[266px] items-center justify-center overflow-hidden rounded-card bg-brand-soft px-6 py-10"
+      className="@container group/banner relative isolate flex min-h-[200px] items-center justify-center overflow-hidden rounded-card bg-brand-soft px-6 py-10"
     >
       <div
         aria-hidden="true"
@@ -101,7 +101,7 @@ export function BannerFinal() {
       <div className="flex w-full max-w-[331px] flex-col items-center gap-[17px] text-center">
         <h2
           id="ficha-banner"
-          className="text-balance font-display text-[38px] font-black leading-[1] tracking-[-0.04em] text-brand sm:text-[47px]"
+          className="text-balance font-display text-[30px] font-black leading-[1] tracking-[-0.04em] text-brand sm:text-[34px]"
         >
           Coffee Break Box premium
         </h2>
