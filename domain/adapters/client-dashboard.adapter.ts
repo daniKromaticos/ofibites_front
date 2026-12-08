@@ -35,7 +35,7 @@ export const RECOMMENDATION_SECTIONS: readonly ClientRecommendationCategory[] = 
   ...RECOMMENDATION_CATEGORIES.filter((c) => !DEFAULT_RECOMMENDATION_CATEGORIES.includes(c)),
 ];
 
-const MAX_RECOMMENDATIONS = 6;
+const MAX_RECOMMENDATIONS = 8;
 const MAX_RECENT_ORDERS = 4;
 
 const COMPANY_ROLE_LABELS: Record<CompanyRole, string> = {
@@ -101,6 +101,7 @@ const itemKey = (kind: CatalogItemKind, id: string) => `${kind}:${id}`;
  */
 export function toRecommendations(
   porCategoria: Partial<Record<ClientRecommendationCategory, CatalogItem[]>>,
+  recortes: ReadonlySet<string> = new Set(),
 ): ClientDashboardRecommendation[] {
   const candidatos = new Map<string, ClientDashboardRecommendation>();
   for (const category of RECOMMENDATION_SECTIONS) {
@@ -119,6 +120,8 @@ export function toRecommendations(
         categories: [category],
         imageSrc: item.image,
         imageAlt: item.name,
+        // Recorte (fondo transparente) o foto normal, que la card pinta a sangre.
+        imageKind: item.image && recortes.has(item.image) ? "cutout" : "photo",
         isFeatured: item.isFeatured,
       });
     }
@@ -140,13 +143,24 @@ const destacadosPrimero = (items: ClientDashboardRecommendation[]) => [
 ];
 
 /**
+ * Orden estable con los recortes primero: las fotos normales solo entran para completar hasta
+ * `MAX_RECOMMENDATIONS` (así las cards se ven iguales mientras haya recortes suficientes).
+ */
+const recortesPrimero = (items: ClientDashboardRecommendation[]) => [
+  ...items.filter((item) => item.imageKind !== "photo"),
+  ...items.filter((item) => item.imageKind === "photo"),
+];
+
+/**
  * Chips y listas de "Según tus preferencias" (contrato T-45).
  * - Con `source = "registration"` y alguna sección elegida con ítems: chips = esas secciones en el orden de la
  *   solicitud (solo las que tienen ítems); "Todos" = primero los ítems de esas secciones (destacados primero y, a
  *   igualdad, por la sección elegida antes), luego el resto (destacados primero); cada chip, los ítems de su
- *   sección (destacados primero). Hasta 6 por lista.
- * - Sin preferencias (`source = "none"`, cargando o error): como antes de T-45. Hasta 6 ítems de desayunos,
- *   coffee break y bebidas (destacados primero) y cada chip fijo filtra esos 6 por pertenencia (puede quedar vacío).
+ *   sección (destacados primero). Hasta 8 por lista.
+ * - Sin preferencias (`source = "none"`, cargando o error): hasta 8 ítems, primero los de desayunos, coffee break y
+ *   bebidas (destacados primero) y, si faltan, los del resto de secciones; cada chip fijo filtra esos 8 por
+ *   pertenencia (puede quedar vacío).
+ * En todas las listas los recortes van antes que las fotos normales (`recortesPrimero`).
  */
 export function toRecommendationView(
   pool: ClientDashboardRecommendation[],
@@ -160,9 +174,12 @@ export function toRecommendationView(
       : [];
 
   if (elegidas.length === 0) {
-    const base = destacadosPrimero(
-      pool.filter((item) => item.categories.some((c) => DEFAULT_RECOMMENDATION_CATEGORIES.includes(c))),
-    ).slice(0, MAX_RECOMMENDATIONS);
+    const esDeLasFijas = (item: ClientDashboardRecommendation) =>
+      item.categories.some((c) => DEFAULT_RECOMMENDATION_CATEGORIES.includes(c));
+    const base = recortesPrimero([
+      ...destacadosPrimero(pool.filter(esDeLasFijas)),
+      ...destacadosPrimero(pool.filter((item) => !esDeLasFijas(item))),
+    ]).slice(0, MAX_RECOMMENDATIONS);
     return {
       categories: [...DEFAULT_RECOMMENDATION_CATEGORIES],
       todos: base,
@@ -193,11 +210,11 @@ export function toRecommendationView(
 
   return {
     categories: elegidas,
-    todos: [...preferidos, ...resto].slice(0, MAX_RECOMMENDATIONS),
+    todos: recortesPrimero([...preferidos, ...resto]).slice(0, MAX_RECOMMENDATIONS),
     porCategoria: Object.fromEntries(
       elegidas.map((c) => [
         c,
-        destacadosPrimero(pool.filter((item) => item.categories.includes(c))).slice(
+        recortesPrimero(destacadosPrimero(pool.filter((item) => item.categories.includes(c)))).slice(
           0,
           MAX_RECOMMENDATIONS,
         ),
