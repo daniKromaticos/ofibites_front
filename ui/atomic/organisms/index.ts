@@ -37,6 +37,7 @@ export * from "./or-profile-basic-form";
 export * from "./or-profile-card";
 export * from "./or-promo-carousel";
 export * from "./or-qr-scanner";
+export * from "./or-quick-add-modal";
 export * from "./or-recent-orders";
 export * from "./or-sizes-section";
 export * from "./or-status-modal";

@@ -24,6 +24,8 @@ export interface OrProductCardProps {
   onCtaPress?: () => void;
   /** Si se pasa, el CTA es un enlace. */
   ctaHref?: string;
+  /** El CTA (sin `ctaHref`) abre un diálogo, p. ej. la compra rápida: `aria-haspopup="dialog"`. */
+  ctaOpensDialog?: boolean;
   isCtaLoading?: boolean;
   /** Fuerza el estado hover (catálogo y pruebas visuales). */
   isHovered?: boolean;

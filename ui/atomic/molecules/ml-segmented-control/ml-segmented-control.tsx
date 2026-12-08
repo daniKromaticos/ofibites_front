@@ -41,6 +41,9 @@ export function MlSegmentedControl({
                 key={option.value}
                 className={cn(
                   "relative flex min-w-[62px] flex-1 cursor-pointer items-center justify-center px-3",
+                  // En fila (caja de ancho automático), cada segmento mide su texto: con `flex-1` (base 0) un nombre
+                  // como "Medio litro" se cortaba con "…".
+                  "@[580px]:flex-auto",
                   "text-sm font-bold tabular-nums leading-6",
                   "transition-colors duration-(--duration-instant) ease-out",
                   // Foco visible dentro de la caja (el borde exterior recortaría un anillo externo).

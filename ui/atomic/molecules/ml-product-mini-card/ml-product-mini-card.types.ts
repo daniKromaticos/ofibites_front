@@ -7,8 +7,10 @@ export interface MlProductMiniCardProps {
   href: string;
   /** Nombre accesible del enlace a la ficha. Por defecto "Ver <nombre>" (o el nombre, con `onAdd`). */
   linkLabel?: string;
-  /** Si se pasa, el "+" añade al carrito sin salir (ítems sin nada que elegir) en vez de abrir la ficha. */
+  /** Si se pasa, el "+" es un botón: añade sin salir o abre la compra rápida (T-51), en vez de la ficha. */
   onAdd?: () => void;
+  /** El "+" con `onAdd` abre un diálogo (compra rápida): `aria-haspopup="dialog"`. */
+  addOpensDialog?: boolean;
   /** Añadiendo: spinner en el "+". */
   isAdding?: boolean;
   /** Nombre accesible del "+" con `onAdd`. Por defecto "Añadir <nombre> al carrito". */

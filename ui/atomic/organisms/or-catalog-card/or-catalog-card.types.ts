@@ -12,6 +12,13 @@ export interface OrCatalogCardProps {
   linkLabel?: string;
   /** Tooltip del "+" al pasar el ratón. Por defecto "Añadir al carrito" (T-39). Repite la acción visible: se oculta a lectores. */
   actionTooltip?: string;
+  /**
+   * Si se pasa, el "+" es un botón que abre la compra rápida (T-51) y el nombre pasa a ser el enlace a la ficha,
+   * estirado a toda la card. Sin él, el "+" es el enlace (como antes).
+   */
+  onAdd?: () => void;
+  /** Nombre accesible del "+" con `onAdd`. Por defecto "Añadir <nombre> al carrito". */
+  addLabel?: string;
   /** Badge "POPULAR". */
   isFeatured?: boolean;
   /** Badge "En oferta". */

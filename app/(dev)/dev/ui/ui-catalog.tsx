@@ -49,6 +49,7 @@ import {
   SAMPLE_SECONDARY_BANNER,
   SAMPLE_USER,
 } from "./catalog-data";
+import { CompraRapidaDemo } from "./compra-rapida-demo";
 import { PagosDemo } from "./pagos-demo";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -364,6 +365,10 @@ export function UiCatalog() {
             <StepperDemo initial={10} min={1} max={10} />
           </Specimen>
         </div>
+      </Section>
+
+      <Section id="compra-rapida" title="MlModifierPicker · OrQuickAddModal">
+        <CompraRapidaDemo />
       </Section>
 
       <Section id="text-link" title="AtTextLink · AtPasswordToggle">

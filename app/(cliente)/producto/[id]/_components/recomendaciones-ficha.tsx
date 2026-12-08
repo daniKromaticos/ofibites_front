@@ -1,3 +1,6 @@
+"use client";
+
+import { useQuickAddStore } from "@/domain/stores";
 import { CatalogItem } from "@/domain/types";
 import { MlCarouselRow, OrCatalogCard } from "@/ui/atomic";
 
@@ -6,9 +9,12 @@ import { rutaProducto } from "../../../_navegacion";
 
 /**
  * "Nuestra recomendación para ti" (Figma 3151:2767): fila deslizable de cards del catálogo con flechas y
- * autoavance (pausable), sin precio.
+ * autoavance (pausable), sin precio. El "+" abre la compra rápida; la foto y el nombre, la ficha.
  */
 export function RecomendacionesFicha({ items }: { items: CatalogItem[] }) {
+  // "+" de cada card: compra rápida (T-51), sin salir de esta ficha.
+  const abrirCompraRapida = useQuickAddStore((state) => state.abrir);
+
   return (
     <section aria-labelledby="ficha-recomendaciones" className="flex flex-col gap-5 xl:gap-7">
       <h2
@@ -32,6 +38,9 @@ export function RecomendacionesFicha({ items }: { items: CatalogItem[] }) {
             href={rutaProducto(item.id, item.kind)}
             isFeatured={item.isFeatured}
             isOnSale={item.isOnSale}
+            onAdd={() =>
+              abrirCompraRapida({ kind: item.kind, id: item.id, name: item.name, image: item.image })
+            }
           />
         ))}
       />

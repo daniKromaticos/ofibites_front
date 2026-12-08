@@ -32,6 +32,7 @@ export function OrProductCard({
   ctaLabel = "Ordenar ahora",
   onCtaPress,
   ctaHref,
+  ctaOpensDialog = false,
   isCtaLoading,
   isHovered = false,
   className,
@@ -101,7 +102,12 @@ export function OrProductCard({
               {ctaLabel}
             </AtButton>
           ) : (
-            <AtButton fullWidth onPress={onCtaPress} isLoading={isCtaLoading}>
+            <AtButton
+              fullWidth
+              onPress={onCtaPress}
+              isLoading={isCtaLoading}
+              aria-haspopup={ctaOpensDialog ? "dialog" : undefined}
+            >
               {ctaLabel}
             </AtButton>
           )}

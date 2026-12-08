@@ -18,8 +18,9 @@ const PLUS = cn(
  * Card compacta de "Agrega a tu pedido" (carrito, Figma 3339:13048): foto 44 px, nombre y precio, y un "+"
  * redondo. Toda la card abre la ficha (el enlace la cubre con `after:`).
  * - Sin `onAdd`, el "+" es ese enlace.
- * - Con `onAdd` (el ítem se puede añadir sin elegir nada), el enlace es el nombre y el "+" es un botón encima que
- *   añade al carrito sin salir; mientras añade, muestra un spinner y queda `aria-disabled`.
+ * - Con `onAdd`, el enlace es el nombre y el "+" es un botón encima que añade al carrito sin salir (o abre la
+ *   compra rápida si hay que elegir algo, con `addOpensDialog`); mientras añade, muestra un spinner y queda
+ *   `aria-disabled`.
  * El "+" (botón o enlace) lleva `data-mini-card-action` para que la página pueda moverle el foco.
  */
 export function MlProductMiniCard({
@@ -29,6 +30,7 @@ export function MlProductMiniCard({
   href,
   linkLabel,
   onAdd,
+  addOpensDialog = false,
   isAdding = false,
   addLabel,
   addTooltip = "Añadir al carrito",
@@ -75,6 +77,7 @@ export function MlProductMiniCard({
             aria-label={addLabel ?? `Añadir ${name} al carrito`}
             data-mini-card-action=""
             aria-disabled={isAdding || undefined}
+            aria-haspopup={addOpensDialog ? "dialog" : undefined}
             onClick={() => !isAdding && onAdd()}
             // Encima del enlace que cubre la card (`z-10`).
             className={cn(PLUS, "relative z-10 hover:bg-primary hover:text-primary-foreground", isAdding && "cursor-wait")}

@@ -111,6 +111,36 @@ export interface CatalogNutrition {
   sodiumMg: number | null;
 }
 
+/** Ajuste de un modificador para un tamaño concreto (si cambia por tamaño). */
+export interface CatalogModifierSizePrice {
+  productSizeId: string;
+  /** Decimal en string, como `price`. */
+  priceAdjustment: string;
+}
+
+/** Opción activa de un grupo de modificadores ("Mango" en "Sabor"). */
+export interface CatalogModifier {
+  /** Es el `modifierId` de `POST /cart/items`. */
+  id: string;
+  name: string;
+  /** Ajuste sobre el precio del tamaño (decimal en string, `"0.00"` sin recargo). */
+  priceAdjustment: string;
+  isDefault: boolean;
+  /** Ajuste por tamaño, si cambia; si no, `[]` y vale `priceAdjustment`. */
+  sizePrices: CatalogModifierSizePrice[];
+}
+
+/** Grupo de modificadores de un producto (T-51). `minSelect` 0 = opcional; `maxSelect` ≥ 1. */
+export interface CatalogModifierGroup {
+  id: string;
+  name: string;
+  description: string | null;
+  minSelect: number;
+  maxSelect: number;
+  /** Solo los activos, por `sortOrder`. */
+  modifiers: CatalogModifier[];
+}
+
 export interface CatalogItemDetail {
   id: string;
   kind: CatalogItemKind;
@@ -136,6 +166,11 @@ export interface CatalogItemDetail {
   nutrition: CatalogNutrition | null;
   /** Algún grupo de modificadores exige elegir (`minSelect > 0`): la ficha no puede añadirlo sola. */
   hasRequiredModifiers: boolean;
+  /**
+   * Grupos de opciones con al menos un modificador activo, por `sortOrder` (T-51). En un combo, `[]`. Mientras el
+   * back no lo devuelva, `catalogService.getItem` lo normaliza a `[]`.
+   */
+  modifierGroups: CatalogModifierGroup[];
   /** Hasta 8 ítems, con la forma de `GET /catalog`. */
   recommendations: CatalogItem[];
 }

@@ -17,6 +17,7 @@ export * from "./ml-greeting-card";
 export * from "./ml-image-upload";
 export * from "./ml-kpi-card";
 export * from "./ml-modifier-group-card";
+export * from "./ml-modifier-picker";
 export * from "./ml-notice-banner";
 export * from "./ml-notification-item";
 export * from "./ml-order-row";
