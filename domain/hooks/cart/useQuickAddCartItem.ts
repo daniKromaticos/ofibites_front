@@ -7,7 +7,7 @@ import { catalogItemQueryKey } from "../catalog/useCatalogItem";
 
 import { useAddCartItem } from "./useAddCartItem";
 
-/** `anadido`: ya está en el carrito. `ficha`: hay que elegir en la ficha (varios tamaños u opciones obligatorias). */
+/** `anadido`: ya está en el carrito. `ficha`: hay que elegir (varios tamaños u opciones): compra rápida o ficha. */
 export type QuickAddResult = "anadido" | "ficha";
 
 /**
@@ -15,7 +15,7 @@ export type QuickAddResult = "anadido" | "ficha";
  * tamaño, modificadores obligatorios o un combo sin productos (el back pide un `productId` de ancla).
  */
 function cuerpoDirecto(item: CatalogItemDetail): AddCartItemRequest | null {
-  if (item.hasRequiredModifiers) return null;
+  if (item.hasRequiredModifiers || item.modifierGroups.length > 0) return null;
   if (item.kind === "combo") {
     const ancla = item.comboItems[0];
     return ancla ? { productId: ancla.productId, comboId: item.id, quantity: 1 } : null;
@@ -28,7 +28,7 @@ function cuerpoDirecto(item: CatalogItemDetail): AddCartItemRequest | null {
 /**
  * "+" de "Agrega a tu pedido" (carrito): lee la ficha (`GET /catalog/items/:kind/:id`, compartida con la caché de
  * la ficha) y, si el ítem no exige elegir nada, añade 1 unidad con `useAddCartItem`. Si exige elegir, resuelve
- * `"ficha"` para que la página navegue. Los errores de red o del back se propagan (la promesa se rechaza).
+ * `"ficha"` para que la página abra la compra rápida (T-51). Los errores de red o del back se propagan (la promesa se rechaza).
  */
 export function useQuickAddCartItem() {
   const queryClient = useQueryClient();

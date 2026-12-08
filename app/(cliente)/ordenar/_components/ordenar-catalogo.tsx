@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CloudOff, SearchX, SlidersHorizontal, TriangleAlert, Utensils } from "lucide-react";
 
 import { EstadoQaCatalogo, useCatalog } from "@/domain/hooks/catalog";
+import { useQuickAddStore } from "@/domain/stores";
 import { CatalogFilter, CatalogQuery, CatalogResponse } from "@/domain/types";
 import { duration, ease, listStagger } from "@/shared/motion";
 import { formatPriceRange, isApiError } from "@/shared/utils";
@@ -139,6 +140,8 @@ const SIN_FILTROS: Pick<FiltrosCatalogo, "categoria" | "tags" | "filtro" | "q" |
  */
 export function OrdenarCatalogo({ estadoQa }: OrdenarCatalogoProps) {
   const { filtros, actualizar } = useFiltrosCatalogo();
+  // "+" de cada card: compra rápida (T-51); la foto y el nombre siguen llevando a la ficha.
+  const abrirCompraRapida = useQuickAddStore((state) => state.abrir);
   const resultadosRef = useRef<HTMLElement>(null);
   const productosTituloRef = useRef<HTMLHeadingElement>(null);
   const firma = firmaFiltros(filtros);
@@ -360,6 +363,9 @@ export function OrdenarCatalogo({ estadoQa }: OrdenarCatalogoProps) {
                 isFeatured={item.isFeatured}
                 isOnSale={item.isOnSale}
                 preloadImage={index < 3}
+                onAdd={() =>
+                  abrirCompraRapida({ kind: item.kind, id: item.id, name: item.name, image: item.image })
+                }
               />
             </motion.li>
           ))}

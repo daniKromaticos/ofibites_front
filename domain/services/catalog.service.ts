@@ -20,7 +20,14 @@ export const catalogService = {
   get: (query: CatalogQuery = {}): Promise<CatalogResponse> =>
     authFetcher<CatalogResponse>(`/catalog${catalogQueryString(query)}`),
 
-  /** Ficha de un producto o combo (`GET /catalog/items/:kind/:id`). 404 si no existe o está inactivo. */
-  getItem: (kind: CatalogItemKind, id: string, lang?: "es" | "en"): Promise<CatalogItemDetail> =>
-    authFetcher<CatalogItemDetail>(`/catalog/items/${kind}/${encodeURIComponent(id)}${lang ? `?lang=${lang}` : ""}`),
+  /**
+   * Ficha de un producto o combo (`GET /catalog/items/:kind/:id`). 404 si no existe o está inactivo.
+   * `modifierGroups` (T-51) llega como `[]` si el back aún no lo devuelve.
+   */
+  getItem: async (kind: CatalogItemKind, id: string, lang?: "es" | "en"): Promise<CatalogItemDetail> => {
+    const item = await authFetcher<Omit<CatalogItemDetail, "modifierGroups"> & Partial<CatalogItemDetail>>(
+      `/catalog/items/${kind}/${encodeURIComponent(id)}${lang ? `?lang=${lang}` : ""}`,
+    );
+    return { ...item, modifierGroups: item.modifierGroups ?? [] };
+  },
 };

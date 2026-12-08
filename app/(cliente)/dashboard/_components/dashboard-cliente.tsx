@@ -22,7 +22,7 @@ import {
   OrderStatus,
   RECOMMENDATION_CATEGORY_LABELS,
 } from "@/domain/models";
-import { useCartNoticeStore, useTourStore } from "@/domain/stores";
+import { useCartNoticeStore, useQuickAddStore, useTourStore } from "@/domain/stores";
 import { duration, ease, fadeRise, listStagger } from "@/shared/motion";
 import { usePrefersReducedMotion } from "@/shared/motion/hooks";
 import { formatCaracasShortDate, formatCaracasTime, isCaracasToday } from "@/shared/utils";
@@ -53,7 +53,6 @@ import {
   RUTA_ORDENAR,
   RUTA_PEDIDOS,
   rutaOrdenarCategoria,
-  rutaProducto,
 } from "../../_navegacion";
 import { CATEGORIAS_DASHBOARD } from "../_data/categorias";
 
@@ -182,6 +181,7 @@ export function DashboardCliente({
   const router = useRouter();
   const repeat = useRepeatOrder();
   const setCartNotice = useCartNoticeStore((state) => state.setNotice);
+  const abrirCompraRapida = useQuickAddStore((state) => state.abrir);
   const [repeatingOrderId, setRepeatingOrderId] = useState<string | undefined>();
   // Doble clic: el segundo llega antes de que `isPending` se pinte.
   const repitiendo = useRef(false);
@@ -523,8 +523,17 @@ export function DashboardCliente({
                                 onQuantityChange={(value) =>
                                   setQuantities((prev) => ({ ...prev, [product.id]: value }))
                                 }
-                                // TODO: añadir al carrito desde la card (la cantidad aún no viaja a la ficha).
-                                ctaHref={rutaProducto(product.id, product.kind)}
+                                // Compra rápida (T-51) con la cantidad del stepper como cantidad inicial.
+                                ctaOpensDialog
+                                onCtaPress={() =>
+                                  abrirCompraRapida({
+                                    kind: product.kind,
+                                    id: product.id,
+                                    name: product.name,
+                                    image: product.imageSrc ?? null,
+                                    quantity,
+                                  })
+                                }
                               />
                             </motion.div>
                           );

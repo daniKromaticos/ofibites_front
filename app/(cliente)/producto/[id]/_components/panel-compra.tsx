@@ -1,6 +1,6 @@
 "use client";
 
-import { MouseEvent, useState } from "react";
+import { MouseEvent, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,10 +8,27 @@ import { useRouter } from "next/navigation";
 import { cn } from "@heroui/react";
 import { ChevronLeft, Plus } from "lucide-react";
 
+import {
+  ayudaGruposPendientes,
+  cuerpoAnadirCarrito,
+  descripcionCompra,
+  ERROR_ANADIR_GENERICO,
+  errorAnadirCarrito,
+  erroresDeGrupos,
+  errorOpcionesSinGrupos,
+  etiquetaTamano,
+  etiquetaTamanoAccesible,
+  gruposParaSelector,
+  gruposPendientes,
+  preguntaTamano,
+  seleccionInicial,
+  SeleccionOpciones,
+  tamanoInicial,
+  totalVistaPrevia,
+} from "@/domain/adapters";
 import { useAddCartItem } from "@/domain/hooks/cart";
-import { AddCartItemRequest, CatalogItemDetail, CatalogServingOption } from "@/domain/types";
-import { formatPrice, getApiErrorMessages, isApiError } from "@/shared/utils";
-import { AtButton, MlQuantityStepper, MlSegmentedControl, OrBoxDetailsModal } from "@/ui/atomic";
+import { CatalogItemDetail } from "@/domain/types";
+import { AtButton, MlModifierPicker, MlQuantityStepper, MlSegmentedControl, OrBoxDetailsModal } from "@/ui/atomic";
 
 import { marcarVueltaCliente, rutaAnteriorCliente } from "../../../_components/ruta-anterior";
 import { RUTA_ORDENAR } from "../../../_navegacion";
@@ -26,96 +43,26 @@ interface PanelCompraProps {
   imagenCaja: string;
 }
 
-/** Tamaño por defecto; si ninguno lo es, el primero (el back exige `productSizeId` si hay tamaños). */
-function opcionInicial(opciones: CatalogServingOption[]): string | null {
-  return (opciones.find((opcion) => opcion.isDefault) ?? opciones[0])?.sizeId ?? null;
-}
-
-/** Texto visible de un tamaño: el número de personas ("8") o, si no lo hay, su nombre. */
-function etiquetaOpcion(opcion: CatalogServingOption): string {
-  return opcion.servings !== null ? String(opcion.servings) : opcion.label;
-}
-
-/** Nombre accesible de un tamaño: "8 personas · Caja mediana, $34" (sin repetir si el nombre ya es "8 personas"). */
-function etiquetaAccesible(opcion: CatalogServingOption): string {
-  const precio = formatPrice(opcion.price);
-  if (opcion.servings === null) return `${opcion.label}, ${precio}`;
-  const personas = `${opcion.servings} personas`;
-  return opcion.label === personas ? `${personas}, ${precio}` : `${personas} · ${opcion.label}, ${precio}`;
-}
-
-/** Precio × cantidad en céntimos enteros (sin errores de coma flotante). Vista previa: el carrito recalcula. */
-function totalVistaPrevia(precio: string | null, cantidad: number): string {
-  const unitario = Number(precio);
-  if (precio === null || !Number.isFinite(unitario)) return "";
-  return formatPrice((Math.round(unitario * 100) * cantidad) / 100);
-}
-
-const ERROR_GENERICO = "No pudimos añadir el producto al carrito. Inténtalo de nuevo.";
-
-const UUID = /\s*\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
-/**
- * Mensajes del back que se muestran tal cual (sin los ids): los de disponibilidad del carrito, pertenencia y permisos
- * de la empresa, en español. El resto (validaciones técnicas, textos en inglés) lleva un mensaje propio por código.
- */
-const MENSAJES_DEL_BACK = /no está disponible|no perteneces|no tienes permisos|desactivada/i;
-/** 404 que no es del producto sino de la empresa activa (`Company with id … not found`). */
-const ES_DE_EMPRESA = /\b(company|empresa)\b/i;
-
-/** Fallo de `POST /cart/items` para el usuario. `noDisponible`: se ofrece volver a Ordenar. */
-function errorCarrito(error: unknown): Extract<ResultadoCompra, { tipo: "error" }> {
-  if (error instanceof TypeError) {
-    return { tipo: "error", mensaje: "No pudimos conectar con Ofibites. Revisa tu conexión e inténtalo de nuevo." };
-  }
-  if (!isApiError(error)) return { tipo: "error", mensaje: ERROR_GENERICO };
-
-  const delBack = getApiErrorMessages(error)[0] ?? "";
-  if (error.statusCode < 500 && MENSAJES_DEL_BACK.test(delBack)) {
-    const limpio = delBack.replace(UUID, "").trim();
-    return {
-      tipo: "error",
-      mensaje: limpio.endsWith(".") ? limpio : `${limpio}.`,
-      noDisponible: /no está disponible/i.test(limpio) && !ES_DE_EMPRESA.test(limpio),
-    };
-  }
-
-  switch (error.statusCode) {
-    case 400:
-      return { tipo: "error", mensaje: "No pudimos añadir esta opción. Elige el tamaño de nuevo o recarga la página." };
-    case 403:
-      return {
-        tipo: "error",
-        mensaje: "Tu cuenta no puede añadir productos a tu carrito. Si crees que es un error, contacta con Ofibites.",
-      };
-    case 404:
-      return ES_DE_EMPRESA.test(delBack)
-        ? { tipo: "error", mensaje: "No encontramos tu empresa. Cierra sesión y vuelve a entrar." }
-        : { tipo: "error", mensaje: "Este producto ya no está disponible.", noDisponible: true };
-    case 409:
-      return { tipo: "error", mensaje: "El carrito cambió mientras lo actualizabas. Inténtalo de nuevo." };
-    default:
-      return { tipo: "error", mensaje: ERROR_GENERICO };
-  }
-}
-
 /**
  * Panel blanco de la ficha (Figma 3097:28706): "‹ Volver al catálogo", "Ver información nutricional", nombre, descripción, selector de
- * personas (solo productos con más de un tamaño), cantidad, "Añadir al carrito" (`POST /cart/items`) y total.
+ * personas (solo productos con más de un tamaño), opciones (T-51, p. ej. "Sabor"), cantidad, "Añadir al carrito" (`POST /cart/items`) y total.
  */
 export function PanelCompra({ item, imagenCaja }: PanelCompraProps) {
   const router = useRouter();
   const isCombo = item.kind === "combo";
   const opciones = item.servingOptions;
-  const [sizeId, setSizeId] = useState<string | null>(() => opcionInicial(opciones));
+  const grupos = isCombo ? [] : item.modifierGroups;
+  const [sizeId, setSizeId] = useState<string | null>(() => tamanoInicial(opciones));
+  const [seleccion, setSeleccion] = useState<SeleccionOpciones>(() => seleccionInicial(grupos));
+  const [intentado, setIntentado] = useState(false);
   const [cantidad, setCantidad] = useState(1);
   const [isCajaOpen, setIsCajaOpen] = useState(false);
   const [resultado, setResultado] = useState<ResultadoCompra | null>(null);
   const { mutate: addItem, isPending } = useAddCartItem();
+  const opcionesRef = useRef<HTMLDivElement>(null);
 
-  const opcion = opciones.find((it) => it.sizeId === sizeId) ?? null;
-  // Combo o producto sin tamaños: precio único (`price`). Con tamaños, el de la opción elegida.
-  const precio = isCombo || opciones.length === 0 ? item.price : (opcion?.price ?? null);
-  const total = totalVistaPrevia(precio, cantidad);
+  const pendientes = gruposPendientes(grupos, seleccion);
+  const total = totalVistaPrevia(item, sizeId, seleccion, cantidad);
   const tieneDetalles = item.ingredients.length > 0 || item.nutrition !== null;
 
   const volver = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -133,6 +80,11 @@ export function PanelCompra({ item, imagenCaja }: PanelCompraProps) {
     setResultado(null);
   };
 
+  const cambiarSeleccion = (value: SeleccionOpciones) => {
+    setSeleccion(value);
+    setResultado(null);
+  };
+
   const cambiarCantidad = (value: number) => {
     setCantidad(value);
     setResultado(null);
@@ -140,30 +92,32 @@ export function PanelCompra({ item, imagenCaja }: PanelCompraProps) {
 
   const anadir = () => {
     if (isPending) return;
-    if (item.hasRequiredModifiers) {
-      setResultado({ tipo: "aviso" });
+    if (pendientes.length > 0) {
+      // Faltan opciones obligatorias: se marcan los grupos y el foco va al primero.
+      setIntentado(true);
+      setResultado(null);
+      opcionesRef.current
+        ?.querySelector<HTMLInputElement>(`[data-modifier-group="${pendientes[0].id}"] input:not(:disabled)`)
+        ?.focus();
+      return;
+    }
+    const sinGrupos = errorOpcionesSinGrupos(item);
+    if (sinGrupos) {
+      setResultado({ tipo: "error", mensaje: sinGrupos });
+      return;
+    }
+    // Combo sin productos: el back pide un `productId` de ancla y la línea no sería coherente.
+    const body = cuerpoAnadirCarrito(item, sizeId, seleccion, cantidad);
+    if (!body) {
+      setResultado({ tipo: "error", mensaje: ERROR_ANADIR_GENERICO });
       return;
     }
 
-    let body: AddCartItemRequest;
-    if (isCombo) {
-      // El back pide `productId` también en un combo: el primero de sus productos hace de ancla. Sin productos,
-      // la línea no sería coherente: no se añade.
-      const producto = item.comboItems[0];
-      if (!producto) {
-        setResultado({ tipo: "error", mensaje: ERROR_GENERICO });
-        return;
-      }
-      body = { productId: producto.productId, comboId: item.id, quantity: cantidad };
-    } else {
-      body = { productId: item.id, quantity: cantidad, ...(opcion && { productSizeId: opcion.sizeId }) };
-    }
-
-    const descripcion = `${cantidad} × ${item.name}${opcion && opciones.length > 1 ? ` (${opcion.label})` : ""}`;
+    const descripcion = descripcionCompra(item, sizeId, seleccion, cantidad);
     setResultado(null);
     addItem(body, {
       onSuccess: () => setResultado({ tipo: "exito", descripcion }),
-      onError: (error) => setResultado(errorCarrito(error)),
+      onError: (error) => setResultado({ tipo: "error", ...errorAnadirCarrito(error) }),
     });
   };
 
@@ -234,15 +188,28 @@ export function PanelCompra({ item, imagenCaja }: PanelCompraProps) {
         {!isCombo && opciones.length > 1 && (
           <MlSegmentedControl
             name="personas"
-            label="¿Para cuántas personas?"
+            label={preguntaTamano(opciones)}
             options={opciones.map((it) => ({
               value: it.sizeId,
-              label: etiquetaOpcion(it),
-              ariaLabel: etiquetaAccesible(it),
+              label: etiquetaTamano(it),
+              ariaLabel: etiquetaTamanoAccesible(it),
             }))}
             value={sizeId}
             onChange={cambiarOpcion}
           />
+        )}
+
+        {grupos.length > 0 && (
+          <div ref={opcionesRef}>
+            <MlModifierPicker
+              groups={gruposParaSelector(grupos, sizeId)}
+              value={seleccion}
+              onChange={cambiarSeleccion}
+              errors={
+                intentado ? erroresDeGrupos(pendientes) : undefined
+              }
+            />
+          </div>
         )}
 
         <div className="flex flex-col gap-3">
@@ -256,7 +223,10 @@ export function PanelCompra({ item, imagenCaja }: PanelCompraProps) {
             <AtButton
               size="md"
               // En columna (móvil) `flex-1` aplastaría el alto: solo crece en fila.
-              className="w-full min-[420px]:flex-1"
+              className={cn("w-full min-[420px]:flex-1", pendientes.length > 0 && "opacity-disabled")}
+              // Con opciones obligatorias sin elegir, inerte pero enfocable: al pulsarlo marca qué falta.
+              aria-disabled={pendientes.length > 0 || undefined}
+              aria-describedby={pendientes.length > 0 ? "ficha-ayuda-opciones" : undefined}
               startContent={isPending ? undefined : <Plus aria-hidden="true" className="size-[15px]" strokeWidth={2.5} />}
               isLoading={isPending}
               onPress={anadir}
@@ -264,6 +234,11 @@ export function PanelCompra({ item, imagenCaja }: PanelCompraProps) {
               {isPending ? "Añadiendo…" : "Añadir al carrito"}
             </AtButton>
           </div>
+          {pendientes.length > 0 && (
+            <p id="ficha-ayuda-opciones" className="text-xs font-medium leading-[18px] text-muted">
+              {ayudaGruposPendientes(pendientes)}
+            </p>
+          )}
           <AvisoCompra resultado={resultado} />
         </div>
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { cn } from "@heroui/react";
-import { CircleCheck, Info } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 
 import { MlFormAlert } from "@/ui/atomic";
 
@@ -10,9 +10,7 @@ import { RUTA_CARRITO, RUTA_ORDENAR } from "../../../_navegacion";
 export type ResultadoCompra =
   | { tipo: "exito"; descripcion: string }
   /** `noDisponible`: el producto, tamaño o combo ya no se vende; se ofrece volver a Ordenar. */
-  | { tipo: "error"; mensaje: string; noDisponible?: boolean }
-  /** El producto tiene modificadores obligatorios: la ficha aún no deja elegirlos. */
-  | { tipo: "aviso" };
+  | { tipo: "error"; mensaje: string; noDisponible?: boolean };
 
 const ENLACE =
   "rounded-sm font-bold text-primary underline decoration-1 underline-offset-[3px] hover:decoration-2 " +
@@ -21,7 +19,7 @@ const ENLACE =
 const CAJA = "flex w-full items-start gap-3 rounded-2xl px-4 py-3.5 text-[13px] font-semibold leading-[18px] text-primary";
 
 /**
- * Resultado de "Añadir al carrito", bajo el botón. Éxito y aviso van en una región `status` siempre montada (para
+ * Resultado de "Añadir al carrito", bajo el botón. El éxito va en una región `status` siempre montada (para
  * que el lector de pantalla los anuncie); el error, en una alerta. Se borra al cambiar el tamaño o la cantidad.
  */
 export function AvisoCompra({ resultado }: { resultado: ResultadoCompra | null }) {
@@ -42,15 +40,6 @@ export function AvisoCompra({ resultado }: { resultado: ResultadoCompra | null }
               >
                 Ver carrito
               </Link>
-            </p>
-          </div>
-        )}
-        {resultado?.tipo === "aviso" && (
-          <div className={cn(CAJA, "ofi-slide-up bg-background")}>
-            <Info aria-hidden="true" className="mt-px size-[18px] shrink-0 text-brand" strokeWidth={2.25} />
-            <p>
-              <span className="font-bold">Este producto necesita elegir opciones;</span>{" "}
-              <span className="font-medium">pronto podrás hacerlo aquí.</span>
             </p>
           </div>
         )}

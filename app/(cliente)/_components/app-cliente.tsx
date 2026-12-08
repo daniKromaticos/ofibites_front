@@ -11,6 +11,7 @@ import { TmAppLayout } from "@/ui/atomic";
 import { OBJETIVOS_TOUR } from "../_data/tour-bienvenida";
 import { MENU_CUENTA_CLIENTE, navItemsCliente, paginaClienteActual, RUTA_DASHBOARD } from "../_navegacion";
 
+import { CompraRapida } from "./compra-rapida";
 import {
   marcarVueltaCliente,
   refrescarRutaActualCliente,
@@ -60,7 +61,7 @@ export function AppCliente({ children }: { children: ReactNode }) {
     registrarRutaCliente();
   }, [pathname]);
 
-  return (
+  const layout = (
     <TmAppLayout
       title={pagina.label}
       titleIcon={pagina.icon}
@@ -101,5 +102,13 @@ export function AppCliente({ children }: { children: ReactNode }) {
       {/* Tope de 1440 px (el ancho del Figma): en pantallas grandes el contenido no se estira. */}
       <div className="mx-auto w-full max-w-[1440px]">{children}</div>
     </TmAppLayout>
+  );
+
+  return (
+    <>
+      {layout}
+      {/* Compra rápida (T-51): un solo modal y su aviso para todas las páginas del área. */}
+      <CompraRapida />
+    </>
   );
 }

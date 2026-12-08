@@ -12,6 +12,8 @@ interface UseCatalogItemOptions {
   lang?: "es" | "en";
   /** Fuerza un estado de QA (solo desarrollo, lo filtra `app/(cliente)/producto/[id]/page.tsx`). */
   qaState?: EstadoQaFicha;
+  /** `false` no pide nada (compra rápida cerrada sin ítem). Por defecto `true`. */
+  enabled?: boolean;
 }
 
 /** Clave de la ficha (la comparten la ficha y las líneas del carrito de la top bar). */
@@ -26,10 +28,11 @@ export const catalogItemQueryKey = (
 export function useCatalogItem(
   kind: CatalogItemKind,
   id: string,
-  { lang, qaState }: UseCatalogItemOptions = {},
+  { lang, qaState, enabled = true }: UseCatalogItemOptions = {},
 ) {
   return useQuery({
     queryKey: catalogItemQueryKey(kind, id, lang, qaState),
+    enabled,
     queryFn: conEstadoQaFicha(qaState, () => catalogService.getItem(kind, id, lang)),
     // 400 (id inválido) y 404 (inexistente o inactivo) no mejoran al reintentar.
     retry: (failureCount, error) =>

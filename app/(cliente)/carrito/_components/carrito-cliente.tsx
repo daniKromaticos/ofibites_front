@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 import { ChevronLeft, Truck } from "lucide-react";
 
@@ -19,7 +18,7 @@ import { useCatalog } from "@/domain/hooks/catalog";
 import { useCompanyAddresses } from "@/domain/hooks/company-addresses";
 import { useCanReportPayments } from "@/domain/hooks/invoices";
 import { CartLineModel } from "@/domain/models";
-import { useAuthStore, useCartNoticeStore } from "@/domain/stores";
+import { useAuthStore, useCartNoticeStore, useQuickAddStore } from "@/domain/stores";
 import { duration } from "@/shared/motion";
 import { formatPrice, formatPriceRange, isApiError } from "@/shared/utils";
 import {
@@ -70,6 +69,8 @@ function AvisosCheckout() {
   );
 }
 const TITULO_ID = "carrito-titulo";
+/** Sección del catálogo que va primero en "Agrega a tu pedido": complementos como los jugos. */
+const SECCION_COMPLEMENTOS = "bebidas";
 
 function unidades(n: number): string {
   return `${n} ${n === 1 ? "unidad" : "unidades"}`;
@@ -116,15 +117,17 @@ function CabeceraCarrito({
 }
 
 /**
- * "Agrega a tu pedido": tres ítems del catálogo (destacados primero) que no estén ya en el carrito. Con precio único
- * (un solo tamaño), el "+" añade 1 unidad sin salir (feedback Gaby, C3); al añadirse, el ítem pasa a las líneas y
- * deja la lista. Si la ficha pide elegir algo (varios tamaños u opciones obligatorias), se navega a ella. Con
- * varios precios, el "+" abre la ficha, como antes.
+ * "Agrega a tu pedido": tres complementos que no estén ya en el carrito. Primero las bebidas (sección `bebidas`,
+ * p. ej. los jugos) y luego se completa con el catálogo general (destacados primero), sin repetir. Con precio único
+ * (un solo tamaño), el "+" añade 1 unidad sin salir (feedback Gaby, C3); si hay que elegir algo (varios tamaños u
+ * opciones, como el "Sabor" de los jugos) abre la compra rápida (T-51). Al añadirse, el ítem pasa a las líneas,
+ * deja la lista, el foco va al "+" que ocupa su sitio y se anuncia "X se añadió al carrito".
  */
 function AgregaATuPedido({ lines }: { lines: CartLineModel[] }) {
-  const router = useRouter();
+  const { data: bebidas } = useCatalog({ section: SECCION_COMPLEMENTOS, pageSize: 8 });
   const { data } = useCatalog({ pageSize: 8 });
   const { quickAdd } = useQuickAddCartItem();
+  const abrirCompraRapida = useQuickAddStore((state) => state.abrir);
   const [anadiendo, setAnadiendo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [anuncio, setAnuncio] = useState("");
@@ -132,7 +135,15 @@ function AgregaATuPedido({ lines }: { lines: CartLineModel[] }) {
   // Posición del "+" recién usado: al añadirse, su card se desmonta y el foco caería en <body>.
   const focoTrasAnadir = useRef<number | null>(null);
   const enCarrito = new Set(lines.map((line) => `${line.kind}:${line.catalogId}`));
-  const items = (data?.items.data ?? []).filter((item) => !enCarrito.has(`${item.kind}:${item.id}`)).slice(0, 3);
+  const vistos = new Set<string>();
+  const items = [...(bebidas?.items.data ?? []), ...(data?.items.data ?? [])]
+    .filter((item) => {
+      const clave = `${item.kind}:${item.id}`;
+      if (enCarrito.has(clave) || vistos.has(clave)) return false;
+      vistos.add(clave);
+      return true;
+    })
+    .slice(0, 3);
   const claves = items.map((item) => `${item.kind}:${item.id}`).join("|");
 
   // Tras añadir: foco al "+" que ocupa su sitio (o al anterior), al título de la sección o, si la sección se fue
@@ -149,6 +160,22 @@ function AgregaATuPedido({ lines }: { lines: CartLineModel[] }) {
     destino?.focus();
   }, [claves]);
 
+  // Foco al "+" que ocupa su sitio (lo mueve el efecto de arriba al cambiar la lista) y anuncio.
+  const trasAnadir = (item: (typeof items)[number], index: number) => {
+    focoTrasAnadir.current = index;
+    setAnuncio(`${item.name} se añadió al carrito.`);
+  };
+
+  // Compra rápida: al añadirse, el mismo foco y anuncio que el "+" directo (en vez del aviso flotante).
+  const abrirModal = (item: (typeof items)[number], index: number) =>
+    abrirCompraRapida({
+      kind: item.kind,
+      id: item.id,
+      name: item.name,
+      image: item.image,
+      onAnadido: () => trasAnadir(item, index),
+    });
+
   const anadir = (item: (typeof items)[number], index: number) => {
     if (anadiendo) return;
     const clave = `${item.kind}:${item.id}`;
@@ -157,11 +184,10 @@ function AgregaATuPedido({ lines }: { lines: CartLineModel[] }) {
     quickAdd(item.kind, item.id)
       .then((resultado) => {
         if (resultado === "ficha") {
-          router.push(rutaProducto(item.id, item.kind));
+          abrirModal(item, index);
           return;
         }
-        focoTrasAnadir.current = index;
-        setAnuncio(`${item.name} se añadió al carrito.`);
+        trasAnadir(item, index);
       })
       .catch((err: unknown) => setError(mensajeErrorCarrito(err, "anadir")))
       .finally(() => setAnadiendo(null));
@@ -190,10 +216,12 @@ function AgregaATuPedido({ lines }: { lines: CartLineModel[] }) {
                   imageSrc={item.image ?? IMAGEN_PRODUCTO_POR_DEFECTO}
                   priceLabel={formatPriceRange(item.priceFrom, item.priceTo)}
                   href={rutaProducto(item.id, item.kind)}
-                  {...(item.priceFrom === item.priceTo && {
-                    onAdd: () => anadir(item, index),
-                    isAdding: anadiendo === `${item.kind}:${item.id}`,
-                  })}
+                  // Precio único: añade 1 sin salir. Con varios precios (o si la ficha pide elegir), compra rápida.
+                  onAdd={() =>
+                    item.priceFrom === item.priceTo ? anadir(item, index) : abrirModal(item, index)
+                  }
+                  addOpensDialog={item.priceFrom !== item.priceTo}
+                  isAdding={anadiendo === `${item.kind}:${item.id}`}
                 />
               </li>
             ))}
