@@ -28,7 +28,7 @@ export function MlCreditLineCard({
     availableLabel !== null && {
       label: "Disponible",
       value: isBlocked ? `${availableLabel} · bloqueado` : availableLabel,
-      clase: isBlocked ? "text-secondary-700" : "text-brand",
+      clase: isBlocked ? "text-accent" : "text-brand",
     },
     limitLabel !== null && { label: "Cupo aprobado", value: limitLabel, clase: "text-primary" },
   ].filter((fila): fila is { label: string; value: string; clase: string } => Boolean(fila));
@@ -39,7 +39,7 @@ export function MlCreditLineCard({
       className={cn("flex flex-col gap-3 rounded-control px-4 py-3.5", isBlocked ? "bg-secondary-50" : "bg-surface-sand/45", className)}
     >
       <div className="flex items-baseline justify-between gap-3">
-        <p className={cn("text-xs font-semibold leading-4", isBlocked ? "text-secondary-700" : "text-foreground")}>{titulo}</p>
+        <p className={cn("text-xs font-semibold leading-4", isBlocked ? "text-accent" : "text-foreground")}>{titulo}</p>
         {companyName && <p className="truncate text-[11px] leading-4 text-muted">{companyName}</p>}
       </div>
       {porcentaje !== null && (
