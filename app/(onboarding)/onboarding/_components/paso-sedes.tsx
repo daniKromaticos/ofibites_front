@@ -1,9 +1,10 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import Image from "next/image";
 
 import { ScrollShadow } from "@heroui/react";
-import { MapPin, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import {
   useCompanyAddressBlockingOrders,
@@ -221,10 +222,11 @@ export function PasoSedes({ addresses, isRefreshing, onContinue }: PasoSedesProp
           <div className="rounded-card border border-border-subtle bg-content1">
             <MlEmptyState
               headingLevel={2}
-              icon={<MapPin />}
+              icon={<Image src="/images/categories/croissant-relleno.png" alt="" width={40} height={40} />}
               title="Todavía no hay sedes"
               description="Agrega al menos una para poder confirmar los pedidos. Después podrás sumar todas las que necesites."
               actionLabel="Agregar sede"
+              actionIcon={<Plus aria-hidden="true" className="size-4" />}
               onAction={abrirCrear}
             />
           </div>

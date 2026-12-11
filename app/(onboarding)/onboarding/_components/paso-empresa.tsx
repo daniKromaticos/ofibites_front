@@ -14,7 +14,11 @@ import { useGuardaDobleClic } from "./use-guarda-doble-clic";
 
 const MAX_DIRECCION = 500;
 
-const CLASES_LABEL = { label: "text-base font-semibold text-placeholder" };
+// Etiqueta dentro: h-12 dejaba la etiqueta y el valor casi pegados; h-14 les da aire entre sí.
+const CLASES_LABEL = {
+  label: "text-base font-semibold text-placeholder",
+  inputWrapper: "h-14 pt-2 pb-1.5",
+};
 
 interface PasoEmpresaProps {
   company: Company;

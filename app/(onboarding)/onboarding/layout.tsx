@@ -30,11 +30,12 @@ export default function OnboardingLayout({ children }: { children: ReactNode }) 
     <TmAuthLayout
       variant="centered"
       backgroundSrc="/images/auth/onboarding-bg.png"
-      contentClassName="justify-start lg:pt-[72px] lg:fit-viewport:pt-10"
+      contentClassName="justify-start pt-12 fit-viewport:pt-14 lg:pt-[72px] lg:fit-viewport:pt-16"
       fitViewport
     >
       {children}
-      <p className="shrink-0 text-center text-[13px] font-semibold text-placeholder">
+      {/* Pegado al botón del paso: anula parte del gap del panel (48 / 28 con `fitViewport`) y deja 16 px. */}
+      <p className="-mt-8 fit-viewport:-mt-3 shrink-0 text-center text-[13px] font-semibold text-placeholder">
         <button
           type="button"
           onClick={() => {
