@@ -2,6 +2,8 @@
 
 import { FormEvent, useId, useState } from "react";
 
+import { ScrollShadow } from "@heroui/react";
+
 import { useUpdateCompanyFiscalData } from "@/domain/hooks/companies";
 import { Company } from "@/domain/types";
 import { AtButton, AtInput, MlForm, MlFormAlert } from "@/ui/atomic";
@@ -54,53 +56,66 @@ export function PasoEmpresa({ company, onContinue }: PasoEmpresaProps) {
   };
 
   return (
-    <MlForm validationBehavior="aria" onSubmit={enviar} className="w-full gap-[33px]">
-      <div className="flex w-full flex-col gap-[15px]">
-        {formError && <MlFormAlert title="No pudimos guardar los datos.">{formError}</MlFormAlert>}
+    <MlForm
+      validationBehavior="aria"
+      onSubmit={enviar}
+      className="min-h-0 w-full flex-nowrap gap-[33px] fit-viewport:gap-6"
+    >
+      {/*
+        Zona de campos: con `fitViewport` (layout) es lo único que hace scroll; el botón queda fijo. El padding con
+        margen negativo evita recortar los anillos de foco (como en /register).
+      */}
+      <ScrollShadow
+        size={32}
+        className="-mx-2 min-h-0 w-[calc(100%+1rem)] scroll-py-8 overscroll-contain px-2 py-1.5"
+      >
+        <div className="flex w-full flex-col gap-[15px]">
+          {formError && <MlFormAlert title="No pudimos guardar los datos.">{formError}</MlFormAlert>}
 
-        <div className="grid gap-[15px] sm:grid-cols-2">
+          <div className="grid gap-[15px] sm:grid-cols-2">
+            <AtInput
+              name="fiscalName"
+              label="Razón Social"
+              labelPlacement="inside"
+              value={company.legalName}
+              isReadOnly
+              classNames={CLASES_LABEL}
+            />
+            <AtInput
+              name="taxId"
+              label="RIF"
+              labelPlacement="inside"
+              value={company.taxId}
+              isReadOnly
+              classNames={CLASES_LABEL}
+            />
+          </div>
+
           <AtInput
-            name="fiscalName"
-            label="Razón Social"
+            name="fiscalAddress"
+            label="Dirección"
             labelPlacement="inside"
-            value={company.legalName}
-            isReadOnly
+            autoComplete="street-address"
+            aria-required="true"
+            aria-describedby={ayudaId}
+            value={direccion}
+            onValueChange={(value) => {
+              setDireccion(value);
+              if (error) setError(null);
+            }}
+            maxLength={MAX_DIRECCION}
+            isReadOnly={update.isPending}
+            isInvalid={Boolean(error)}
+            errorMessage={error}
             classNames={CLASES_LABEL}
           />
-          <AtInput
-            name="taxId"
-            label="RIF"
-            labelPlacement="inside"
-            value={company.taxId}
-            isReadOnly
-            classNames={CLASES_LABEL}
-          />
+          <p id={ayudaId} className="-mt-1.5 px-[18px] text-[13px] leading-[18px] text-muted">
+            Usa la dirección fiscal principal, la que aparece en el RIF.
+          </p>
         </div>
+      </ScrollShadow>
 
-        <AtInput
-          name="fiscalAddress"
-          label="Dirección"
-          labelPlacement="inside"
-          autoComplete="street-address"
-          aria-required="true"
-          aria-describedby={ayudaId}
-          value={direccion}
-          onValueChange={(value) => {
-            setDireccion(value);
-            if (error) setError(null);
-          }}
-          maxLength={MAX_DIRECCION}
-          isReadOnly={update.isPending}
-          isInvalid={Boolean(error)}
-          errorMessage={error}
-          classNames={CLASES_LABEL}
-        />
-        <p id={ayudaId} className="-mt-1.5 px-[18px] text-[13px] leading-[18px] text-muted">
-          Usa la dirección fiscal principal, la que aparece en el RIF.
-        </p>
-      </div>
-
-      <AtButton type="submit" size="lg" fullWidth isLoading={update.isPending}>
+      <AtButton type="submit" size="lg" fullWidth isLoading={update.isPending} className="shrink-0">
         Continuar al paso 2
       </AtButton>
     </MlForm>

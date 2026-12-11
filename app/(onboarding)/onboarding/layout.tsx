@@ -25,9 +25,16 @@ export default function OnboardingLayout({ children }: { children: ReactNode }) 
   }
 
   return (
-    <TmAuthLayout variant="centered" backgroundSrc="/images/auth/onboarding-bg.png" contentClassName="justify-start lg:pt-[72px]">
+    // `fitViewport` (como /register): en escritorio la página no hace scroll; cada paso deja fijos el stepper, el
+    // título y sus botones, y solo su zona de contenido hace scroll interno.
+    <TmAuthLayout
+      variant="centered"
+      backgroundSrc="/images/auth/onboarding-bg.png"
+      contentClassName="justify-start lg:pt-[72px] lg:fit-viewport:pt-10"
+      fitViewport
+    >
       {children}
-      <p className="text-center text-[13px] font-semibold text-placeholder">
+      <p className="shrink-0 text-center text-[13px] font-semibold text-placeholder">
         <button
           type="button"
           onClick={() => {

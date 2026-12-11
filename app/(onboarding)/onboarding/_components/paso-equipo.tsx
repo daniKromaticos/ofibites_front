@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { ModalBody, ModalContent, ModalHeader } from "@heroui/react";
+import { ModalBody, ModalContent, ModalHeader, ScrollShadow } from "@heroui/react";
 import { CloudOff, Plus } from "lucide-react";
 
 import { useCompleteOnboarding } from "@/domain/hooks/companies";
@@ -123,6 +123,11 @@ export function PasoEquipo({
   const [formError, setFormError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [errorFinalizar, setErrorFinalizar] = useState<string | null>(null);
+  // El aviso de invitación enviada sale bajo la lista: si la zona tiene scroll interno, se lleva a la vista.
+  const avisoRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (aviso) avisoRef.current?.scrollIntoView({ block: "nearest" });
+  }, [aviso]);
 
   const integrantes = useMemo<Integrante[]>(() => {
     const lista = (membersQuery.data ?? [])
@@ -218,95 +223,102 @@ export function PasoEquipo({
   const modalTituloId = `${id}-modal-titulo`;
 
   return (
-    <div className="flex flex-col gap-[25px] w-full">
-      <section
-        aria-labelledby={tituloId}
-        aria-busy={membersQuery.isPending || undefined}
-        className="flex flex-col gap-4"
+    <div className="flex flex-col gap-[25px] fit-viewport:gap-5 w-full min-h-0">
+      {/* Con `fitViewport` (layout), solo la lista hace scroll; «Finalizar configuración» queda fijo. */}
+      <ScrollShadow
+        size={32}
+        className="-mx-2 px-2 py-1.5 w-[calc(100%+1rem)] min-h-0 overscroll-contain"
       >
-        <div className="flex justify-between items-center gap-3">
-          <h2
-            id={tituloId}
-            className="font-display font-bold text-[21px] text-foreground leading-7"
-          >
-            Tu equipo
-          </h2>
-          <span className="bg-accent px-2.5 py-0.5 rounded-full font-semibold text-primary-foreground text-xs leading-4">
-            {integrantesLabel(integrantes.length)}
-          </span>
-        </div>
-
-        <ul className="flex flex-col gap-3">
-          {integrantes.map((item) => (
-            <li
-              key={item.id}
-              className="flex items-center gap-3 bg-content1 px-4 py-3 border border-border-subtle rounded-card"
+        <section
+          aria-labelledby={tituloId}
+          aria-busy={membersQuery.isPending || undefined}
+          className="flex flex-col gap-4"
+        >
+          <div className="flex justify-between items-center gap-3">
+            <h2
+              id={tituloId}
+              className="font-display font-bold text-[21px] text-foreground leading-7"
             >
-              <AtAvatar name={item.name} isDecorative />
-              <div className="flex flex-col flex-1 min-w-0">
-                <p className="flex flex-wrap items-center gap-2 font-semibold text-[17px] text-foreground leading-6">
-                  <span className="min-w-0 break-words">{item.name}</span>
-                  {item.isCurrentUser && (
-                    <AtChip className="bg-background h-5 text-[11px] text-muted">
-                      Tú
-                    </AtChip>
-                  )}
-                </p>
-                {item.position && (
-                  <p className="text-[15px] text-subtle leading-5">
-                    {item.position}
-                  </p>
-                )}
-              </div>
-              <AtChip className="shrink-0">{ROL_CORTO[item.role]}</AtChip>
-            </li>
-          ))}
-          {membersQuery.isPending && (
-            <li aria-hidden="true">
-              <AtSkeleton className="rounded-card h-[66px]" />
-            </li>
-          )}
-        </ul>
-
-        {membersQuery.isError && (
-          <div className="bg-content1 rounded-card">
-            <MlEmptyState
-              tone="error"
-              size="sm"
-              headingLevel={3}
-              icon={<CloudOff />}
-              title="No pudimos cargar tu equipo"
-              description="Puedes seguir igual: tu equipo se verá en la sección Usuarios."
-              actionLabel="Reintentar"
-              onAction={() => membersQuery.refetch()}
-              isActionLoading={membersQuery.isFetching}
-            />
+              Tu equipo
+            </h2>
+            <span className="bg-accent px-2.5 py-0.5 rounded-full font-semibold text-primary-foreground text-xs leading-4">
+              {integrantesLabel(integrantes.length)}
+            </span>
           </div>
-        )}
 
-        <p
-          role="status"
-          className="empty:hidden font-semibold text-[13px] text-brand leading-[18px]"
-        >
-          {aviso}
-        </p>
+          <ul className="flex flex-col gap-3">
+            {integrantes.map((item) => (
+              <li
+                key={item.id}
+                className="flex items-center gap-3 bg-content1 px-4 py-3 border border-border-subtle rounded-card"
+              >
+                <AtAvatar name={item.name} isDecorative />
+                <div className="flex flex-col flex-1 min-w-0">
+                  <p className="flex flex-wrap items-center gap-2 font-semibold text-[17px] text-foreground leading-6">
+                    <span className="min-w-0 break-words">{item.name}</span>
+                    {item.isCurrentUser && (
+                      <AtChip className="bg-background h-5 text-[11px] text-muted">
+                        Tú
+                      </AtChip>
+                    )}
+                  </p>
+                  {item.position && (
+                    <p className="text-[15px] text-subtle leading-5">
+                      {item.position}
+                    </p>
+                  )}
+                </div>
+                <AtChip className="shrink-0">{ROL_CORTO[item.role]}</AtChip>
+              </li>
+            ))}
+            {membersQuery.isPending && (
+              <li aria-hidden="true">
+                <AtSkeleton className="rounded-card h-[66px]" />
+              </li>
+            )}
+          </ul>
 
-        <AtButton
-          size="sm"
-          variant="bordered"
-          className="self-start px-4 border-primary text-[13px] text-primary"
-          onPress={abrirModal}
-          startContent={<Plus aria-hidden="true" className="size-4" />}
-        >
-          Agregar integrante
-        </AtButton>
-        <p className="text-[13px] text-muted leading-[18px]">
-          Puedes invitar a más personas cuando quieras desde la sección de
-          Usuarios.
-        </p>
-      </section>
+          {membersQuery.isError && (
+            <div className="bg-content1 rounded-card">
+              <MlEmptyState
+                tone="error"
+                size="sm"
+                headingLevel={3}
+                icon={<CloudOff />}
+                title="No pudimos cargar tu equipo"
+                description="Puedes seguir igual: tu equipo se verá en la sección Usuarios."
+                actionLabel="Reintentar"
+                onAction={() => membersQuery.refetch()}
+                isActionLoading={membersQuery.isFetching}
+              />
+            </div>
+          )}
 
-      <div className="flex flex-col gap-3">
+          <p
+            ref={avisoRef}
+            role="status"
+            className="empty:hidden font-semibold text-[13px] text-brand leading-[18px]"
+          >
+            {aviso}
+          </p>
+
+          <AtButton
+            size="sm"
+            variant="bordered"
+            className="self-start px-4 border-primary text-[13px] text-primary"
+            onPress={abrirModal}
+            startContent={<Plus aria-hidden="true" className="size-4" />}
+          >
+            Agregar integrante
+          </AtButton>
+          <p className="text-[13px] text-muted leading-[18px]">
+            Puedes invitar a más personas cuando quieras desde la sección de
+            Usuarios.
+          </p>
+        </section>
+      </ScrollShadow>
+
+      <div className="flex flex-col gap-3 shrink-0">
         {errorFinalizar && (
           <MlFormAlert title="No pudimos terminar la configuración.">
             {errorFinalizar}

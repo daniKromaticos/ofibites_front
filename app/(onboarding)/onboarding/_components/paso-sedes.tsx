@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 
+import { ScrollShadow } from "@heroui/react";
 import { MapPin, Plus } from "lucide-react";
 
 import {
@@ -210,64 +211,70 @@ export function PasoSedes({ addresses, isRefreshing, onContinue }: PasoSedesProp
   };
 
   return (
-    <div className="flex w-full flex-col gap-[25px]">
-      {sedes.length === 0 ? (
-        <div className="rounded-card border border-border-subtle bg-content1">
-          <MlEmptyState
-            headingLevel={2}
-            icon={<MapPin />}
-            title="Todavía no hay sedes"
-            description="Agrega al menos una para poder confirmar los pedidos. Después podrás sumar todas las que necesites."
-            actionLabel="Agregar sede"
-            onAction={abrirCrear}
-          />
-        </div>
-      ) : (
-        <section aria-labelledby={`${id}-titulo`} aria-busy={isRefreshing || undefined} className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id={`${id}-titulo`} className="font-display text-[21px] font-bold leading-7 text-foreground">
-              Tus sedes
-            </h2>
-            <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold leading-4 text-primary-foreground">
-              {sedesLabel(sedes.length)}
-            </span>
+    <div className="flex min-h-0 w-full flex-col gap-[25px] fit-viewport:gap-5">
+      {/* Con `fitViewport` (layout), solo la lista hace scroll; «Continuar» queda fijo. */}
+      <ScrollShadow
+        size={32}
+        className="-mx-2 min-h-0 w-[calc(100%+1rem)] overscroll-contain px-2 py-1.5"
+      >
+        {sedes.length === 0 ? (
+          <div className="rounded-card border border-border-subtle bg-content1">
+            <MlEmptyState
+              headingLevel={2}
+              icon={<MapPin />}
+              title="Todavía no hay sedes"
+              description="Agrega al menos una para poder confirmar los pedidos. Después podrás sumar todas las que necesites."
+              actionLabel="Agregar sede"
+              onAction={abrirCrear}
+            />
           </div>
-          <ul className="flex flex-col gap-3">
-            {sedes.map((address) => (
-              <li key={address.id}>
-                <OrAddressCard
-                  label={address.label}
-                  isPrimary={address.isPrimary ?? false}
-                  typeLabel={address.type ? COMPANY_ADDRESS_TYPE_LABELS[address.type] : null}
-                  addressLine={direccionCompleta(address)}
-                  referenceContactLine={lineaReferenciaContacto(address)}
-                  canManage
-                  onEdit={() => abrirEditar(address)}
-                  onDelete={() => {
-                    setErrorEliminar(null);
-                    setEliminando(address);
-                  }}
-                  className="border border-border-subtle"
-                />
-              </li>
-            ))}
-          </ul>
-          <AtButton
-            size="sm"
-            variant="bordered"
-            className="self-start border-primary px-4 text-[13px] text-primary"
-            onPress={abrirCrear}
-            startContent={<Plus aria-hidden="true" className="size-4" />}
-          >
-            Agregar sede
-          </AtButton>
-          <p className="text-[13px] leading-[18px] text-muted">
-            Podrás agregar, editar o eliminar sedes cuando quieras desde tu perfil.
-          </p>
-        </section>
-      )}
+        ) : (
+          <section aria-labelledby={`${id}-titulo`} aria-busy={isRefreshing || undefined} className="flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id={`${id}-titulo`} className="font-display text-[21px] font-bold leading-7 text-foreground">
+                Tus sedes
+              </h2>
+              <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold leading-4 text-primary-foreground">
+                {sedesLabel(sedes.length)}
+              </span>
+            </div>
+            <ul className="flex flex-col gap-3">
+              {sedes.map((address) => (
+                <li key={address.id}>
+                  <OrAddressCard
+                    label={address.label}
+                    isPrimary={address.isPrimary ?? false}
+                    typeLabel={address.type ? COMPANY_ADDRESS_TYPE_LABELS[address.type] : null}
+                    addressLine={direccionCompleta(address)}
+                    referenceContactLine={lineaReferenciaContacto(address)}
+                    canManage
+                    onEdit={() => abrirEditar(address)}
+                    onDelete={() => {
+                      setErrorEliminar(null);
+                      setEliminando(address);
+                    }}
+                    className="border border-border-subtle"
+                  />
+                </li>
+              ))}
+            </ul>
+            <AtButton
+              size="sm"
+              variant="bordered"
+              className="self-start border-primary px-4 text-[13px] text-primary"
+              onPress={abrirCrear}
+              startContent={<Plus aria-hidden="true" className="size-4" />}
+            >
+              Agregar sede
+            </AtButton>
+            <p className="text-[13px] leading-[18px] text-muted">
+              Podrás agregar, editar o eliminar sedes cuando quieras desde tu perfil.
+            </p>
+          </section>
+        )}
+      </ScrollShadow>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex shrink-0 flex-col gap-2">
         <AtButton
           size="lg"
           fullWidth

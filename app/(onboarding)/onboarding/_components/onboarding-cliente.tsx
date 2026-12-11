@@ -121,10 +121,16 @@ export function OnboardingCliente() {
   const copy = COPY_PASO[paso];
 
   return (
-    <div className="flex flex-col gap-12">
-      <MlStepIndicator steps={[...PASOS]} currentStep={paso === PASO_LISTO ? PASOS.length : paso} label="Configuración de tu empresa" />
+    // Con `fitViewport` (layout) la columna se encoge (`min-h-0`) hasta la zona con scroll de cada paso.
+    <div className="flex min-h-0 flex-col gap-12 fit-viewport:gap-8">
+      <MlStepIndicator
+        steps={[...PASOS]}
+        currentStep={paso === PASO_LISTO ? PASOS.length : paso}
+        label="Configuración de tu empresa"
+        className="shrink-0"
+      />
 
-      <div className="flex flex-col gap-[25px]">
+      <div className="flex min-h-0 flex-col gap-[25px] fit-viewport:gap-5">
         <MlAuthHeader
           title={copy.title}
           subtitle={copy.subtitle.split("\n").map((linea, i) => (
@@ -137,11 +143,11 @@ export function OnboardingCliente() {
           titleRef={titleRef}
           // Título a 36 px como el Figma del onboarding (3247:12716) y en una línea desde `lg`: "Empecemos con los
           // datos de tu empresa" mide ~618 px y cabe en la columna de 657 px.
-          className="[&>p]:text-balance sm:[&>h1]:text-[36px] sm:[&>h1]:leading-[44px] lg:[&>h1]:whitespace-nowrap"
+          className="shrink-0 [&>p]:text-balance sm:[&>h1]:text-[36px] sm:[&>h1]:leading-[44px] lg:[&>h1]:whitespace-nowrap"
         />
 
-        <div className="mx-auto flex w-full max-w-[578px] flex-col gap-[25px]">
-          {avisoPaso && <MlFormAlert title="Antes de terminar, completa este paso.">{avisoPaso}</MlFormAlert>}
+        <div className="mx-auto flex min-h-0 w-full max-w-[578px] flex-col gap-[25px] fit-viewport:gap-5">
+          {avisoPaso && <MlFormAlert className="shrink-0" title="Antes de terminar, completa este paso.">{avisoPaso}</MlFormAlert>}
           {paso === 0 && (
             <PasoEmpresa company={companyQuery.data} onContinue={() => irA(1)} />
           )}
