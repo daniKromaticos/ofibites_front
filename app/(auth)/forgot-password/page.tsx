@@ -2,6 +2,8 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 
+import { ScrollShadow } from "@heroui/react";
+
 import { useForgotPassword } from "@/domain/hooks/auth";
 import { getApiErrorMessage, isApiError } from "@/shared/utils";
 import {
@@ -17,8 +19,8 @@ import {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INVALID_EMAIL_MESSAGE = "Revisa tu correo: Parece que falta algo.";
-/** Supabase no deja reenviar el correo de recuperación al mismo usuario antes de ~60 s. */
-const RESEND_COOLDOWN_SECONDS = 60;
+/** Espera para reenviar el correo: 3 min (Supabase solo exige ~60 s; la UI espera el triple). */
+const RESEND_COOLDOWN_SECONDS = 180;
 
 /**
  * 400 ("email debe ser un correo válido", "…como máximo 254 caracteres"): mensaje propio con ejemplo, en el campo.
@@ -93,7 +95,7 @@ function RequestLink({ onSent }: RequestLinkProps) {
   };
 
   return (
-    <div className="flex flex-col gap-[59px]">
+    <div className="flex flex-col gap-[59px] fit-viewport:gap-8">
       <MlAuthHeader
         title="¿Olvidaste tu contraseña?"
         subtitle={
@@ -181,7 +183,7 @@ function CheckInbox({ email, cooldownUntil, onResent }: CheckInboxProps) {
   };
 
   return (
-    <div className="flex flex-col gap-[59px]">
+    <div className="flex flex-col gap-[59px] fit-viewport:gap-8">
       <MlAuthHeader
         title="¡Revisa tu correo!"
         titleRef={titleRef}
@@ -236,10 +238,16 @@ export default function ForgotPasswordPage() {
   const startCooldown = () => setCooldownUntil(Date.now() + RESEND_COOLDOWN_SECONDS * 1000);
 
   return (
-    <TmAuthLayout variant="centered" backgroundSrc="/images/auth/recuperar-contrasena-bg.png">
-      <div className="mx-auto w-full max-w-[502px]">
-        {sentTo ? (
-          <CheckInbox email={sentTo} cooldownUntil={cooldownUntil} onResent={startCooldown} />
+    // `fitViewport` (como el onboarding y /register): en escritorio la página no hace scroll; si el contenido no cabe,
+    // scrollea solo esta zona. El padding de 40 px deja sitio al título de «¡Revisa tu correo!», que sobresale 32 px.
+    <TmAuthLayout variant="centered" backgroundSrc="/images/auth/recuperar-contrasena-bg.png" fitViewport>
+      <ScrollShadow
+        size={32}
+        className="mx-auto min-h-0 w-full max-w-[582px] overflow-x-hidden overscroll-contain px-10 py-1.5"
+      >
+        <div className="mx-auto w-full max-w-[502px]">
+          {sentTo ? (
+            <CheckInbox email={sentTo} cooldownUntil={cooldownUntil} onResent={startCooldown} />
         ) : (
           <RequestLink
             onSent={(email) => {
@@ -248,7 +256,8 @@ export default function ForgotPasswordPage() {
             }}
           />
         )}
-      </div>
+        </div>
+      </ScrollShadow>
     </TmAuthLayout>
   );
 }

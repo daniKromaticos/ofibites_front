@@ -38,7 +38,9 @@ export const PASOS_TOUR_BIENVENIDA: OrGuidedTourStep[] = [
     target: OBJETIVOS_TOUR.recomendados,
     title: "Ideas para tu primer pedido",
     description: "Descubre surtidos pensados para cada momento del día.",
-    placement: "top",
+    // Solo el título y la primera fila de tarjetas: las ocho no caben ni hace falta mostrarlas.
+    firstRowSelector: "[data-tour-item]",
+    placement: "bottom",
     padding: 16,
   },
 ];

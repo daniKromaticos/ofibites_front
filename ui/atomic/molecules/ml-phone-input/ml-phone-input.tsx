@@ -88,6 +88,7 @@ export function MlPhoneInput({
   "aria-describedby": ariaDescribedBy,
   isRequired,
   isDisabled,
+  surface,
   className,
 }: MlPhoneInputProps) {
   const listId = useId();
@@ -187,7 +188,8 @@ export function MlPhoneInput({
         onKeyDown={handleTriggerKeyDown}
         data-open={isOpen}
         className={cn(
-          "flex h-12 min-w-[129px] shrink-0 items-center gap-2 rounded-full border-small border-border-input bg-background pl-[18px] pr-3.5",
+          "flex h-12 min-w-[129px] shrink-0 items-center gap-2 rounded-full border-small border-border-input pl-[18px] pr-3.5",
+          surface ? "bg-content1" : "bg-background",
           "text-base font-semibold text-foreground outline-none transition-colors duration-(--duration-instant)",
           "data-[open=true]:border-primary",
           "focus-visible:ring-2 focus-visible:ring-focus",
@@ -226,6 +228,7 @@ export function MlPhoneInput({
           onChange={handlePhoneValueChange}
           isInvalid={isInvalid}
           isDisabled={isDisabled}
+          classNames={surface ? { inputWrapper: "bg-content1", input: "placeholder:font-semibold" } : undefined}
         />
         {showError && (
           // El mensaje va aquí y no en `errorMessage` de HeroUI: con un `aria-describedby` propio, HeroUI

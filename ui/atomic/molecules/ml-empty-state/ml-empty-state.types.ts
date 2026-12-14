@@ -23,6 +23,8 @@ export interface MlEmptyStateProps {
   actionLabel?: string;
   /** Si se pasa, el botón es un enlace (y `onAction`, si llega, se llama además al pulsarlo: p. ej. cerrar un popover). */
   actionHref?: string;
+  /** Icono decorativo delante del texto del botón (p. ej. `+` de «Agregar»). */
+  actionIcon?: ReactNode;
   onAction?: () => void;
   isActionLoading?: boolean;
   className?: string;

@@ -11,7 +11,7 @@ import { AtButton } from "@/ui/atomic";
  */
 export function PasoListo() {
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div className="-mb-2 flex flex-col items-center gap-3">
       <AtButton as={Link} href="/dashboard?tour=1" size="lg" className="px-14">
         Comenzar recorrido
       </AtButton>

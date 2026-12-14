@@ -511,7 +511,7 @@ export function DashboardCliente({
                         visibleRecommendations.map((product) => {
                           const quantity = quantities[product.id] ?? 1;
                           return (
-                            <motion.div key={product.id} variants={recommendationsMotion.item} className="flex">
+                            <motion.div key={product.id} variants={recommendationsMotion.item} className="flex" data-tour-item>
                               <OrProductCard
                                 className="w-full"
                                 title={product.name}

@@ -25,6 +25,7 @@ export function MlEmptyState({
   headingLevel = 3,
   actionLabel,
   actionHref,
+  actionIcon,
   onAction,
   isActionLoading,
   className,
@@ -81,11 +82,11 @@ export function MlEmptyState({
       )}
       {actionLabel &&
         (actionHref ? (
-          <AtButton as={Link} href={actionHref} size="sm" {...actionProps} onPress={onAction}>
+          <AtButton as={Link} href={actionHref} size="sm" {...actionProps} startContent={actionIcon} onPress={onAction}>
             {actionLabel}
           </AtButton>
         ) : (
-          <AtButton size="sm" {...actionProps} onPress={onAction} isLoading={isActionLoading}>
+          <AtButton size="sm" {...actionProps} startContent={actionIcon} onPress={onAction} isLoading={isActionLoading}>
             {actionLabel}
           </AtButton>
         ))}

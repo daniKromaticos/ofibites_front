@@ -1,8 +1,10 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import Image from "next/image";
 
-import { MapPin, Plus } from "lucide-react";
+import { ScrollShadow } from "@heroui/react";
+import { Plus } from "lucide-react";
 
 import {
   useCompanyAddressBlockingOrders,
@@ -13,66 +15,56 @@ import {
 import {
   COMPANY_ADDRESS_TYPE_CHOICES,
   COMPANY_ADDRESS_TYPE_LABELS,
-  direccionCompleta,
-  lineaReferenciaContacto,
 } from "@/domain/models";
+import { useAuthStore } from "@/domain/stores";
 import { CompanyAddress, CreateCompanyAddressRequest, UpdateCompanyAddressRequest } from "@/domain/types";
-import { enfocarPrimerCampoInvalido } from "@/shared/utils";
+import { enfocarPrimerCampoInvalido, parsePhone } from "@/shared/utils";
 import {
   AtButton,
   MlEmptyState,
-  OrAddressCard,
-  OrAddressFormModal,
-  OrAddressFormModalErrors,
-  OrAddressFormModalTextField,
-  OrAddressFormModalValues,
+  MlPhoneInputCountry,
   OrDeleteAddressModal,
+  OrSedeOnboardingCard,
+  OrSedeOnboardingModal,
+  OrSedeOnboardingModalErrors,
+  OrSedeOnboardingModalTextField,
+  OrSedeOnboardingModalValues,
 } from "@/ui/atomic";
 
 import { mensajeErrorEliminarSede, mensajeErrorSede, sedesLabel } from "../_data/onboarding";
 
 import { useGuardaDobleClic } from "./use-guarda-doble-clic";
 
-/** El Figma no trae país: fijo, como en Mi perfil y el checkout. */
+/** El Figma no trae país ni ciudad: fijos, como en Mi perfil y el checkout. */
 const PAIS = "Venezuela";
+const CIUDAD_POR_DEFECTO = "Caracas";
+const PAIS_TELEFONO: MlPhoneInputCountry = { code: "VE", name: "Venezuela", dialCode: "58" };
 
-function valoresVacios(esPrimera: boolean): OrAddressFormModalValues {
-  // La primera sede queda como principal; el Figma marca «Oficina» por defecto.
-  return {
-    label: "",
-    line1: "",
-    city: "",
-    state: "",
-    reference: "",
-    contactName: "",
-    contactPhone: "",
-    isPrimary: esPrimera,
-    type: "OFFICE",
-  };
+function valoresVacios(): OrSedeOnboardingModalValues {
+  // El Figma marca «Oficina» por defecto.
+  return { line1: "", line2: "", reference: "", phone: "", phoneCountry: PAIS_TELEFONO, label: "", type: "OFFICE" };
 }
 
-function valoresDesdeDireccion(address: CompanyAddress): OrAddressFormModalValues {
+function valoresDesdeDireccion(address: CompanyAddress): OrSedeOnboardingModalValues {
   return {
-    label: address.label,
     line1: address.line1,
-    city: address.city,
-    state: address.state ?? "",
+    line2: address.line2 ?? "",
     reference: address.reference ?? "",
-    contactName: address.contactName ?? "",
-    contactPhone: address.contactPhone ?? "",
-    isPrimary: address.isPrimary ?? false,
+    phone: (address.contactPhone ?? "").replace(/[^\d+]/g, ""),
+    phoneCountry: PAIS_TELEFONO,
+    label: address.label,
     type: address.type ?? null,
   };
 }
 
-/** Mismos requeridos que «Direcciones y sedes» de Mi perfil (los del DTO del back). */
-function validar(valores: OrAddressFormModalValues): OrAddressFormModalErrors {
-  const errores: OrAddressFormModalErrors = {};
-  if (!valores.label.trim()) errores.label = "Ponle un nombre a la sede.";
+/** Requeridos del Figma (dirección, referencias, teléfono y nombre); ciudad y «quién recibe» se completan al guardar. */
+function validar(valores: OrSedeOnboardingModalValues): OrSedeOnboardingModalErrors {
+  const errores: OrSedeOnboardingModalErrors = {};
   if (!valores.line1.trim()) errores.line1 = "Escribe la dirección.";
-  if (!valores.city.trim()) errores.city = "Escribe la ciudad.";
-  if (!valores.contactName.trim()) errores.contactName = "Escribe quién recibe el pedido.";
-  if (!valores.contactPhone.trim()) errores.contactPhone = "Escribe un teléfono de contacto.";
+  if (!valores.reference.trim()) errores.reference = "Escribe las indicaciones para la entrega.";
+  if (!valores.phone) errores.phone = "Escribe un teléfono de contacto.";
+  else if (!parsePhone(valores.phone, valores.phoneCountry.code).ok) errores.phone = "Revisa el número de teléfono.";
+  if (!valores.label.trim()) errores.label = "Ponle un nombre a la sede.";
   return errores;
 }
 
@@ -94,9 +86,10 @@ export function PasoSedes({ addresses, isRefreshing, onContinue }: PasoSedesProp
   const remove = useDeleteCompanyAddress();
   const esDobleClic = useGuardaDobleClic();
 
-  const [modal, setModal] = useState<{ mode: "create" | "edit"; id: string | null } | null>(null);
-  const [valores, setValores] = useState<OrAddressFormModalValues>(() => valoresVacios(true));
-  const [errores, setErrores] = useState<OrAddressFormModalErrors>({});
+  const nombreAdmin = useAuthStore((state) => state.user?.name ?? "");
+  const [modal, setModal] = useState<{ mode: "create" | "edit"; address: CompanyAddress | null } | null>(null);
+  const [valores, setValores] = useState<OrSedeOnboardingModalValues>(() => valoresVacios());
+  const [errores, setErrores] = useState<OrSedeOnboardingModalErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [errorContinuar, setErrorContinuar] = useState<string | null>(null);
 
@@ -115,26 +108,26 @@ export function PasoSedes({ addresses, isRefreshing, onContinue }: PasoSedesProp
   const errorContinuarId = `${id}-error`;
 
   const abrirCrear = () => {
-    setValores(valoresVacios(sedes.length === 0));
+    setValores(valoresVacios());
     setErrores({});
     setFormError(null);
-    setModal({ mode: "create", id: null });
+    setModal({ mode: "create", address: null });
   };
 
   const abrirEditar = (address: CompanyAddress) => {
     setValores(valoresDesdeDireccion(address));
     setErrores({});
     setFormError(null);
-    setModal({ mode: "edit", id: address.id });
+    setModal({ mode: "edit", address });
   };
 
-  const cambiarCampo = <F extends keyof OrAddressFormModalValues>(
+  const cambiarCampo = <F extends keyof OrSedeOnboardingModalValues>(
     field: F,
-    value: OrAddressFormModalValues[F],
+    value: OrSedeOnboardingModalValues[F],
   ) => {
     setValores((actual) => ({ ...actual, [field]: value }));
-    if (field !== "isPrimary" && field !== "type") {
-      const campo = field as OrAddressFormModalTextField;
+    if (field !== "type" && field !== "phoneCountry") {
+      const campo = field as OrSedeOnboardingModalTextField;
       if (errores[campo]) setErrores((actual) => ({ ...actual, [campo]: undefined }));
     }
   };
@@ -149,26 +142,29 @@ export function PasoSedes({ addresses, isRefreshing, onContinue }: PasoSedesProp
     }
 
     setFormError(null);
+    const telefono = parsePhone(valores.phone, valores.phoneCountry.code);
+    const contactPhone = telefono.ok ? telefono.international : valores.phone;
+    const line2 = valores.line2.trim();
     const comunes = {
       label: valores.label.trim(),
       line1: valores.line1.trim(),
-      city: valores.city.trim(),
+      reference: valores.reference.trim(),
       country: PAIS,
       isShipping: true,
-      contactName: valores.contactName.trim(),
-      contactPhone: valores.contactPhone.trim(),
-      isPrimary: valores.isPrimary,
+      contactPhone,
     };
-    const state = valores.state.trim();
-    const reference = valores.reference.trim();
     const alFallar = (error: unknown) => setFormError(mensajeErrorSede(error));
 
     if (modal.mode === "create") {
       const body: CreateCompanyAddressRequest = {
         ...comunes,
+        // El Figma no pide ciudad ni «quién recibe»: se completan con valores por defecto (editables en Mi perfil).
+        city: CIUDAD_POR_DEFECTO,
+        contactName: nombreAdmin.trim() || "Administrador",
+        // La primera sede queda como principal.
+        isPrimary: sedes.length === 0,
         ...(valores.type && { type: valores.type }),
-        ...(state && { state }),
-        ...(reference && { reference }),
+        ...(line2 && { line2 }),
       };
       create
         .mutateAsync(body)
@@ -177,15 +173,11 @@ export function PasoSedes({ addresses, isRefreshing, onContinue }: PasoSedesProp
           setErrorContinuar(null);
         })
         .catch(alFallar);
-    } else if (modal.id) {
-      const body: UpdateCompanyAddressRequest = {
-        ...comunes,
-        state: state || null,
-        reference: reference || null,
-        type: valores.type,
-      };
+    } else if (modal.address) {
+      // Ciudad, estado, contacto y «principal» no se editan aquí: se conservan.
+      const body: UpdateCompanyAddressRequest = { ...comunes, line2: line2 || null, type: valores.type };
       update
-        .mutateAsync({ id: modal.id, body })
+        .mutateAsync({ id: modal.address.id, body })
         .then(() => setModal(null))
         .catch(alFallar);
     }
@@ -210,64 +202,68 @@ export function PasoSedes({ addresses, isRefreshing, onContinue }: PasoSedesProp
   };
 
   return (
-    <div className="flex w-full flex-col gap-[25px]">
-      {sedes.length === 0 ? (
-        <div className="rounded-card border border-border-subtle bg-content1">
-          <MlEmptyState
-            headingLevel={2}
-            icon={<MapPin />}
-            title="Todavía no hay sedes"
-            description="Agrega al menos una para poder confirmar los pedidos. Después podrás sumar todas las que necesites."
-            actionLabel="Agregar sede"
-            onAction={abrirCrear}
-          />
-        </div>
-      ) : (
-        <section aria-labelledby={`${id}-titulo`} aria-busy={isRefreshing || undefined} className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id={`${id}-titulo`} className="font-display text-[21px] font-bold leading-7 text-foreground">
-              Tus sedes
-            </h2>
-            <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold leading-4 text-primary-foreground">
-              {sedesLabel(sedes.length)}
-            </span>
+    <div className="flex min-h-0 w-full flex-col gap-[25px] fit-viewport:gap-5">
+      {/* Con `fitViewport` (layout), solo la lista hace scroll; «Continuar» queda fijo. */}
+      <ScrollShadow
+        size={32}
+        className="-mx-2 min-h-0 w-[calc(100%+1rem)] overscroll-contain px-2 py-1.5"
+      >
+        {sedes.length === 0 ? (
+          <div className="rounded-card border border-border-subtle bg-content1">
+            <MlEmptyState
+              headingLevel={2}
+              icon={<Image src="/images/categories/croissant-relleno.png" alt="" width={40} height={40} />}
+              title="Todavía no hay sedes"
+              description="Agrega al menos una para poder confirmar los pedidos. Después podrás sumar todas las que necesites."
+              actionLabel="Agregar sede"
+              actionIcon={<Plus aria-hidden="true" className="size-4" />}
+              onAction={abrirCrear}
+            />
           </div>
-          <ul className="flex flex-col gap-3">
-            {sedes.map((address) => (
-              <li key={address.id}>
-                <OrAddressCard
-                  label={address.label}
-                  isPrimary={address.isPrimary ?? false}
-                  typeLabel={address.type ? COMPANY_ADDRESS_TYPE_LABELS[address.type] : null}
-                  addressLine={direccionCompleta(address)}
-                  referenceContactLine={lineaReferenciaContacto(address)}
-                  canManage
-                  onEdit={() => abrirEditar(address)}
-                  onDelete={() => {
-                    setErrorEliminar(null);
-                    setEliminando(address);
-                  }}
-                  className="border border-border-subtle"
-                />
-              </li>
-            ))}
-          </ul>
-          <AtButton
-            size="sm"
-            variant="bordered"
-            className="self-start border-primary px-4 text-[13px] text-primary"
-            onPress={abrirCrear}
-            startContent={<Plus aria-hidden="true" className="size-4" />}
-          >
-            Agregar sede
-          </AtButton>
-          <p className="text-[13px] leading-[18px] text-muted">
-            Podrás agregar, editar o eliminar sedes cuando quieras desde tu perfil.
-          </p>
-        </section>
-      )}
+        ) : (
+          <section aria-labelledby={`${id}-titulo`} aria-busy={isRefreshing || undefined} className="flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id={`${id}-titulo`} className="font-display text-[21px] font-bold leading-7 text-foreground">
+                Tus sedes
+              </h2>
+              <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold leading-4 text-primary-foreground">
+                {sedesLabel(sedes.length)}
+              </span>
+            </div>
+            <ul className="flex flex-col gap-3">
+              {sedes.map((address) => (
+                <li key={address.id}>
+                  <OrSedeOnboardingCard
+                    label={address.label}
+                    addressLine={[address.line1, address.line2].filter(Boolean).join(", ")}
+                    phone={address.contactPhone}
+                    typeLabel={address.type ? COMPANY_ADDRESS_TYPE_LABELS[address.type] : null}
+                    onEdit={() => abrirEditar(address)}
+                    onDelete={() => {
+                      setErrorEliminar(null);
+                      setEliminando(address);
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+            <AtButton
+              size="sm"
+              variant="bordered"
+              className="self-center border-primary px-4 text-[13px] text-primary"
+              onPress={abrirCrear}
+              startContent={<Plus aria-hidden="true" className="size-4" />}
+            >
+              Agregar sede
+            </AtButton>
+            <p className="text-center text-[13px] leading-[18px] text-muted">
+              Podrás agregar, editar o eliminar sedes cuando quieras desde tu perfil.
+            </p>
+          </section>
+        )}
+      </ScrollShadow>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex shrink-0 flex-col gap-2">
         <AtButton
           size="lg"
           fullWidth
@@ -287,12 +283,9 @@ export function PasoSedes({ addresses, isRefreshing, onContinue }: PasoSedesProp
         )}
       </div>
 
-      <OrAddressFormModal
+      <OrSedeOnboardingModal
         isOpen={modal !== null}
         mode={modal?.mode ?? "create"}
-        title={modal?.mode === "edit" ? "Editar sede" : "Agregar sede"}
-        description="Queda disponible para toda tu empresa al armar un pedido."
-        createSubmitLabel="Guardar sede"
         values={valores}
         errors={errores}
         onChange={cambiarCampo}

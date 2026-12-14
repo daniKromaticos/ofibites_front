@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 
+import { ScrollShadow } from "@heroui/react";
+
 import { useResetPassword } from "@/domain/hooks/auth";
 import { parseRecoveryLink, RecoveryLink } from "@/domain/models";
 import { getApiErrorMessage, getApiErrorMessages, isApiError } from "@/shared/utils";
@@ -131,7 +133,7 @@ function ResetPasswordFlow() {
   const isLinkError = isApiError(error) && error.statusCode === 401;
   const formError = error && !isLinkError ? getResetErrorMessage(error) : null;
   return (
-    <div className="flex flex-col gap-[38px]">
+    <div className="flex flex-col gap-[38px] fit-viewport:gap-6">
       <MlAuthHeader
         title="Crea tu nueva contraseña"
         titleRef={titleRef}
@@ -154,17 +156,19 @@ export default function ResetPasswordPage() {
   const isClient = useIsClient();
 
   return (
-    <TmAuthLayout variant="centered">
-      <div className="mx-auto w-full max-w-[502px]">
-        {isClient ? (
-          <ResetPasswordFlow />
+    <TmAuthLayout variant="centered" fitViewport>
+      <ScrollShadow size={32} className="mx-auto min-h-0 w-full max-w-[526px] overscroll-contain px-3 py-1.5">
+        <div className="mx-auto w-full max-w-[502px]">
+          {isClient ? (
+            <ResetPasswordFlow />
         ) : (
           // El enlace va en el hash, que el servidor no ve: hasta hidratar no se sabe qué mostrar.
           <p role="status" className="py-24 text-center text-base font-semibold text-muted">
             Comprobando el enlace…
           </p>
         )}
-      </div>
+        </div>
+      </ScrollShadow>
     </TmAuthLayout>
   );
 }

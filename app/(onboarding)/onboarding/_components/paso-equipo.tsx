@@ -1,10 +1,11 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { ModalBody, ModalContent, ModalHeader } from "@heroui/react";
+import { ScrollShadow } from "@heroui/react";
 import { CloudOff, Plus } from "lucide-react";
 
+import { useBranches } from "@/domain/hooks/branches";
 import { useCompleteOnboarding } from "@/domain/hooks/companies";
 import {
   useCompanyMembers,
@@ -13,19 +14,19 @@ import {
 import { useDepartments } from "@/domain/hooks/departments";
 import { COMPANY_ROLE_LABELS, COMPANY_ROLE_OPTIONS } from "@/domain/models";
 import { CompanyMember, CompanyRole } from "@/domain/types";
-import { enfocarPrimerCampoInvalido, isApiError } from "@/shared/utils";
+import { enfocarPrimerCampoInvalido, isApiError, parsePhone } from "@/shared/utils";
 import {
   AtAvatar,
   AtButton,
   AtChip,
-  AtModal,
   AtSkeleton,
   MlEmptyState,
   MlFormAlert,
-  OrMemberForm,
-  OrMemberFormErrors,
-  OrMemberFormField,
-  OrMemberFormValues,
+  MlPhoneInputCountry,
+  OrIntegranteOnboardingModal,
+  OrIntegranteOnboardingModalErrors,
+  OrIntegranteOnboardingModalField,
+  OrIntegranteOnboardingModalValues,
 } from "@/ui/atomic";
 
 import {
@@ -39,16 +40,18 @@ import { useGuardaDobleClic } from "./use-guarda-doble-clic";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const PAIS_TELEFONO: MlPhoneInputCountry = { code: "VE", name: "Venezuela", dialCode: "58" };
+
 /** El Figma propone «Comprador» como rol por defecto («Rol de acceso · Comprador»). */
-const VALORES_INICIALES: OrMemberFormValues = {
-  firstName: "",
-  lastName: "",
+const VALORES_INICIALES: OrIntegranteOnboardingModalValues = {
+  name: "",
   email: "",
   phone: "",
+  phoneCountry: PAIS_TELEFONO,
   position: "",
+  role: "COMPANY_BUYER",
   departmentId: "",
   branchId: "",
-  role: "COMPANY_BUYER",
 };
 
 const OPCIONES_ROL = COMPANY_ROLE_OPTIONS.map((role) => ({
@@ -56,17 +59,14 @@ const OPCIONES_ROL = COMPANY_ROLE_OPTIONS.map((role) => ({
   label: COMPANY_ROLE_LABELS[role],
 }));
 
-/** Mismas reglas que «Añadir usuario» de Administración. */
-function validar(valores: OrMemberFormValues): OrMemberFormErrors {
-  const errores: OrMemberFormErrors = {};
-  // T-39 pide "Escribe el nombre y apellido." para un solo campo; aquí son dos y llevan el mismo texto.
-  if (!valores.firstName.trim())
-    errores.firstName = "Escribe el nombre y apellido.";
-  if (!valores.lastName.trim())
-    errores.lastName = "Escribe el nombre y apellido.";
+/** Mismas reglas que «Añadir usuario» de Administración; el teléfono es opcional pero, si se escribe, debe ser válido. */
+function validar(valores: OrIntegranteOnboardingModalValues): OrIntegranteOnboardingModalErrors {
+  const errores: OrIntegranteOnboardingModalErrors = {};
+  if (!valores.name.trim()) errores.name = "Escribe el nombre y apellido.";
   if (!valores.email.trim()) errores.email = "Escribe el correo.";
-  else if (!EMAIL_RE.test(valores.email.trim()))
-    errores.email = "Revisa el correo: Parece que falta algo.";
+  else if (!EMAIL_RE.test(valores.email.trim())) errores.email = "Revisa el correo: Parece que falta algo.";
+  if (valores.phone && !parsePhone(valores.phone, valores.phoneCountry.code).ok)
+    errores.phone = "Revisa el número de teléfono.";
   if (!valores.role) errores.role = "Selecciona un rol.";
   return errores;
 }
@@ -115,14 +115,20 @@ export function PasoEquipo({
   const invite = useInviteCompanyMember();
   const complete = useCompleteOnboarding();
   const departmentsQuery = useDepartments();
+  const branchesQuery = useBranches();
   const esDobleClic = useGuardaDobleClic();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [valores, setValores] = useState<OrMemberFormValues>(VALORES_INICIALES);
-  const [errores, setErrores] = useState<OrMemberFormErrors>({});
+  const [valores, setValores] = useState<OrIntegranteOnboardingModalValues>(VALORES_INICIALES);
+  const [errores, setErrores] = useState<OrIntegranteOnboardingModalErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [errorFinalizar, setErrorFinalizar] = useState<string | null>(null);
+  // El aviso de invitación enviada sale bajo la lista: si la zona tiene scroll interno, se lleva a la vista.
+  const avisoRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (aviso) avisoRef.current?.scrollIntoView({ block: "nearest" });
+  }, [aviso]);
 
   const integrantes = useMemo<Integrante[]>(() => {
     const lista = (membersQuery.data ?? [])
@@ -160,13 +166,12 @@ export function PasoEquipo({
     if (!invite.isPending) setIsModalOpen(false);
   };
 
-  const cambiar = <F extends OrMemberFormField>(
+  const cambiar = <F extends OrIntegranteOnboardingModalField>(
     field: F,
-    value: OrMemberFormValues[F],
+    value: OrIntegranteOnboardingModalValues[F],
   ) => {
     setValores((actual) => ({ ...actual, [field]: value }));
-    if (errores[field])
-      setErrores((actual) => ({ ...actual, [field]: undefined }));
+    if (field in errores) setErrores((actual) => ({ ...actual, [field]: undefined }));
   };
 
   const invitar = () => {
@@ -179,17 +184,18 @@ export function PasoEquipo({
     }
 
     setFormError(null);
-    const name =
-      `${valores.firstName.trim()} ${valores.lastName.trim()}`.trim();
+    const name = valores.name.trim();
     const email = valores.email.trim();
+    const telefono = valores.phone ? parsePhone(valores.phone, valores.phoneCountry.code) : null;
     invite
       .mutateAsync({
         name,
         email,
         role: valores.role as CompanyRole,
-        ...(valores.phone.trim() && { phone: valores.phone.trim() }),
+        ...(telefono?.ok && { phone: telefono.international }),
         ...(valores.position.trim() && { position: valores.position.trim() }),
         ...(valores.departmentId && { departmentId: valores.departmentId }),
+        ...(valores.branchId && { branchId: valores.branchId }),
       })
       .then(() => {
         setIsModalOpen(false);
@@ -215,98 +221,104 @@ export function PasoEquipo({
   };
 
   const tituloId = `${id}-titulo`;
-  const modalTituloId = `${id}-modal-titulo`;
 
   return (
-    <div className="flex flex-col gap-[25px] w-full">
-      <section
-        aria-labelledby={tituloId}
-        aria-busy={membersQuery.isPending || undefined}
-        className="flex flex-col gap-4"
+    <div className="flex flex-col gap-[25px] fit-viewport:gap-5 w-full min-h-0">
+      {/* Con `fitViewport` (layout), solo la lista hace scroll; «Finalizar configuración» queda fijo. */}
+      <ScrollShadow
+        size={32}
+        className="-mx-2 px-2 py-1.5 w-[calc(100%+1rem)] min-h-0 overscroll-contain"
       >
-        <div className="flex justify-between items-center gap-3">
-          <h2
-            id={tituloId}
-            className="font-display font-bold text-[21px] text-foreground leading-7"
-          >
-            Tu equipo
-          </h2>
-          <span className="bg-accent px-2.5 py-0.5 rounded-full font-semibold text-primary-foreground text-xs leading-4">
-            {integrantesLabel(integrantes.length)}
-          </span>
-        </div>
-
-        <ul className="flex flex-col gap-3">
-          {integrantes.map((item) => (
-            <li
-              key={item.id}
-              className="flex items-center gap-3 bg-content1 px-4 py-3 border border-border-subtle rounded-card"
+        <section
+          aria-labelledby={tituloId}
+          aria-busy={membersQuery.isPending || undefined}
+          className="flex flex-col gap-4"
+        >
+          <div className="flex justify-between items-center gap-3">
+            <h2
+              id={tituloId}
+              className="font-display font-bold text-[21px] text-foreground leading-7"
             >
-              <AtAvatar name={item.name} isDecorative />
-              <div className="flex flex-col flex-1 min-w-0">
-                <p className="flex flex-wrap items-center gap-2 font-semibold text-[17px] text-foreground leading-6">
-                  <span className="min-w-0 break-words">{item.name}</span>
-                  {item.isCurrentUser && (
-                    <AtChip className="bg-background h-5 text-[11px] text-muted">
-                      Tú
-                    </AtChip>
-                  )}
-                </p>
-                {item.position && (
-                  <p className="text-[15px] text-subtle leading-5">
-                    {item.position}
-                  </p>
-                )}
-              </div>
-              <AtChip className="shrink-0">{ROL_CORTO[item.role]}</AtChip>
-            </li>
-          ))}
-          {membersQuery.isPending && (
-            <li aria-hidden="true">
-              <AtSkeleton className="rounded-card h-[66px]" />
-            </li>
-          )}
-        </ul>
-
-        {membersQuery.isError && (
-          <div className="bg-content1 rounded-card">
-            <MlEmptyState
-              tone="error"
-              size="sm"
-              headingLevel={3}
-              icon={<CloudOff />}
-              title="No pudimos cargar tu equipo"
-              description="Puedes seguir igual: tu equipo se verá en la sección Usuarios."
-              actionLabel="Reintentar"
-              onAction={() => membersQuery.refetch()}
-              isActionLoading={membersQuery.isFetching}
-            />
+              Tu equipo
+            </h2>
+            <span className="bg-accent px-2.5 py-0.5 rounded-full font-semibold text-primary-foreground text-xs leading-4">
+              {integrantesLabel(integrantes.length)}
+            </span>
           </div>
-        )}
 
-        <p
-          role="status"
-          className="empty:hidden font-semibold text-[13px] text-brand leading-[18px]"
-        >
-          {aviso}
-        </p>
+          <ul className="flex flex-col gap-3">
+            {integrantes.map((item) => (
+              <li
+                key={item.id}
+                className="flex items-center gap-3 bg-content1 px-4 py-3 border border-border-subtle rounded-card"
+              >
+                <AtAvatar name={item.name} isDecorative />
+                <div className="flex flex-col flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 font-semibold text-[17px] text-foreground leading-6">
+                    <span className="min-w-0 break-words">{item.name}</span>
+                    {item.isCurrentUser && (
+                      <AtChip className="bg-background h-5 text-[11px] text-muted">
+                        Tú
+                      </AtChip>
+                    )}
+                  </div>
+                  {item.position && (
+                    <p className="text-[15px] text-subtle leading-5">
+                      {item.position}
+                    </p>
+                  )}
+                </div>
+                <AtChip className="shrink-0">{ROL_CORTO[item.role]}</AtChip>
+              </li>
+            ))}
+            {membersQuery.isPending && (
+              <li aria-hidden="true">
+                <AtSkeleton className="rounded-card h-[66px]" />
+              </li>
+            )}
+          </ul>
 
-        <AtButton
-          size="sm"
-          variant="bordered"
-          className="self-start px-4 border-primary text-[13px] text-primary"
-          onPress={abrirModal}
-          startContent={<Plus aria-hidden="true" className="size-4" />}
-        >
-          Agregar integrante
-        </AtButton>
-        <p className="text-[13px] text-muted leading-[18px]">
-          Puedes invitar a más personas cuando quieras desde la sección de
-          Usuarios.
-        </p>
-      </section>
+          {membersQuery.isError && (
+            <div className="bg-content1 rounded-card">
+              <MlEmptyState
+                tone="error"
+                size="sm"
+                headingLevel={3}
+                icon={<CloudOff />}
+                title="No pudimos cargar tu equipo"
+                description="Puedes seguir igual: tu equipo se verá en la sección Usuarios."
+                actionLabel="Reintentar"
+                onAction={() => membersQuery.refetch()}
+                isActionLoading={membersQuery.isFetching}
+              />
+            </div>
+          )}
 
-      <div className="flex flex-col gap-3">
+          <p
+            ref={avisoRef}
+            role="status"
+            className="empty:hidden font-semibold text-[13px] text-brand leading-[18px]"
+          >
+            {aviso}
+          </p>
+
+          <AtButton
+            size="sm"
+            variant="bordered"
+            className="self-center px-4 border-primary text-[13px] text-primary"
+            onPress={abrirModal}
+            startContent={<Plus aria-hidden="true" className="size-4" />}
+          >
+            Agregar integrante
+          </AtButton>
+          <p className="text-center text-[13px] text-muted leading-[18px]">
+            Puedes invitar a más personas cuando quieras desde la sección de
+            Usuarios.
+          </p>
+        </section>
+      </ScrollShadow>
+
+      <div className="flex flex-col gap-3 shrink-0">
         {errorFinalizar && (
           <MlFormAlert title="No pudimos terminar la configuración.">
             {errorFinalizar}
@@ -322,61 +334,21 @@ export function PasoEquipo({
         </AtButton>
       </div>
 
-      <AtModal
+      <OrIntegranteOnboardingModal
         isOpen={isModalOpen}
-        onOpenChange={(open) => {
-          if (!open) cerrarModal();
-        }}
-        placement="center"
-        scrollBehavior="outside"
-        isDismissable={!invite.isPending}
-        isKeyboardDismissDisabled={invite.isPending}
-        hideCloseButton
-        classNames={{
-          wrapper: "px-4",
-          base: "mx-0 my-8 max-w-[564px] rounded-card bg-content1 shadow-popover",
-          backdrop: "bg-primary/25 backdrop-blur-[2px]",
-        }}
-      >
-        <ModalContent>
-          <ModalHeader className="flex flex-col gap-1 px-5 sm:px-7 pt-6 sm:pt-7 pb-0">
-            <h2
-              id={modalTituloId}
-              className="font-display font-bold text-[28px] text-foreground leading-9 tracking-[-0.04em]"
-            >
-              Invitar a una persona al equipo
-            </h2>
-            <p className="font-normal text-muted text-xs leading-4">
-              Le enviaremos un correo para que entre con sus propias
-              credenciales. Tendrá acceso a todas las sedes.
-            </p>
-          </ModalHeader>
-          <ModalBody className="p-0">
-            <OrMemberForm
-              mode="create"
-              title={null}
-              values={valores}
-              errors={errores}
-              onChange={cambiar}
-              departmentOptions={(departmentsQuery.data ?? []).map((d) => ({
-                id: d.id,
-                name: d.name,
-              }))}
-              isLoadingDepartments={departmentsQuery.isLoading}
-              branchOptions={[]}
-              roleOptions={OPCIONES_ROL}
-              hideBranch
-              formError={formError}
-              onSubmit={invitar}
-              onCancel={cerrarModal}
-              isSubmitting={invite.isPending}
-              submitLabel="Enviar invitación"
-              cancelLabel="Continuar más tarde"
-              className="bg-transparent px-5 sm:px-7 pt-4 pb-6 sm:pb-7 rounded-none"
-            />
-          </ModalBody>
-        </ModalContent>
-      </AtModal>
+        values={valores}
+        errors={errores}
+        onChange={cambiar}
+        roleOptions={OPCIONES_ROL}
+        departmentOptions={(departmentsQuery.data ?? []).map((d) => ({ id: d.id, name: d.name }))}
+        isLoadingDepartments={departmentsQuery.isLoading}
+        branchOptions={(branchesQuery.data ?? []).map((b) => ({ id: b.id, name: b.name }))}
+        isLoadingBranches={branchesQuery.isLoading}
+        formError={formError}
+        isSubmitting={invite.isPending}
+        onSubmit={invitar}
+        onClose={cerrarModal}
+      />
     </div>
   );
 }
