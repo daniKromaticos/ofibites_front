@@ -3,7 +3,7 @@
 import { ReactNode, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
-import { ClipboardList, CloudOff, Plus } from "lucide-react";
+import { CloudOff, Plus } from "lucide-react";
 
 import { useBranches } from "@/domain/hooks/branches";
 import { useCanReportPayments, useDownloadInvoice } from "@/domain/hooks/invoices";
@@ -183,7 +183,7 @@ export function PedidosCliente({ estadoQa }: PedidosClienteProps) {
       <div className="rounded-card bg-content1">
         <MlEmptyState
           headingLevel={2}
-          icon={<ClipboardList />}
+          illustrationSrc="/images/empty/tomate.png"
           title="Todavía no has hecho ningún pedido"
           description="Cuando hagas el primero, aquí vas a ver su estado de entrega y vas a poder repetirlo en dos clics."
           actionLabel="Hacer mi primer pedido"
