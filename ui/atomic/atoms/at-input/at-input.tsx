@@ -11,8 +11,8 @@ type InputSlots = NonNullable<AtInputProps["classNames"]>;
 // accent (#E64400), el naranja de marca, también en tamaños pequeños.
 const BASE_SLOTS: InputSlots = {
   inputWrapper: [
-    "bg-background border-small border-border-input",
-    "data-[hover=true]:border-border-input",
+    "bg-content1 border-small border-surface-sand",
+    "data-[hover=true]:border-surface-sand",
     "group-data-[focus=true]:border-primary",
     // Foco: borde de 1 px + anillo de 1 px (con ring-2 el trazo activo quedaba demasiado grueso).
     "group-data-[focus=true]:ring-1 group-data-[focus=true]:ring-focus",
