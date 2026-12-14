@@ -4,7 +4,6 @@ import { useEffect, useId, useRef } from "react";
 import Link from "next/link";
 
 import { cn } from "@heroui/react";
-import { ClipboardList } from "lucide-react";
 
 import { AtSkeleton } from "@/ui/atomic/atoms";
 import { MlEmptyState, MlOrderRow } from "@/ui/atomic/molecules";
@@ -100,7 +99,7 @@ export function OrRecentOrders({
         <MlEmptyState
           size="sm"
           headingLevel={headingLevel === 2 ? 3 : 4}
-          icon={<ClipboardList />}
+          illustrationSrc="/images/empty/tomate.png"
           title={emptyTitle}
           description={emptyDescription}
           actionLabel={emptyActionHref ? emptyActionLabel : undefined}
