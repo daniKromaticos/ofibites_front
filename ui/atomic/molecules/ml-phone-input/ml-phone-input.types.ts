@@ -35,5 +35,7 @@ export interface MlPhoneInputProps {
   "aria-describedby"?: string;
   isRequired?: boolean;
   isDisabled?: boolean;
+  /** Fondo blanco (`content1`) en vez del crema, para usarlo sobre una card o modal blancos. */
+  surface?: boolean;
   className?: string;
 }
