@@ -27,6 +27,7 @@ import {
   AtSkeleton,
   AtTextarea,
   MlNoticeBanner,
+  MlPhoneInput,
   MlRadioCardGroup,
   OrOrderSummary,
 } from "@/ui/atomic";
@@ -402,22 +403,17 @@ function PasoEntrega() {
                   validationBehavior="aria"
                   classNames={CLASES_CAMPO}
                 />
-                <AtInput
-                  type="tel"
+                <MlPhoneInput
                   name="receiverPhone"
+                  fieldLabel="Teléfono de contacto"
                   label="Teléfono de contacto"
-                  labelPlacement="outside-top"
-                  autoComplete="tel"
-                  inputMode="tel"
-                  placeholder="+58 412 000 0000"
+                  placeholder="412 000 0000"
+                  compact
+                  isRequired
                   value={draft.receiverPhone}
-                  onValueChange={(valor) => actualizar("receiverPhone", valor)}
+                  onChange={(telefono) => actualizar("receiverPhone", telefono)}
                   isInvalid={Boolean(errors.receiverPhone)}
                   errorMessage={errors.receiverPhone}
-                  maxLength={CHECKOUT_LIMITS.receiverPhone.max}
-                  aria-required="true"
-                  validationBehavior="aria"
-                  classNames={CLASES_CAMPO}
                 />
               </div>
               <AtTextarea

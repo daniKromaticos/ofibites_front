@@ -18,7 +18,7 @@ import {
   lineaReferenciaContacto,
 } from "@/domain/models";
 import { CompanyAddress, CreateCompanyAddressRequest, UpdateCompanyAddressRequest } from "@/domain/types";
-import { enfocarPrimerCampoInvalido } from "@/shared/utils";
+import { enfocarPrimerCampoInvalido, parseInternationalPhone, PHONE_ERROR_MESSAGE } from "@/shared/utils";
 import { AtButton, AtSkeleton } from "@/ui/atomic/atoms";
 import { MlEmptyState } from "@/ui/atomic/molecules";
 import {
@@ -72,6 +72,7 @@ function validar(valores: OrAddressFormModalValues): Errores {
   if (!valores.city.trim()) errores.city = "Escribe la ciudad.";
   if (!valores.contactName.trim()) errores.contactName = "Escribe quién recibe el pedido.";
   if (!valores.contactPhone.trim()) errores.contactPhone = "Escribe un teléfono de contacto.";
+  else if (!parseInternationalPhone(valores.contactPhone).ok) errores.contactPhone = PHONE_ERROR_MESSAGE;
   return errores;
 }
 

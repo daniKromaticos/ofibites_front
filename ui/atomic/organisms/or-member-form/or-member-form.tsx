@@ -13,19 +13,19 @@ import {
   AtStatusChip,
   AtSwitch,
 } from "@/ui/atomic/atoms";
-import { MlFormAlert } from "@/ui/atomic/molecules";
+import { MlFormAlert, MlPhoneInput } from "@/ui/atomic/molecules";
 
 import { OrMemberFormProps } from "./or-member-form.types";
 
 const CLASES_CAMPO = {
   label: "pb-1.5 text-xs font-semibold text-foreground",
-  inputWrapper: "h-11",
+  inputWrapper: "h-11 bg-content1",
   input: "text-sm font-normal",
 };
 
 const CLASES_SELECT = {
   label: "pb-1.5 text-xs font-semibold text-foreground",
-  trigger: "h-11 min-h-11",
+  trigger: "h-11 min-h-11 bg-content1 data-[hover=true]:bg-content1",
   value: "text-sm font-normal !text-foreground",
 };
 
@@ -141,99 +141,100 @@ export function OrMemberForm({
             isRequired={isCreate}
             classNames={CLASES_CAMPO}
           />
-        </div>
 
-        {isCreate && (
+          {isCreate && (
+            <AtInput
+              type="email"
+              label="Correo corporativo"
+              labelPlacement="outside-top"
+              placeholder="nombre@empresa.com"
+              value={values.email}
+              onValueChange={(value) => onChange("email", value)}
+              isInvalid={Boolean(errors.email)}
+              errorMessage={errors.email}
+              isRequired
+              classNames={CLASES_CAMPO}
+            />
+          )}
+
+          <MlPhoneInput
+            name="phone"
+            fieldLabel="Teléfono"
+            label="Teléfono"
+            placeholder="412 000 0000"
+            compact
+          surface
+            value={values.phone}
+            onChange={(phone) => onChange("phone", phone)}
+            isInvalid={Boolean(errors.phone)}
+            errorMessage={errors.phone}
+          />
+
           <AtInput
-            type="email"
-            label="Correo corporativo"
+            label="Cargo en la empresa"
             labelPlacement="outside-top"
-            placeholder="nombre@empresa.com"
-            value={values.email}
-            onValueChange={(value) => onChange("email", value)}
-            isInvalid={Boolean(errors.email)}
-            errorMessage={errors.email}
-            isRequired
+            placeholder="Ej.: Coordinadora de RRHH"
+            value={values.position}
+            onValueChange={(value) => onChange("position", value)}
+            isInvalid={Boolean(errors.position)}
+            errorMessage={errors.position}
             classNames={CLASES_CAMPO}
           />
-        )}
 
-        <AtInput
-          type="tel"
-          label="Teléfono"
-          labelPlacement="outside-top"
-          placeholder="+58 412 000 0000"
-          value={values.phone}
-          onValueChange={(value) => onChange("phone", value)}
-          isInvalid={Boolean(errors.phone)}
-          errorMessage={errors.phone}
-          classNames={CLASES_CAMPO}
-        />
+          {!hideDepartment && (
+            <AtSelect
+              label="Departamento"
+              labelPlacement="outside-top"
+              placeholder="Selecciona un departamento"
+              selectedKeys={values.departmentId ? [values.departmentId] : []}
+              onChange={(event) => onChange("departmentId", event.target.value)}
+              isLoading={isLoadingDepartments}
+              isInvalid={Boolean(errors.departmentId)}
+              errorMessage={errors.departmentId}
+              classNames={CLASES_SELECT}
+            >
+              {departmentOptions.map((option) => (
+                <SelectItem key={option.id}>{option.name}</SelectItem>
+              ))}
+            </AtSelect>
+          )}
 
-        <AtInput
-          label="Cargo en la empresa"
-          labelPlacement="outside-top"
-          placeholder="Ej.: Coordinadora de RRHH"
-          value={values.position}
-          onValueChange={(value) => onChange("position", value)}
-          isInvalid={Boolean(errors.position)}
-          errorMessage={errors.position}
-          classNames={CLASES_CAMPO}
-        />
+          {!hideBranch && (
+            <AtSelect
+              label="Sede a la que pertenece"
+              labelPlacement="outside-top"
+              placeholder="Selecciona una sede"
+              selectedKeys={values.branchId ? [values.branchId] : []}
+              onChange={(event) => onChange("branchId", event.target.value)}
+              isLoading={isLoadingBranches}
+              isInvalid={Boolean(errors.branchId)}
+              errorMessage={errors.branchId}
+              classNames={CLASES_SELECT}
+            >
+              {branchOptions.map((option) => (
+                <SelectItem key={option.id}>{option.name}</SelectItem>
+              ))}
+            </AtSelect>
+          )}
 
-        {!hideDepartment && (
           <AtSelect
-            label="Departamento"
+            label="Rol de usuario"
             labelPlacement="outside-top"
-            placeholder="Selecciona un departamento"
-            selectedKeys={values.departmentId ? [values.departmentId] : []}
-            onChange={(event) => onChange("departmentId", event.target.value)}
-            isLoading={isLoadingDepartments}
-            isInvalid={Boolean(errors.departmentId)}
-            errorMessage={errors.departmentId}
+            placeholder="Selecciona un rol"
+            selectedKeys={values.role ? [values.role] : []}
+            onChange={(event) =>
+              onChange("role", event.target.value as CompanyRole)
+            }
+            isInvalid={Boolean(errors.role)}
+            errorMessage={errors.role}
+            isRequired
             classNames={CLASES_SELECT}
           >
-            {departmentOptions.map((option) => (
-              <SelectItem key={option.id}>{option.name}</SelectItem>
+            {roleOptions.map((option) => (
+              <SelectItem key={option.value}>{option.label}</SelectItem>
             ))}
           </AtSelect>
-        )}
-
-        {!hideBranch && (
-          <AtSelect
-            label="Sede a la que pertenece"
-            labelPlacement="outside-top"
-            placeholder="Selecciona una sede"
-            selectedKeys={values.branchId ? [values.branchId] : []}
-            onChange={(event) => onChange("branchId", event.target.value)}
-            isLoading={isLoadingBranches}
-            isInvalid={Boolean(errors.branchId)}
-            errorMessage={errors.branchId}
-            classNames={CLASES_SELECT}
-          >
-            {branchOptions.map((option) => (
-              <SelectItem key={option.id}>{option.name}</SelectItem>
-            ))}
-          </AtSelect>
-        )}
-
-        <AtSelect
-          label="Rol de usuario"
-          labelPlacement="outside-top"
-          placeholder="Selecciona un rol"
-          selectedKeys={values.role ? [values.role] : []}
-          onChange={(event) =>
-            onChange("role", event.target.value as CompanyRole)
-          }
-          isInvalid={Boolean(errors.role)}
-          errorMessage={errors.role}
-          isRequired
-          classNames={CLASES_SELECT}
-        >
-          {roleOptions.map((option) => (
-            <SelectItem key={option.value}>{option.label}</SelectItem>
-          ))}
-        </AtSelect>
+        </div>
 
         {!isCreate && (
           <div className="flex flex-col gap-1.5 bg-background px-4 py-3 rounded-control sm:w-fit">
@@ -282,9 +283,9 @@ export function OrMemberForm({
         <div className="flex flex-wrap justify-end gap-2">
           <AtButton
             size="md"
-            variant="light"
+            variant="bordered"
             color="default"
-            className="text-ghost-foreground"
+            className="border-1 border-primary text-primary"
             onPress={onCancel}
           >
             {cancelLabel}

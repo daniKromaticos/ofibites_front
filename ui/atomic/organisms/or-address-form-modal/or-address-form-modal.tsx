@@ -4,7 +4,7 @@ import { ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/react
 
 import { CompanyAddressType } from "@/domain/types";
 import { AtButton, AtInput, AtModal, AtSwitch } from "@/ui/atomic/atoms";
-import { MlChoiceChips, MlFormAlert } from "@/ui/atomic/molecules";
+import { MlChoiceChips, MlFormAlert, MlPhoneInput } from "@/ui/atomic/molecules";
 
 import { OrAddressFormModalProps, OrAddressFormModalTextField, OrAddressFormModalValues } from "./or-address-form-modal.types";
 
@@ -124,13 +124,18 @@ export function OrAddressFormModal({
               placeholder="Nombre y apellido"
               isRequired
             />
-            <AtInput
-              {...campo("contactPhone")}
-              type="tel"
+            <MlPhoneInput
+              name="contactPhone"
+              fieldLabel="Teléfono de contacto"
               label="Teléfono de contacto"
-              labelPlacement="outside-top"
-              placeholder="+58 ___ ___ ____"
+              placeholder="412 000 0000"
+              compact
               isRequired
+              value={values.contactPhone}
+              onChange={(phone) => onChange("contactPhone", phone)}
+              isInvalid={Boolean(errors.contactPhone)}
+              errorMessage={errors.contactPhone}
+              isDisabled={isSubmitting}
             />
           </div>
 

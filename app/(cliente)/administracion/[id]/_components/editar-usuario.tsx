@@ -23,7 +23,7 @@ import {
 } from "@/domain/models";
 import { useAuthStore } from "@/domain/stores";
 import { CompanyMember } from "@/domain/types";
-import { formatCaracasDateSlash } from "@/shared/utils";
+import { formatCaracasDateSlash, parseInternationalPhone, PHONE_ERROR_MESSAGE } from "@/shared/utils";
 import { AtButton, AtModal, AtSkeleton } from "@/ui/atomic/atoms";
 import { MlEmptyState, MlRoleGuide } from "@/ui/atomic/molecules";
 import { OrConfirmModal, OrMemberForm, OrMemberFormErrors, OrMemberFormField, OrMemberFormValues } from "@/ui/atomic/organisms";
@@ -140,6 +140,11 @@ function FormularioEdicion({ member }: FormularioEdicionProps) {
     }
     if (!valores.role) {
       setErrores({ role: "Selecciona un rol." });
+      return;
+    }
+    // Solo se valida si se tocó: un teléfono viejo con otro formato no debe impedir guardar otros cambios.
+    if (valores.phone !== (member.phone ?? "") && valores.phone && !parseInternationalPhone(valores.phone).ok) {
+      setErrores({ phone: PHONE_ERROR_MESSAGE });
       return;
     }
     setErrores({});
