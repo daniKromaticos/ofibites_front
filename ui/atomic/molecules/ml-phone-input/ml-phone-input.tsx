@@ -1,6 +1,15 @@
 "use client";
 
-import { CSSProperties, KeyboardEvent, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  CSSProperties,
+  KeyboardEvent,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   CountryIso2,
@@ -15,6 +24,7 @@ import { cn } from "@heroui/react";
 import { AsYouType, type CountryCode } from "libphonenumber-js";
 import { ChevronDown } from "lucide-react";
 
+import { useCamposCrema } from "@/shared/context/campos-crema";
 import { parsePhone } from "@/shared/utils";
 import { AtInput } from "@/ui/atomic/atoms";
 
@@ -22,7 +32,10 @@ import { PHONE_COUNTRIES } from "./ml-phone-input.countries";
 import { MlPhoneInputCountry, MlPhoneInputProps } from "./ml-phone-input.types";
 
 /** Banderas SVG servidas desde `public/flags` (country-flag-icons, MIT): nada de emojis ni CDN. */
-const FLAGS: CustomFlagImage[] = PHONE_COUNTRIES.map(([, iso2]) => ({ iso2, src: `/flags/${iso2}.svg` }));
+const FLAGS: CustomFlagImage[] = PHONE_COUNTRIES.map(([, iso2]) => ({
+  iso2,
+  src: `/flags/${iso2}.svg`,
+}));
 
 const LIST_MAX_HEIGHT = 288;
 const LIST_MIN_HEIGHT = 160;
@@ -69,7 +82,12 @@ function placeList(trigger: HTMLElement): CSSProperties {
   const left = Math.min(Math.max(rect.left, VIEWPORT_MARGIN), maxLeft);
   const openBelow = below >= LIST_MIN_HEIGHT || below >= above;
   return openBelow
-    ? { top: rect.bottom + LIST_GAP, left, width, maxHeight: Math.min(LIST_MAX_HEIGHT, below) }
+    ? {
+        top: rect.bottom + LIST_GAP,
+        left,
+        width,
+        maxHeight: Math.min(LIST_MAX_HEIGHT, below),
+      }
     : {
         bottom: window.innerHeight - rect.top + LIST_GAP,
         left,
@@ -104,30 +122,34 @@ export function MlPhoneInput({
   surface,
   className,
 }: MlPhoneInputProps) {
+  const crema = useCamposCrema();
   const listId = useId();
   const errorId = useId();
   const showError = Boolean(isInvalid && errorMessage);
-  const describedBy = [showError && errorId, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
+  const describedBy =
+    [showError && errorId, ariaDescribedBy].filter(Boolean).join(" ") ||
+    undefined;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listWrapperRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [listStyle, setListStyle] = useState<CSSProperties>({});
 
-  const { inputValue, country, setCountry, handlePhoneValueChange } = usePhoneInput({
-    defaultCountry: defaultCountry.toLowerCase(),
-    value: withDialPrefix(value, defaultCountry),
-    countries: PHONE_COUNTRIES,
-    // El prefijo va en el botón; el input lleva solo el número nacional (como en el Figma).
-    disableDialCodeAndPrefix: true,
-    // Sin tope de la máscara: si la máscara de un país se queda corta, valida `libphonenumber-js`.
-    allowMaskOverflow: true,
-    inputRef,
-    onChange: ({ inputValue: national, country: next }) => {
-      const digits = withoutNationalPrefix(national, next.iso2);
-      onChange(digits ? `+${next.dialCode}${digits}` : "", toCountry(next));
-    },
-  });
+  const { inputValue, country, setCountry, handlePhoneValueChange } =
+    usePhoneInput({
+      defaultCountry: defaultCountry.toLowerCase(),
+      value: withDialPrefix(value, defaultCountry),
+      countries: PHONE_COUNTRIES,
+      // El prefijo va en el botón; el input lleva solo el número nacional (como en el Figma).
+      disableDialCodeAndPrefix: true,
+      // Sin tope de la máscara: si la máscara de un país se queda corta, valida `libphonenumber-js`.
+      allowMaskOverflow: true,
+      inputRef,
+      onChange: ({ inputValue: national, country: next }) => {
+        const digits = withoutNationalPrefix(national, next.iso2);
+        onChange(digits ? `+${next.dialCode}${digits}` : "", toCountry(next));
+      },
+    });
 
   const close = useCallback((focus?: "trigger" | "input") => {
     setIsOpen(false);
@@ -144,7 +166,8 @@ export function MlPhoneInput({
   // Abierta, sigue al botón si se desplaza la página o la zona con scroll, y cambia de lado si hace falta.
   useEffect(() => {
     if (!isOpen) return;
-    const update = () => triggerRef.current && setListStyle(placeList(triggerRef.current));
+    const update = () =>
+      triggerRef.current && setListStyle(placeList(triggerRef.current));
     window.addEventListener("resize", update);
     window.addEventListener("scroll", update, true);
     return () => {
@@ -188,7 +211,9 @@ export function MlPhoneInput({
   const labelId = useId();
 
   const row = (
-    <div className={cn("flex items-start", compact ? "gap-3" : "gap-4", className)}>
+    <div
+      className={cn("flex items-start", compact ? "gap-3" : "gap-4", className)}
+    >
       <button
         ref={triggerRef}
         type="button"
@@ -203,9 +228,11 @@ export function MlPhoneInput({
         onKeyDown={handleTriggerKeyDown}
         data-open={isOpen}
         className={cn(
-          "flex min-w-[129px] shrink-0 items-center gap-2 rounded-full border-small border-surface-sand pl-[18px] pr-3.5",
+          "flex min-w-[129px] shrink-0 items-center gap-2 rounded-full border-small pl-[18px] pr-3.5",
           compact ? "h-11 text-sm" : "h-12 text-base",
-          "bg-content1",
+          crema
+            ? "border-border-input bg-background"
+            : "border-surface-sand bg-content1",
           "font-semibold text-foreground outline-none transition-colors duration-(--duration-instant)",
           "data-[open=true]:border-primary",
           "focus-visible:ring-2 focus-visible:ring-focus",
@@ -246,7 +273,10 @@ export function MlPhoneInput({
           isDisabled={isDisabled}
           classNames={{
             inputWrapper: cn(compact && "h-11", surface && "bg-content1"),
-            input: cn(surface && !compact && "placeholder:font-semibold", compact && "text-sm font-normal"),
+            input: cn(
+              surface && !compact && "placeholder:font-semibold",
+              compact && "text-sm font-normal",
+            ),
           }}
         />
         {showError && (
@@ -280,7 +310,9 @@ export function MlPhoneInput({
               show
               selectedCountry={country.iso2}
               countries={PHONE_COUNTRIES}
-              preferredCountries={preferredCountries.map((code) => code.toLowerCase())}
+              preferredCountries={preferredCountries.map((code) =>
+                code.toLowerCase(),
+              )}
               flags={FLAGS}
               onSelect={selectCountry}
               onClose={() => setIsOpen(false)}
@@ -303,7 +335,11 @@ export function MlPhoneInput({
   if (!fieldLabel) return row;
   // Etiqueta visible arriba, como la de los demás campos (`labelPlacement="outside-top"`).
   return (
-    <div role="group" aria-labelledby={labelId} className="flex flex-col gap-1.5">
+    <div
+      role="group"
+      aria-labelledby={labelId}
+      className="flex flex-col gap-1.5"
+    >
       <span id={labelId} className="text-xs font-semibold text-foreground">
         {fieldLabel}
       </span>
