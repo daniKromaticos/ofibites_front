@@ -4,8 +4,9 @@ import { FormEvent, useRef, useState } from "react";
 
 import { cn } from "@heroui/react";
 
+import { parseInternationalPhone, PHONE_ERROR_MESSAGE } from "@/shared/utils";
 import { AtAvatar, AtButton, AtInput } from "@/ui/atomic/atoms";
-import { MlForm, MlFormAlert } from "@/ui/atomic/molecules";
+import { MlForm, MlFormAlert, MlPhoneInput } from "@/ui/atomic/molecules";
 
 import {
   OrProfileBasicFormField,
@@ -42,6 +43,9 @@ function validar(values: OrProfileBasicFormValues, showPosition: boolean): Error
     errores.lastName = `Nombre y apellido admiten como máximo ${NAME_MAX} caracteres entre los dos.`;
   }
   if (values.phone.trim().length > PHONE_MAX) errores.phone = `Máximo ${PHONE_MAX} caracteres.`;
+  else if (values.phone.trim() && !parseInternationalPhone(values.phone).ok) {
+    errores.phone = PHONE_ERROR_MESSAGE;
+  }
   if (showPosition && values.position.trim().length > POSITION_MAX) {
     errores.position = `Máximo ${POSITION_MAX} caracteres.`;
   }
@@ -211,14 +215,18 @@ export function OrProfileBasicForm({
               endContent={<NoEditable />}
               classNames={CLASES_SOLO_LECTURA}
             />
-            <AtInput
-              {...campo("phone")}
-              type="tel"
+            <MlPhoneInput
+              name="phone"
+              fieldLabel="Teléfono de contacto"
               label="Teléfono de contacto"
-              labelPlacement="outside-top"
-              placeholder="+58 412 000 0000"
-              autoComplete="tel"
-              maxLength={PHONE_MAX}
+              placeholder="412 000 0000"
+              compact
+              surface
+              value={values.phone}
+              onChange={(phone) => cambiar("phone")(phone)}
+              isInvalid={Boolean(errores.phone)}
+              errorMessage={errores.phone}
+              isDisabled={isSubmitting}
             />
             <AtInput
               name="departmentName"

@@ -353,13 +353,31 @@ export function OrCompanyRequestWizard({
   const stepChangedAt = useRef(0);
   const submittingRef = useRef(false);
 
+  /**
+   * Lleva `element` a la vista moviendo solo la zona de campos: `scrollIntoView` y `focus()` sin
+   * `preventScroll` desplazan también la ventana y la pantalla (alto fijo) queda corrida.
+   */
+  const revealInScrollArea = (element: HTMLElement) => {
+    const area = scrollAreaRef.current;
+    if (!area) return;
+    const areaRect = area.getBoundingClientRect();
+    const rect = element.getBoundingClientRect();
+    const margin = 32; // alto de la sombra del ScrollShadow
+    if (rect.bottom > areaRect.bottom - margin) {
+      area.scrollBy({ top: rect.bottom - areaRect.bottom + margin });
+    } else if (rect.top < areaRect.top + margin) {
+      area.scrollBy({ top: rect.top - areaRect.top - margin });
+    }
+  };
+
   const focusControl = (key: ErrorKey) => {
     const name = CONTROL_NAME[key];
     const control =
       containerRef.current?.querySelector<HTMLElement>(`[name="${name}"]:checked`) ??
       containerRef.current?.querySelector<HTMLElement>(`[name="${name}"]`);
     if (!control) return;
-    control.focus();
+    control.focus({ preventScroll: true });
+    revealInScrollArea(control);
     // El foco solo muestra el control; con scroll interno el mensaje de error (debajo) puede quedar
     // fuera. Tras pintar el error, se lleva a la vista el más bajo de los textos de `aria-describedby`.
     requestAnimationFrame(() => {
@@ -372,7 +390,7 @@ export function OrCompanyRequestWizard({
         .filter((element): element is HTMLElement => element !== null);
       const bottomOf = (element: HTMLElement) => element.getBoundingClientRect().bottom;
       const lowest = described.sort((a, b) => bottomOf(b) - bottomOf(a))[0];
-      lowest?.scrollIntoView({ block: "nearest" });
+      if (lowest) revealInScrollArea(lowest);
     });
   };
 
@@ -390,12 +408,12 @@ export function OrCompanyRequestWizard({
       focusControl(key);
       return;
     }
-    titleRef.current?.focus();
+    titleRef.current?.focus({ preventScroll: true });
   }, [step]);
 
   // El error del envío sale al final del resumen: si la zona de campos tiene scroll, se lleva a la vista.
   useEffect(() => {
-    if (formError) formErrorRef.current?.scrollIntoView({ block: "nearest" });
+    if (formError && formErrorRef.current) revealInScrollArea(formErrorRef.current);
   }, [formError]);
 
   const patchValues = (patch: Partial<FormValues>, errorKey: ErrorKey) => {
@@ -511,7 +529,12 @@ export function OrCompanyRequestWizard({
     isInvalid: Boolean(errors[key]),
     errorMessage: errors[key],
     maxLength: MAX_LENGTH[key],
-    classNames: { label: "text-base font-semibold text-placeholder" },
+    // Etiqueta interna: con `h-12` (alto del AtInput) no caben la etiqueta subida y el texto escrito
+    // y se pegan; HeroUI la calcula para `h-14`.
+    classNames: {
+      label: "text-base font-semibold text-placeholder",
+      inputWrapper: "h-14",
+    },
   });
 
   const employeeLabel = EMPLOYEE_RANGES.find((range) => range.value === values.employeeRange)?.label;
@@ -551,7 +574,7 @@ export function OrCompanyRequestWizard({
           <ScrollShadow
             ref={scrollAreaRef}
             size={32}
-            className="-mx-2 min-h-0 w-[calc(100%+1rem)] scroll-py-8 overscroll-contain px-2 py-1.5"
+            className="scrollbar-ofi -mx-2 min-h-0 w-[calc(100%+1rem)] scroll-py-8 overscroll-contain px-2 py-1.5"
           >
             {step === 0 && (
               <div className="flex w-full flex-col gap-[15px]">
@@ -645,7 +668,8 @@ export function OrCompanyRequestWizard({
             )}
 
             {step === 2 && (
-              <div className="flex w-full flex-col gap-[25px]">
+              // `pb-8`: el último campo, al llegar al final del scroll, queda libre de la sombra inferior.
+              <div className="flex w-full flex-col gap-[25px] pb-8">
                 <div className="flex flex-col gap-2">
                   <AtInput
                     {...inputProps("generalNeed", "Necesidad general")}

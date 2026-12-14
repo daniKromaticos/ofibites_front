@@ -11,7 +11,7 @@ import { useInviteCompanyMember } from "@/domain/hooks/company-members";
 import { useDepartments } from "@/domain/hooks/departments";
 import { COMPANY_ROLE_DESCRIPTIONS, COMPANY_ROLE_LABELS, COMPANY_ROLE_OPTIONS } from "@/domain/models";
 import { CompanyRole } from "@/domain/types";
-import { enfocarPrimerCampoInvalido } from "@/shared/utils";
+import { enfocarPrimerCampoInvalido, parseInternationalPhone, PHONE_ERROR_MESSAGE } from "@/shared/utils";
 import { AtButton } from "@/ui/atomic/atoms";
 import { MlRoleGuide } from "@/ui/atomic/molecules";
 import { OrMemberForm, OrMemberFormErrors, OrMemberFormField, OrMemberFormValues } from "@/ui/atomic/organisms";
@@ -38,6 +38,7 @@ function validar(valores: OrMemberFormValues): OrMemberFormErrors {
   if (!valores.lastName.trim()) errores.lastName = "Escribe el apellido.";
   if (!valores.email.trim()) errores.email = "Escribe el correo.";
   else if (!EMAIL_RE.test(valores.email.trim())) errores.email = "Escribe un correo válido.";
+  if (valores.phone && !parseInternationalPhone(valores.phone).ok) errores.phone = PHONE_ERROR_MESSAGE;
   if (!valores.role) errores.role = "Selecciona un rol.";
   return errores;
 }
@@ -108,7 +109,7 @@ export function NuevoUsuario() {
         name,
         email,
         role,
-        ...(valores.phone.trim() && { phone: valores.phone.trim() }),
+        ...(valores.phone && { phone: valores.phone }),
         ...(valores.position.trim() && { position: valores.position.trim() }),
         ...(valores.departmentId && { departmentId: valores.departmentId }),
         ...(valores.branchId && { branchId: valores.branchId }),

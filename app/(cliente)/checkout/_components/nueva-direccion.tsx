@@ -4,8 +4,8 @@ import { KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { useCreateCompanyAddress } from "@/domain/hooks/company-addresses";
 import { CompanyAddress } from "@/domain/types";
-import { getApiErrorMessage, isApiError } from "@/shared/utils";
-import { AtButton, AtInput, MlFormAlert } from "@/ui/atomic";
+import { getApiErrorMessage, isApiError, parseInternationalPhone, PHONE_ERROR_MESSAGE } from "@/shared/utils";
+import { AtButton, AtInput, MlFormAlert, MlPhoneInput } from "@/ui/atomic";
 
 import { CLASES_CAMPO } from "./campos";
 
@@ -39,6 +39,7 @@ function validar(valores: Valores): Errores {
   if (!valores.city.trim()) errores.city = "Escribe la ciudad.";
   if (!valores.contactName.trim()) errores.contactName = "Escribe quién recibe el pedido.";
   if (!valores.contactPhone.trim()) errores.contactPhone = "Escribe un teléfono de contacto.";
+  else if (!parseInternationalPhone(valores.contactPhone).ok) errores.contactPhone = PHONE_ERROR_MESSAGE;
   for (const campo of Object.keys(MAXIMOS) as (keyof Valores)[]) {
     if (valores[campo].trim().length > MAXIMOS[campo]) errores[campo] = `Máximo ${MAXIMOS[campo]} caracteres.`;
   }
@@ -173,7 +174,19 @@ export function NuevaDireccion({
       {campo("reference", "Punto de referencia de la sede (opcional)", { placeholder: "Frente a la plaza" })}
       <div className="grid gap-4 sm:grid-cols-2">
         {campo("contactName", "Quién recibe", { placeholder: "Nombre y apellido", isRequired: true })}
-        {campo("contactPhone", "Teléfono de contacto", { placeholder: "+58 ___ ___ ____", isRequired: true })}
+        <MlPhoneInput
+          name="nueva-direccion-contactPhone"
+          fieldLabel="Teléfono de contacto"
+          label="Teléfono de contacto"
+          placeholder="412 000 0000"
+          compact
+          isRequired
+          value={valores.contactPhone}
+          onChange={(telefono) => cambiar("contactPhone", telefono)}
+          isInvalid={Boolean(errores.contactPhone)}
+          errorMessage={errores.contactPhone}
+          isDisabled={create.isPending}
+        />
       </div>
       <p className="text-xs leading-[18px] text-muted">
         Queda guardada en la agenda de tu empresa para próximos pedidos.

@@ -24,6 +24,10 @@ export interface MlPhoneInputProps {
   preferredCountries?: string[];
   /** Nombre accesible del número (no hay label visible). */
   label: string;
+  /** Etiqueta visible encima del campo (estilo `labelPlacement="outside-top"`). Sin ella, `label` es solo accesible. */
+  fieldLabel?: string;
+  /** Alto y tipografía de los formularios densos (h-11, texto sm), en vez de los 48 px de las pantallas de acceso. */
+  compact?: boolean;
   /** Nombre accesible del selector; se le añade el país elegido. Por defecto, "Código de país". */
   countryLabel?: string;
   /** `name` del input del número (para llevarle el foco con `querySelector`). */

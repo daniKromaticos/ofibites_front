@@ -1,12 +1,15 @@
 "use client";
 
+import { useState } from "react";
+
 import { Card, CardBody, Select, SelectItem } from "@heroui/react";
 import { Info } from "lucide-react";
 
 import { USER_ROLE_LABELS } from "@/domain/models/auth.model";
 import { UserRole } from "@/domain/types";
+import { parseInternationalPhone, PHONE_ERROR_MESSAGE } from "@/shared/utils";
 import { AtInput, SELECT_POPOVER_PROPS } from "@/ui/atomic/atoms";
-import { MlForm } from "@/ui/atomic/molecules";
+import { MlForm, MlPhoneInput } from "@/ui/atomic/molecules";
 
 import { OrUserFormProps } from "./or-user-form.types";
 
@@ -22,6 +25,9 @@ export function OrUserForm({
   isLoading = false,
   isEditing = false,
 }: OrUserFormProps) {
+  const [phone, setPhone] = useState(defaultValues?.phone ?? "");
+  const [phoneError, setPhoneError] = useState<string | undefined>();
+
   return (
     <Card shadow="sm">
       <CardBody className="p-6">
@@ -34,13 +40,17 @@ export function OrUserForm({
           id="user-form"
           onSubmit={(formEvent) => {
             formEvent.preventDefault();
+            if (phone && !parseInternationalPhone(phone).ok) {
+              setPhoneError(PHONE_ERROR_MESSAGE);
+              return;
+            }
             const formData = new FormData(formEvent.currentTarget);
             const password = (formData.get("password") ?? "").toString();
             onSubmit({
               name: (formData.get("name") ?? "").toString().trim(),
               email: (formData.get("email") ?? "").toString().trim(),
               ...((!isEditing && password) ? { password } : {}),
-              phone: (formData.get("phone") ?? "").toString().trim(),
+              phone,
               ...(isEditing ? { role: (formData.get("role") ?? "CLIENT").toString() as UserRole } : {}),
             });
           }}
@@ -78,12 +88,19 @@ export function OrUserForm({
           )}
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <AtInput
-              label="Teléfono"
+            <MlPhoneInput
               name="phone"
-              type="tel"
-              placeholder="Ej: +52 123 456 7890"
-              defaultValue={defaultValues?.phone}
+              fieldLabel="Teléfono"
+              label="Teléfono"
+              placeholder="412 000 0000"
+              compact
+              value={phone}
+              onChange={(value) => {
+                setPhone(value);
+                setPhoneError(undefined);
+              }}
+              isInvalid={Boolean(phoneError)}
+              errorMessage={phoneError}
               isDisabled={isLoading}
             />
             {isEditing && (

@@ -1,4 +1,5 @@
 import { addDaysToDateOnly, caracasNow, isDateOnly, isWallTime } from "@/shared/utils/date";
+import { parseInternationalPhone } from "@/shared/utils/phone";
 
 // Checkout fase 1 (T-26, decisiones del usuario del 2026-10-16): paso 1 "Entrega" → paso 2 "Revisión" → pedido.
 
@@ -108,6 +109,8 @@ export function validateCheckoutDraft(
     phone.length < CHECKOUT_LIMITS.receiverPhone.min ||
     phone.length > CHECKOUT_LIMITS.receiverPhone.max
   ) {
+    errors.receiverPhone = "Revisa el teléfono de contacto.";
+  } else if (!parseInternationalPhone(phone).ok) {
     errors.receiverPhone = "Revisa el teléfono de contacto.";
   }
 

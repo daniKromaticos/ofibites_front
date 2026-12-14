@@ -22,3 +22,16 @@ export function parsePhone(value: string, country: string): PhoneResult {
   }
   return { ok: true, e164: phone.number, international: phone.formatInternational() };
 }
+
+/**
+ * Teléfono internacional ya con prefijo (`+584121234567`, lo que da `MlPhoneInput`) en formularios que no
+ * guardan el país elegido: valida con el prefijo que trae el número. Sin prefijo, usa `fallbackCountry`.
+ */
+export function parseInternationalPhone(value: string, fallbackCountry = "VE"): PhoneResult {
+  const phone = parsePhoneNumberFromString(value, fallbackCountry as CountryCode);
+  if (!phone || !phone.isValid()) return { ok: false };
+  return { ok: true, e164: phone.number, international: phone.formatInternational() };
+}
+
+/** Mensaje común de los formularios cuando el teléfono no es válido. */
+export const PHONE_ERROR_MESSAGE = "Revisa el teléfono: no parece un número válido.";

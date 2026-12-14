@@ -15,6 +15,7 @@ import { cn } from "@heroui/react";
 import { AsYouType, type CountryCode } from "libphonenumber-js";
 import { ChevronDown } from "lucide-react";
 
+import { parsePhone } from "@/shared/utils";
 import { AtInput } from "@/ui/atomic/atoms";
 
 import { PHONE_COUNTRIES } from "./ml-phone-input.countries";
@@ -46,6 +47,16 @@ function withoutNationalPrefix(national: string, iso2: string): string {
   const formatter = new AsYouType(iso2.toUpperCase() as CountryCode);
   formatter.input(digits);
   return formatter.getNationalNumber() || digits;
+}
+
+/**
+ * Un valor guardado sin prefijo ("0412 1234567", como se escribía antes de existir el selector de
+ * país) se convierte a E.164 con el país por defecto; el que ya trae "+" o no se reconoce, se deja.
+ */
+function withDialPrefix(value: string, country: string): string {
+  if (!value || value.trim().startsWith("+")) return value;
+  const phone = parsePhone(value, country.toUpperCase());
+  return phone.ok ? phone.e164 : value;
 }
 
 /** Posición fija de la lista bajo el botón, o encima si abajo no cabe (zona con scroll del asistente). */
@@ -80,6 +91,8 @@ export function MlPhoneInput({
   defaultCountry = "VE",
   preferredCountries = ["VE"],
   label,
+  fieldLabel,
+  compact = false,
   countryLabel = "Código de país",
   name,
   placeholder,
@@ -103,7 +116,7 @@ export function MlPhoneInput({
 
   const { inputValue, country, setCountry, handlePhoneValueChange } = usePhoneInput({
     defaultCountry: defaultCountry.toLowerCase(),
-    value,
+    value: withDialPrefix(value, defaultCountry),
     countries: PHONE_COUNTRIES,
     // El prefijo va en el botón; el input lleva solo el número nacional (como en el Figma).
     disableDialCodeAndPrefix: true,
@@ -172,8 +185,10 @@ export function MlPhoneInput({
     setCountry(next.iso2 as CountryIso2, { focusOnInput: true });
   };
 
-  return (
-    <div className={cn("flex items-start gap-4", className)}>
+  const labelId = useId();
+
+  const row = (
+    <div className={cn("flex items-start", compact ? "gap-3" : "gap-4", className)}>
       <button
         ref={triggerRef}
         type="button"
@@ -188,9 +203,10 @@ export function MlPhoneInput({
         onKeyDown={handleTriggerKeyDown}
         data-open={isOpen}
         className={cn(
-          "flex h-12 min-w-[129px] shrink-0 items-center gap-2 rounded-full border-small border-border-input pl-[18px] pr-3.5",
+          "flex min-w-[129px] shrink-0 items-center gap-2 rounded-full border-small border-border-input pl-[18px] pr-3.5",
+          compact ? "h-11 text-sm" : "h-12 text-base",
           surface ? "bg-content1" : "bg-background",
-          "text-base font-semibold text-foreground outline-none transition-colors duration-(--duration-instant)",
+          "font-semibold text-foreground outline-none transition-colors duration-(--duration-instant)",
           "data-[open=true]:border-primary",
           "focus-visible:ring-2 focus-visible:ring-focus",
           "disabled:cursor-not-allowed disabled:opacity-disabled",
@@ -228,7 +244,10 @@ export function MlPhoneInput({
           onChange={handlePhoneValueChange}
           isInvalid={isInvalid}
           isDisabled={isDisabled}
-          classNames={surface ? { inputWrapper: "bg-content1", input: "placeholder:font-semibold" } : undefined}
+          classNames={{
+            inputWrapper: cn(compact && "h-11", surface && "bg-content1"),
+            input: cn(surface && !compact && "placeholder:font-semibold", compact && "text-sm font-normal"),
+          }}
         />
         {showError && (
           // El mensaje va aquí y no en `errorMessage` de HeroUI: con un `aria-describedby` propio, HeroUI
@@ -278,6 +297,17 @@ export function MlPhoneInput({
           </div>,
           document.body,
         )}
+    </div>
+  );
+
+  if (!fieldLabel) return row;
+  // Etiqueta visible arriba, como la de los demás campos (`labelPlacement="outside-top"`).
+  return (
+    <div role="group" aria-labelledby={labelId} className="flex flex-col gap-1.5">
+      <span id={labelId} className="text-xs font-semibold text-foreground">
+        {fieldLabel}
+      </span>
+      {row}
     </div>
   );
 }
