@@ -10,7 +10,7 @@ import { OrAddressFormModalProps, OrAddressFormModalTextField, OrAddressFormModa
 
 const CLASES_CAMPO = {
   label: "pb-1.5 text-xs font-semibold text-foreground",
-  inputWrapper: "h-11 bg-background",
+  inputWrapper: "h-11 bg-content1",
   input: "text-sm font-normal",
 };
 

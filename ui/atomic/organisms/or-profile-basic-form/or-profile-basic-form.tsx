@@ -27,7 +27,7 @@ const CLASES_CAMPO = {
 
 const CLASES_SOLO_LECTURA = {
   ...CLASES_CAMPO,
-  inputWrapper: "h-11 border-transparent bg-background data-[hover=true]:border-transparent",
+  inputWrapper: "h-11 border-transparent bg-content1 data-[hover=true]:border-transparent",
   input: "text-sm font-normal !text-muted",
 };
 

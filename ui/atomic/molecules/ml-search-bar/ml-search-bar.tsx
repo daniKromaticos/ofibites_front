@@ -30,7 +30,7 @@ export function MlSearchBar({
         classNames={{
           // Sin borde en reposo, hover ni foco: el foco se ve por el anillo de AtInput.
           inputWrapper: cn(
-            "h-10 min-h-10 gap-2.5 bg-background px-[18px] shadow-none",
+            "h-10 min-h-10 gap-2.5 bg-content1 px-[18px] shadow-none",
             "border-transparent data-[hover=true]:border-transparent group-data-[focus=true]:border-transparent",
           ),
           input: "text-sm font-normal placeholder:text-muted [&::-webkit-search-cancel-button]:hidden",

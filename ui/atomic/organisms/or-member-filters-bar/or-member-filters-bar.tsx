@@ -84,7 +84,7 @@ export function OrMemberFiltersBar({
         value={search}
         onValueChange={onSearchChange}
         // Dentro de la card blanca de la tabla: buscador crema de 40 px y sin borde, como el de pedidos.
-        className="sm:min-w-[260px] sm:flex-1 [&_[data-slot=input-wrapper]]:h-10 [&_[data-slot=input-wrapper]]:min-h-10 [&_[data-slot=input-wrapper]]:bg-background [&_[data-slot=input-wrapper]]:border-transparent"
+        className="sm:min-w-[260px] sm:flex-1 [&_[data-slot=input-wrapper]]:h-10 [&_[data-slot=input-wrapper]]:min-h-10 [&_[data-slot=input-wrapper]]:bg-content1 [&_[data-slot=input-wrapper]]:border-transparent"
       />
       <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
         <FilterSelect

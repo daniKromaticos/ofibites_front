@@ -9,8 +9,8 @@ type TextareaSlots = NonNullable<AtTextareaProps["classNames"]>;
 // Mismo estilo base que AtInput (fondo, borde, foco) sin la altura fija; radio de control (12px).
 const BASE_SLOTS: TextareaSlots = {
   inputWrapper: [
-    "bg-background border-small border-border-input",
-    "data-[hover=true]:border-border-input",
+    "bg-content1 border-small border-surface-sand",
+    "data-[hover=true]:border-surface-sand",
     "group-data-[focus=true]:border-primary",
     "group-data-[focus=true]:ring-1 group-data-[focus=true]:ring-focus",
     // Error igual que AtInput: borde accent de 2 px (1 px + sombra interior) y texto en accent.
