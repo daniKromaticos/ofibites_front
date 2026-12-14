@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
   experimental: {
     // T-17: transiciones entre rutas con <ViewTransition> de React (el canary que trae Next 16).
     viewTransition: true,
+    // `@heroui/react` es un barrel de toda la librería: sin esto, `next dev` compila todos sus componentes en cada ruta
+    // (más RAM y más tiempo). Así solo carga los módulos que se importan.
+    optimizePackageImports: ["@heroui/react"],
   },
   images: {
     remotePatterns: [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }],
