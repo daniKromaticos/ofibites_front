@@ -13,6 +13,11 @@ export interface OrGuidedTourStep {
   placement?: OrGuidedTourPlacement;
   /** Margen del foco alrededor del elemento, en px. Por defecto 12. */
   padding?: number;
+  /**
+   * Selector (dentro del elemento destacado) de los ítems de una rejilla: el foco llega solo hasta el final de la
+   * primera fila de ítems, en vez de cubrir todo el elemento (p. ej. «Según tus preferencias» con 8 tarjetas).
+   */
+  firstRowSelector?: string;
 }
 
 /** Cómo se cerró: "Omitir recorrido" o Esc (`skip`), o el botón del último paso (`finish`). */

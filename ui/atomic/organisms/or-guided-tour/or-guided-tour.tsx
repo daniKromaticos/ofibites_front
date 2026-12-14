@@ -22,6 +22,10 @@ const VIEWPORT_MARGIN = 16;
 /** Separación entre el foco y la tarjeta. */
 const CARD_GAP = 20;
 const DEFAULT_PADDING = 12;
+/** Mínimo de la tarjeta al borde superior de la ventana: pegada a la barra del navegador se veía apretada. */
+const CARD_TOP_MIN = 64;
+/** Foco más alto que la tarjeta (p. ej. el sidebar) y tarjeta a su lado: se baja para no quedar pegada al borde superior. */
+const SIDE_TOP_OFFSET = 144;
 /** Por debajo de este ancho la tarjeta va fija abajo (bottom sheet). */
 const SHEET_BREAKPOINT = 640;
 /** Tras cambiar de paso, el botón principal ignora pulsaciones: un doble clic no salta dos pasos ni cierra. */
@@ -71,6 +75,20 @@ function findTarget(target: OrGuidedTourStep["target"]): HTMLElement | null {
   return null;
 }
 
+/** Caja del elemento; con `firstRowSelector`, solo hasta el final de la primera fila de esos ítems. */
+function targetRect(target: HTMLElement, firstRowSelector?: string): DOMRect {
+  const rect = target.getBoundingClientRect();
+  if (!firstRowSelector) return rect;
+  const items = Array.from(target.querySelectorAll<HTMLElement>(firstRowSelector)).map((item) =>
+    item.getBoundingClientRect(),
+  );
+  if (items.length === 0) return rect;
+  const firstTop = items[0].top;
+  const firstRow = items.filter((box) => Math.abs(box.top - firstTop) < 4);
+  const rowBottom = Math.max(...firstRow.map((box) => box.bottom));
+  return new DOMRect(rect.left, rect.top, rect.width, Math.max(rowBottom - rect.top, 0));
+}
+
 /** Foco = elemento + margen, recortado a la ventana (4 px dentro) para que el borde siempre se vea. */
 function spotlightBox(
   rect: DOMRect,
@@ -111,7 +129,7 @@ function placeCard(
   const clampX = (x: number) =>
     Math.min(Math.max(x, m), Math.max(m, vw - size.width - m));
   const clampY = (y: number) =>
-    Math.min(Math.max(y, m), Math.max(m, vh - size.height - m));
+    Math.min(Math.max(y, CARD_TOP_MIN), Math.max(CARD_TOP_MIN, vh - size.height - m));
 
   if (!spot)
     return {
@@ -139,6 +157,9 @@ function placeCard(
     "left",
   ];
   const side = order.find((placement) => room[placement]) ?? "top";
+  const sideTop = clampY(
+    spot.height > size.height + SIDE_TOP_OFFSET * 2 ? spot.top + SIDE_TOP_OFFSET : spot.top,
+  );
 
   switch (side) {
     case "bottom":
@@ -146,10 +167,10 @@ function placeCard(
     case "top":
       return { top: clampY(spot.top - CARD_GAP - size.height), left: alignedX };
     case "right":
-      return { top: clampY(spot.top), left: clampX(right + CARD_GAP) };
+      return { top: sideTop, left: clampX(right + CARD_GAP) };
     case "left":
       return {
-        top: clampY(spot.top),
+        top: sideTop,
         left: clampX(spot.left - CARD_GAP - size.width),
       };
   }
@@ -458,7 +479,7 @@ function GuidedTourLayer({
 
       const padding = step.padding ?? DEFAULT_PADDING;
       const spot = target
-        ? spotlightBox(target.getBoundingClientRect(), padding, vw, vh)
+        ? spotlightBox(targetRect(target, step.firstRowSelector), padding, vw, vh)
         : null;
       const next: TourLayout = {
         spot,
@@ -631,7 +652,7 @@ function GuidedTourLayer({
               variant="light"
               color="default"
               size="sm"
-              className="-ml-2 px-2 h-[39px] text-placeholder text-sm"
+              className="-ml-2 px-2 h-[39px] text-border-input text-sm"
               onPress={() => close("skip")}
             >
               {skipLabel}
