@@ -3,10 +3,9 @@
 import { FocusEvent, PointerEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { cn } from "@heroui/react";
-import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { useInViewport, usePageVisible, usePrefersReducedMotion } from "@/shared/motion/hooks";
-import { AtIconButton } from "@/ui/atomic/atoms";
 
 import { MlCarouselRowProps } from "./ml-carousel-row.types";
 
@@ -24,7 +23,6 @@ const ARROW_CIRCLE = "flex size-9 items-center justify-center rounded-full bg-co
 /** Tras tocar, arrastrar, usar la rueda o el teclado en la fila, el autoavance espera esto antes de seguir. */
 const RESUME_DELAY_MS = 5000;
 
-type PlayPreference = "auto" | "playing" | "paused";
 
 /**
  * Fila horizontal deslizable con flechas (el "Carrusel" de recomendaciones del Figma, 3151:2410). Es una lista con
@@ -48,7 +46,6 @@ export function MlCarouselRow({
   const listRef = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
 
-  const [preference, setPreference] = useState<PlayPreference>("auto");
   const [isHovered, setIsHovered] = useState(false);
   const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false);
   const [isHeld, setIsHeld] = useState(false);
@@ -76,11 +73,8 @@ export function MlCarouselRow({
   useEffect(() => () => window.clearTimeout(holdTimer.current), []);
 
   const overflows = !(edges.start && edges.end);
-  // Modo autoplay (lo que decide el usuario o la preferencia del sistema) y si ahora mismo corre.
-  const isAutoplay =
-    autoplay &&
-    overflows &&
-    (preference === "playing" || (preference === "auto" && !prefersReducedMotion));
+  // Autoplay activo (con movimiento reducido no arranca) y si ahora mismo corre.
+  const isAutoplay = autoplay && overflows && !prefersReducedMotion;
   const isRunning =
     isAutoplay && !isHovered && !hasKeyboardFocus && !isHeld && isInView && isPageVisible;
 
@@ -197,19 +191,6 @@ export function MlCarouselRow({
           </span>
         </button>
       </div>
-      {/* WCAG 2.2.2: el movimiento automático se puede parar de forma persistente (también en táctil, sin hover). */}
-      {autoplay && overflows && (
-        <div className="mt-3 flex justify-end">
-          <AtIconButton
-            aria-label={isAutoplay ? "Pausar avance automático" : "Reanudar avance automático"}
-            aria-controls={listId}
-            onPress={() => setPreference(isAutoplay ? "paused" : "playing")}
-            className="size-8 min-w-8 [&_svg]:size-4"
-          >
-            {isAutoplay ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-          </AtIconButton>
-        </div>
-      )}
     </div>
   );
 }

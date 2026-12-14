@@ -61,12 +61,12 @@ export function OrCatalogCard({
         {(isFeatured || isOnSale) && (
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
             {isFeatured && (
-              <span className="inline-flex h-[26px] items-center rounded-full bg-highlight px-3 text-xs font-medium uppercase tracking-[0.08em] text-foreground">
+              <span className="inline-flex h-[26px] items-center rounded-full bg-highlight px-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground">
                 Popular
               </span>
             )}
             {isOnSale && (
-              <span className="inline-flex h-[34px] items-center rounded-full bg-content1 px-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-accent">
+              <span className="inline-flex h-[26px] items-center rounded-full bg-content1 px-3 text-xs font-semibold uppercase tracking-[0.08em] text-accent">
                 En oferta
               </span>
             )}

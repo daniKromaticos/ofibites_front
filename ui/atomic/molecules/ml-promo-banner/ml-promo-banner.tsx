@@ -271,12 +271,12 @@ function HeroBanner({
           {title}
         </Heading>
         {subtitle && (
-          <p className="mt-2 text-pretty text-sm font-semibold leading-[21px] text-foreground md:text-base lg:mt-[0.9cqw]">
+          <p className="mt-1 text-pretty text-sm font-semibold leading-[21px] text-foreground md:text-base lg:mt-[0.4cqw]">
             {subtitle}
           </p>
         )}
         {ctaLabel && (
-          <PromoCta label={ctaLabel} href={ctaHref} onPress={onCtaPress} className="mt-5 lg:mt-[1.9cqw]" />
+          <PromoCta label={ctaLabel} href={ctaHref} onPress={onCtaPress} className="mt-4 lg:mt-[1cqw]" />
         )}
       </div>
     </section>

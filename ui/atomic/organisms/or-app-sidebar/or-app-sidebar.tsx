@@ -33,10 +33,7 @@ const FOCUS_RING =
  * spring). Se aplica a las capas de dentro, nunca al enlace: si subiera el área de hit, el cursor en su borde
  * inferior entraría y saldría del hover en bucle.
  */
-const LIFT = cn(
-  "motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-spring",
-  "motion-safe:group-hover:-translate-y-0.5 motion-safe:group-focus-visible:-translate-y-0.5",
-);
+const LIFT = "";
 
 /*
  * Panel superpuesto (Figma "Sidebar" 2308:24770): en el flujo el sidebar ocupa siempre el riel de 80 px; el
@@ -109,7 +106,7 @@ function HoverLayer({
     <span aria-hidden="true" className={cn("absolute inset-0 pointer-events-none", canLift && LIFT)}>
       <span
         className={cn(
-          "left-0 absolute inset-y-0 bg-background opacity-0 rounded-control",
+          "left-0 absolute inset-y-0 bg-brand-tint opacity-0 rounded-control",
           hasHover && "group-hover:opacity-100",
           "transition-[width,opacity] motion-reduce:transition-none",
           isOpen ? "w-full duration-(--duration-base) ease-out" : "w-[60px] duration-(--duration-fast) ease-in",
@@ -207,7 +204,10 @@ function SidebarLink({
         aria-hidden="true"
         className={cn(
           ICON_BOX,
-          isActive ? "bg-nav-active-icon-bg text-white" : "bg-nav-icon-bg text-primary",
+          isActive
+            ? "bg-nav-active-icon-bg text-white"
+            : // Al pasar el cursor queda solo el cuadro grande de fondo: la caja del icono se funde con él.
+              "bg-nav-icon-bg text-primary motion-safe:transition-colors motion-safe:duration-200 group-hover:bg-transparent group-focus-visible:bg-transparent",
         )}
       >
         {item.icon}
