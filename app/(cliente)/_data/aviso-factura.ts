@@ -60,6 +60,7 @@ export function avisosFactura(
         : enRevision
           ? [{ label: "Ver pedido", href: rutaPedido(factura.orderId), variant: "bordered" as const }]
           : [];
+    const sinPermiso = !puedePagar && !enRevision;
     const quien = enRevision
       ? "Ya enviaste el comprobante: se desbloquea en cuanto Finanzas lo confirme."
       : puedePagar
@@ -75,14 +76,16 @@ export function avisosFactura(
           alerta.count > 1
             ? `Tienes ${alerta.count} facturas vencidas (la más antigua: ${cualVencida}).`
             : "Hay una factura vencida: los pedidos nuevos están bloqueados",
-        children: [
-          alerta.count > 1 ? null : `La factura ${cualUna} venció el ${fechaLarga(factura.dueDate)}.`,
-          "Podrás volver a pedir cuando Ofibites confirme el pago completo.",
-          puedePagar && !enRevision ? "Págala y vuelve directo al carrito: lo que armaste seguirá aquí." : null,
-          quien,
-        ]
-          .filter(Boolean)
-          .join(" "),
+        children: sinPermiso
+          ? "Es una factura de tu empresa. Avisa a quien administra la cuenta o al equipo financiero para que la pague."
+          : [
+              alerta.count > 1 ? null : `La factura ${cualUna} venció el ${fechaLarga(factura.dueDate)}.`,
+              "Podrás volver a pedir cuando Ofibites confirme el pago completo.",
+              !enRevision ? "Págala y vuelve directo al carrito: lo que armaste seguirá aquí." : null,
+              quien,
+            ]
+              .filter(Boolean)
+              .join(" "),
         actions: pagar,
       });
     } else {
