@@ -62,11 +62,13 @@ export function parseRif(letter: string, raw: string): RifResult {
 }
 
 /** Mensajes del asistente de solicitud para cada error de `parseRif`. */
+const RIF_FORMAT_MESSAGE = "El RIF no tiene el formato correcto. Ejemplo: J-123456789.";
+
 export const RIF_ERROR_MESSAGES: Readonly<Record<RifError, string>> = {
   empty: "Escribe el RIF de la empresa.",
-  invalidChars: "Usa solo números y guiones, por ejemplo 30123456-1.",
-  tooShort: "Faltan dígitos: el RIF lleva 8 números y el dígito verificador, por ejemplo 30123456-1.",
-  tooLong: "Sobran dígitos: el RIF lleva 8 números y el dígito verificador, por ejemplo 30123456-1.",
+  invalidChars: RIF_FORMAT_MESSAGE,
+  tooShort: RIF_FORMAT_MESSAGE,
+  tooLong: RIF_FORMAT_MESSAGE,
   checkDigit: "El dígito verificador no coincide. Revisa el número y el último dígito.",
   unknownPrefix: "Elige el tipo de RIF (J, G, V, E, P o C).",
 };

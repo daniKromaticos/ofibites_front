@@ -2,11 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 import { useCreateCompanyRequest } from "@/domain/hooks/company-requests";
 import { CompanyRequestResponse, CreateCompanyRequest } from "@/domain/types";
 import { getApiErrorMessage, getApiErrorMessages, isApiError, RIF_ERROR_MESSAGES } from "@/shared/utils";
 import {
+  AtButton,
+  AtTextLink,
   CompanyRequestField,
   MlAuthHeader,
   OrCompanyRequestWizard,
@@ -19,6 +22,10 @@ const LINK_CLASSES =
 
 /** 409 por RIF ya registrado: el texto nuevo (T-39) y el anterior, por si el back aún no se ha desplegado. */
 const RIF_CONFLICT_PREFIXES = ["Ya existe una cuenta con este RIF", "Ya existe una empresa registrada con el RIF"];
+
+const RIF_EXISTING_ACCOUNT_MESSAGE =
+  "Ya existe una cuenta con este RIF. Inicia sesión o escríbenos si necesitas ayuda.";
+const SUBMIT_ERROR_MESSAGE = "No pudimos enviar la solicitud. Tus respuestas siguen aquí: inténtalo de nuevo.";
 
 /**
  * Mensajes del front para los 400 de class-validator, que empiezan por el nombre de la propiedad
@@ -58,11 +65,11 @@ function mentionsField(text: string, field: CompanyRequestField): boolean {
  * - Resto (409 de solicitud aprobada, red, 5xx): alerta en el paso 4 (resumen), con `getApiErrorMessage`.
  */
 function toWizardError(error: unknown): OrCompanyRequestWizardSubmitError {
-  const message = getApiErrorMessage(error, "No pudimos enviar la solicitud. Inténtalo de nuevo.");
+  const message = getApiErrorMessage(error, SUBMIT_ERROR_MESSAGE);
   if (!isApiError(error)) return { message };
 
   if (error.statusCode === 409 && RIF_CONFLICT_PREFIXES.some((prefix) => message.startsWith(prefix))) {
-    return { message, field: "taxId" };
+    return { message: RIF_EXISTING_ACCOUNT_MESSAGE, field: "taxId" };
   }
   if (error.statusCode === 400) {
     const raw = getApiErrorMessages(error);
@@ -87,9 +94,9 @@ function RequestSent({ request }: { request: CompanyRequestResponse }) {
   }, []);
 
   const nextSteps = [
-    "Validaremos el RIF y los datos de tu empresa. Toma menos de 24 horas hábiles.",
-    `Te escribiremos a ${request.contactEmail} con tus credenciales de acceso.`,
-    "Entras, armas tu primer pedido y coordinamos la entrega.",
+    "Revisamos el RIF y los datos de la empresa. Tardamos menos de 24 horas hábiles.",
+    `Te escribimos a ${request.contactEmail} con la respuesta.`,
+    "Si la solicitud se aprueba, creas tu contraseña, invitas al equipo y haces el primer pedido.",
   ];
 
   return (
@@ -111,20 +118,16 @@ function RequestSent({ request }: { request: CompanyRequestResponse }) {
           }
           subtitle={
             <>
-              Recibimos los datos de <span className="text-accent">{request.legalName}</span>
-              {/* Sin doble punto cuando el nombre ya termina en "." (p. ej. "C.A."). */}
-              {request.legalName.trim().endsWith(".") ? "" : "."}
-              {/* Segunda línea, como en el Figma (3245:12579). */}
-              <span className="block">
-                Tu número de solicitud es <span className="font-bold tabular-nums">{request.folio}</span>.
-              </span>
+              Gracias por tu interés en Ofibites. El número de la solicitud de{" "}
+              <span className="font-bold text-accent">{request.legalName}</span> es{" "}
+              <span className="font-bold tabular-nums">{request.folio}</span>.
             </>
           }
         />
 
         <section aria-labelledby="que-sigue" className="mt-7 flex w-full flex-col gap-[22px]">
           <h2 id="que-sigue" className="text-center text-base font-semibold leading-[22px] text-foreground">
-            Qué sigue
+            ¿Qué sigue?
           </h2>
           <ol className="flex flex-col gap-[7px]">
             {nextSteps.map((text, index) => (
@@ -144,11 +147,16 @@ function RequestSent({ request }: { request: CompanyRequestResponse }) {
         </section>
 
         <p className="mt-[42px] text-center text-[13px] font-semibold text-placeholder">
-          ¿Tienes dudas? Escríbenos a{" "}
+          ¿Algo no quedó claro? Escríbenos a{" "}
           <a href="mailto:hola@ofibites.com" className={LINK_CLASSES}>
             hola@ofibites.com
-          </a>
+          </a>{" "}
+          y te ayudamos.
         </p>
+
+        <AtButton as={Link} href="/login" size="lg" className="mt-6 w-full">
+          Volver al inicio
+        </AtButton>
       </div>
     </div>
   );
@@ -175,7 +183,15 @@ export default function RegisterPage() {
       {data ? (
         <RequestSent request={data} />
       ) : (
-        <OrCompanyRequestWizard onSubmit={handleSubmit} isSubmitting={isPending} />
+        <OrCompanyRequestWizard
+          onSubmit={handleSubmit}
+          isSubmitting={isPending}
+          footer={
+            <p className="text-center text-[13px] font-semibold text-foreground">
+              ¿Ya tienes cuenta? <AtTextLink href="/login">Inicia sesión</AtTextLink>
+            </p>
+          }
+        />
       )}
     </TmAuthLayout>
   );
