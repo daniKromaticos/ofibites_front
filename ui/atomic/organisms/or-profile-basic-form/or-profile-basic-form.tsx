@@ -129,9 +129,9 @@ export function OrProfileBasicForm({
       <header className="flex flex-col gap-2 border-b border-border-subtle pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-1">
           <h2 id="perfil-datos-titulo" className="font-display text-xl font-bold leading-7 text-foreground">
-            Datos básicos
+            Información personal
           </h2>
-          <p className="text-xs leading-4 text-muted">Así te identifica tu empresa dentro de la plataforma.</p>
+          <p className="text-xs leading-4 text-muted">Así apareces ante el resto del equipo en la plataforma.</p>
         </div>
         {updatedLabel && <p className="text-xs leading-4 text-subtle">{updatedLabel}</p>}
       </header>
@@ -149,7 +149,7 @@ export function OrProfileBasicForm({
                   <p className="text-xs leading-4 text-muted">
                     {avatarSrc
                       ? "Se muestra en tu perfil y junto a los pedidos que hagas."
-                      : "Si no cargas una, se muestran tus iniciales. JPG o PNG, máximo 2 MB."}
+                      : "Sin foto, mostramos tus iniciales. Formatos JPG o PNG, hasta 2 MB."}
                   </p>
                 </div>
               </div>
@@ -239,7 +239,7 @@ export function OrProfileBasicForm({
             />
             <AtInput
               name="branchName"
-              label="Sede a la que perteneces"
+              label="Sede"
               labelPlacement="outside-top"
               value={branchName ?? "Sin asignar"}
               isReadOnly
@@ -260,14 +260,14 @@ export function OrProfileBasicForm({
 
           <p className="flex w-full items-start gap-3 rounded-2xl bg-surface-sand/50 px-4 py-3.5 text-xs leading-[18px] text-foreground">
             <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand" />
-            Tu correo es tu usuario de acceso y no se puede cambiar desde aquí. Si cambió, pídele a tu
-            administrador de empresa que cree un usuario nuevo. El departamento y la sede los define tu
-            empresa: si están errados, avísale a tu administrador.
+            El correo es tu acceso a la plataforma y no se modifica desde aquí. Si cambiaste de correo,
+            pide a quien administra la cuenta que te invite con el nuevo. El departamento y la sede los
+            asigna la empresa. Si alguno es incorrecto, coméntaselo a esa persona.
           </p>
 
           <div className="flex w-full flex-col-reverse gap-4 border-t border-border-subtle pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p id="perfil-datos-ayuda" className="text-xs leading-4 text-subtle">
-              Guardar cambios se activa solo cuando edites algún campo.
+              El botón se activa cuando haya algo por guardar.
             </p>
             <div className="flex flex-wrap justify-end gap-3">
               <AtButton
@@ -279,7 +279,7 @@ export function OrProfileBasicForm({
                   if (isDirty && !isSubmitting) descartar();
                 }}
               >
-                Descartar
+                Descartar cambios
               </AtButton>
               <AtButton
                 type="submit"

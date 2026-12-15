@@ -225,9 +225,9 @@ export function DireccionesSedes({ isCompanyAdmin }: DireccionesSedesProps) {
       <header className="flex flex-col gap-3 border-b border-border-subtle pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-1">
           <h2 id="perfil-sedes-titulo" className="font-display text-xl font-bold leading-7 text-foreground">
-            Direcciones y sedes
+            Agenda de direcciones
           </h2>
-          <p className="text-xs leading-4 text-muted">Son los puntos de entrega que aparecen al armar un pedido.</p>
+          <p className="text-xs leading-4 text-muted">Aquí están las sedes de tu empresa. Elige una cuando hagas un pedido.</p>
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end">
           {addressesQuery.data && (
@@ -235,7 +235,7 @@ export function DireccionesSedes({ isCompanyAdmin }: DireccionesSedesProps) {
           )}
           {isCompanyAdmin && (
             <AtButton size="sm" className="px-4 text-[13px]" onPress={abrirCrear}>
-              Añadir sede
+              Agregar sede
             </AtButton>
           )}
         </div>
@@ -263,13 +263,13 @@ export function DireccionesSedes({ isCompanyAdmin }: DireccionesSedesProps) {
           <MlEmptyState
             headingLevel={3}
             icon={<MapPin />}
-            title="Todavía no hay sedes cargadas"
+            title="Aún no hay sedes"
             description={
               isCompanyAdmin
-                ? "Añade la primera sede para que tu empresa pueda elegirla al armar un pedido."
+                ? "Agrega al menos una para poder hacer pedidos."
                 : "Pídele a tu administrador de empresa que cargue la primera sede de entrega."
             }
-            actionLabel={isCompanyAdmin ? "Añadir sede" : undefined}
+            actionLabel={isCompanyAdmin ? "Agregar sede" : undefined}
             onAction={isCompanyAdmin ? abrirCrear : undefined}
           />
         ) : (
@@ -291,8 +291,8 @@ export function DireccionesSedes({ isCompanyAdmin }: DireccionesSedesProps) {
 
       <p className="mt-5 flex items-start gap-3 rounded-2xl bg-surface-sand/50 px-4 py-3.5 text-xs leading-[18px] text-foreground">
         <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand" />
-        Las sedes las ve toda la empresa y solo el administrador puede editarlas. Si eliminas una, los
-        pedidos ya hechos conservan la dirección con la que se entregaron.
+        Toda la empresa ve la agenda, pero solo quien administra la cuenta puede modificarla. Si editas o
+        eliminas una sede, los pedidos ya hechos conservan su dirección.
       </p>
 
       <OrAddressFormModal

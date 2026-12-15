@@ -34,7 +34,7 @@ const PASSWORD_RULES: readonly PasswordRule[] = [
   { id: "number", label: "Un número", requirement: "un número", test: (p) => /\d/.test(p) },
   {
     id: "symbol",
-    label: "Un símbolo (! @ # $ %)",
+    label: "Un símbolo (! @ # $)",
     requirement: "un símbolo",
     test: (p) => /[^A-Za-z0-9\s]/.test(p),
   },

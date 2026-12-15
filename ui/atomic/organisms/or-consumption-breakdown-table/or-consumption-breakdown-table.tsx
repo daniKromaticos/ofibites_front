@@ -53,10 +53,10 @@ export function OrConsumptionBreakdownTable({
             <TableHeader>
               <TableColumn>SEDE</TableColumn>
               <TableColumn>PEDIDOS</TableColumn>
-              <TableColumn>COMENSALES</TableColumn>
-              <TableColumn>INVERSIÓN</TableColumn>
-              <TableColumn>TICKET PROM.</TableColumn>
-              <TableColumn>{`VS. ${previousMonthLabel.toUpperCase()}`}</TableColumn>
+              <TableColumn>PERSONAS</TableColumn>
+              <TableColumn>MONTO</TableColumn>
+              <TableColumn>PROMEDIO POR PEDIDO</TableColumn>
+              <TableColumn>{`FRENTE A ${previousMonthLabel.toUpperCase()}`}</TableColumn>
             </TableHeader>
             <TableBody emptyContent="Sin pedidos este mes.">
               {[
@@ -89,8 +89,8 @@ export function OrConsumptionBreakdownTable({
               <TableColumn>DEPARTAMENTO</TableColumn>
               <TableColumn>SEDE PRINCIPAL</TableColumn>
               <TableColumn>PEDIDOS</TableColumn>
-              <TableColumn>COMENSALES</TableColumn>
-              <TableColumn>INVERSIÓN</TableColumn>
+              <TableColumn>PERSONAS</TableColumn>
+              <TableColumn>MONTO</TableColumn>
               <TableColumn>% DEL TOTAL</TableColumn>
             </TableHeader>
             <TableBody emptyContent="Sin pedidos este mes.">
@@ -125,7 +125,7 @@ export function OrConsumptionBreakdownTable({
               <TableColumn>DEPARTAMENTO</TableColumn>
               <TableColumn>SEDE</TableColumn>
               <TableColumn>PEDIDOS</TableColumn>
-              <TableColumn>INVERSIÓN</TableColumn>
+              <TableColumn>MONTO</TableColumn>
               <TableColumn>ÚLTIMO PEDIDO</TableColumn>
             </TableHeader>
             <TableBody emptyContent="Sin pedidos este mes.">

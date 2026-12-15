@@ -60,11 +60,11 @@ const RUTA_OLVIDE_CONTRASENA = "/forgot-password";
 
 /** Secciones del Figma (`3651:1920`). Sin `href`: fases siguientes, deshabilitadas con "Pronto". */
 const SECCIONES: MlSectionNavItem[] = [
-  { key: "datos", label: "Datos básicos", href: rutaPerfil("datos") },
-  { key: "contrasena", label: "Contraseña", href: rutaPerfil("contrasena") },
+  { key: "datos", label: "Información personal", href: rutaPerfil("datos") },
+  { key: "contrasena", label: "Seguridad", href: rutaPerfil("contrasena") },
   { key: "notificaciones", label: "Notificaciones", href: rutaPerfil("notificaciones") },
-  { key: "sedes", label: "Direcciones y sedes", href: rutaPerfil("sedes") },
-  { key: "indicadores", label: "Indicadores", href: rutaPerfil("indicadores") },
+  { key: "sedes", label: "Agenda de direcciones", href: rutaPerfil("sedes") },
+  { key: "indicadores", label: "Indicadores de consumo", href: rutaPerfil("indicadores") },
 ];
 
 function valoresDesde(me: MeResponse, membership: Membership | undefined): OrProfileBasicFormValues {
@@ -152,14 +152,14 @@ export function PerfilCliente() {
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-[28px] font-bold leading-9 tracking-[-0.04em] text-foreground">Mi perfil</h1>
           <p className="max-w-[60ch] text-sm leading-[22px] text-brand">
-            Gestiona tus datos, tu acceso, tus avisos y las sedes de entrega de tu empresa.
+            Administra tu información, el acceso a la cuenta, los avisos y las sedes de entrega
           </p>
         </div>
         <Link
           href={RUTA_DASHBOARD}
           className="text-sm font-medium leading-5 text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:mt-3"
         >
-          ‹ Volver al inicio
+          ‹ Volver al dashboard
         </Link>
       </div>
 
@@ -471,7 +471,7 @@ function PerfilConDatos({ me }: { me: MeResponse }) {
           <DireccionesSedes isCompanyAdmin={isCompanyAdmin} />
         </div>
         <div hidden={seccion !== "indicadores"}>
-          <Indicadores canViewUserBreakdown={canViewUserBreakdown} />
+          <Indicadores canViewUserBreakdown={canViewUserBreakdown} companyName={membership?.companyName ?? ""} />
         </div>
       </div>
 
@@ -496,9 +496,7 @@ function PerfilConDatos({ me }: { me: MeResponse }) {
         isOpen={notifGuardado}
         onClose={() => setNotifGuardado(false)}
         tone="success"
-        title="Preferencias guardadas"
-        description="Tus preferencias de notificaciones quedaron actualizadas."
-        note="Los cambios aplican solo a tu usuario."
+        title="Preferencias guardadas."
       />
       <OrStatusModal
         isOpen={contrasenaCambiada}

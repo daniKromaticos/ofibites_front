@@ -38,24 +38,40 @@ function validar({ currentPassword, newPassword, confirmation }: Valores): Error
   if (!currentPassword) errores.currentPassword = "Escribe tu contraseña actual.";
 
   const largo = getPasswordLengthError(newPassword);
-  if (!newPassword) errores.newPassword = "Escribe la nueva contraseña.";
+  if (!newPassword) errores.newPassword = "Escribe la contraseña nueva.";
   else if (largo) errores.newPassword = largo;
   else if (!isPasswordValid(newPassword)) {
     errores.newPassword = `Le falta: ${describeMissingPasswordRules(newPassword)}.`;
   } else if (newPassword === currentPassword) {
-    errores.newPassword = "La nueva contraseña debe ser distinta de la actual.";
+    errores.newPassword = "La contraseña nueva debe ser distinta de la actual.";
   }
 
-  if (!confirmation) errores.confirmation = "Confirma la nueva contraseña.";
-  else if (confirmation !== newPassword) errores.confirmation = "Las contraseñas no coinciden.";
+  if (!confirmation) errores.confirmation = "Confirma la contraseña nueva.";
+  else if (confirmation !== newPassword) errores.confirmation = "No coincide con la contraseña nueva.";
   return errores;
 }
 
-/** Resumen del aviso de error (Figma `3654:1998`): una frase con el único error o el número de campos. */
+/** Lo que hay que corregir en un campo, como frase corta para el resumen del aviso. */
+function frase(campo: keyof Errores, mensaje: string): string {
+  if (campo === "newPassword" && mensaje.startsWith("Le falta: ")) {
+    return `la contraseña nueva necesita ${mensaje.slice("Le falta: ".length).replace(/\.$/, "")}`;
+  }
+  if (campo === "confirmation" && mensaje.startsWith("No coincide")) return "la confirmación no coincide";
+  return mensaje.charAt(0).toLowerCase() + mensaje.slice(1).replace(/\.$/, "");
+}
+
+const NUMEROS = ["", "una", "dos", "tres"];
+
+/** Resumen del aviso de error (Figma `3654:1998`): qué corregir, campo por campo. */
 function resumen(errores: Errores): string {
-  const mensajes = ORDEN_CAMPOS.map((campo) => errores[campo]).filter(Boolean);
-  if (mensajes.length === 1) return `${mensajes[0]} Corrígelo y vuelve a intentar.`;
-  return `Revisa los ${mensajes.length} campos marcados y vuelve a intentar.`;
+  const frases = ORDEN_CAMPOS.flatMap((campo) => {
+    const mensaje = errores[campo];
+    return mensaje ? [frase(campo, mensaje)] : [];
+  });
+  const capitalizada = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
+  if (frases.length === 1) return `${capitalizada(frases[0])}.`;
+  const lista = `${frases.slice(0, -1).join(", ")} y ${frases[frases.length - 1]}`;
+  return `Hay ${NUMEROS[frases.length] ?? frases.length} cosas por corregir: ${lista}.`;
 }
 
 /**
@@ -170,9 +186,9 @@ export function OrChangePasswordForm({
       <header className="flex flex-col gap-2 border-b border-border-subtle pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-1">
           <h2 id="perfil-contrasena-titulo" className="font-display text-xl font-bold leading-7 text-foreground">
-            Contraseña
+            Seguridad
           </h2>
-          <p className="text-xs leading-4 text-muted">Es la misma con la que entras a la plataforma.</p>
+          <p className="text-xs leading-4 text-muted">Cambia la contraseña con la que entras a Ofibites.</p>
         </div>
         {lastChangedLabel && <p className="text-xs leading-4 text-subtle">{lastChangedLabel}</p>}
       </header>
@@ -180,9 +196,9 @@ export function OrChangePasswordForm({
       <div ref={contenedorRef}>
         <MlForm validationBehavior="aria" className="flex flex-col gap-5 pt-5" onSubmit={handleSubmit}>
           {hayErroresLocales ? (
-            <MlFormAlert title="No pudimos actualizar la contraseña.">{resumen(erroresLocales)}</MlFormAlert>
+            <MlFormAlert title="No pudimos cambiar la contraseña.">{resumen(erroresLocales)}</MlFormAlert>
           ) : (
-            formError && <MlFormAlert title="No pudimos actualizar la contraseña.">{formError}</MlFormAlert>
+            formError && <MlFormAlert title="No pudimos cambiar la contraseña.">{formError}</MlFormAlert>
           )}
 
           <div className="grid w-full gap-4 sm:grid-cols-2">
@@ -196,25 +212,24 @@ export function OrChangePasswordForm({
           </div>
 
           <div className="grid w-full gap-4 sm:grid-cols-2">
-            {campo("newPassword", "Nueva contraseña", "new-password", "Mostrar la nueva contraseña")}
-            {campo("confirmation", "Confirmar nueva contraseña", "new-password", "Mostrar la confirmación")}
+            {campo("newPassword", "Contraseña nueva", "new-password", "Mostrar la nueva contraseña")}
+            {campo("confirmation", "Confirma la contraseña nueva", "new-password", "Mostrar la confirmación")}
           </div>
 
           <div className="flex w-full flex-col gap-3 rounded-2xl bg-background px-4 py-4">
-            <p className="text-xs font-semibold leading-4 text-foreground">La contraseña debe tener</p>
+            <p className="text-xs font-semibold leading-4 text-foreground">Tu contraseña debe incluir</p>
             <MlPasswordChecklist rules={rules} showStatus={valores.newPassword !== ""} />
-            <p className="text-[11px] leading-4 text-muted">Las marcas se van encendiendo mientras escribes.</p>
+            <p className="text-[11px] leading-4 text-muted">Los requisitos se marcan a medida que escribes.</p>
           </div>
 
           <p className="flex w-full items-start gap-3 rounded-2xl bg-surface-sand/50 px-4 py-3.5 text-xs leading-[18px] text-foreground">
             <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand" />
-            Al cambiar la contraseña se cierra tu sesión en los demás dispositivos. En este seguirás
-            conectado.
+            Al actualizarla, cerramos tu sesión en los demás dispositivos. En este sigues conectado.
           </p>
 
           <div className="flex w-full flex-col-reverse gap-4 border-t border-border-subtle pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs leading-4 text-subtle">
-              ¿No la recuerdas? Cierra sesión y usa “Olvidé mi contraseña”.
+              ¿No recuerdas la actual? Cierra sesión y elige “Olvidé mi contraseña”.
             </p>
             <div className="flex flex-wrap justify-end gap-3">
               <AtButton
@@ -227,7 +242,7 @@ export function OrChangePasswordForm({
                 Cancelar
               </AtButton>
               <AtButton type="submit" size="lg" className="h-12 px-6 text-sm" isLoading={isSubmitting}>
-                Actualizar contraseña
+                Cambiar contraseña
               </AtButton>
             </div>
           </div>

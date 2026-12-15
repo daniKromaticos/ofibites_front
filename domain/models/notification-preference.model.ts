@@ -17,56 +17,56 @@ export const NOTIFICATION_PREFERENCE_CATALOG: readonly NotificationPreferenceCat
   {
     type: "ORDER_CONFIRMED_OR_REJECTED",
     group: "pedidos",
-    label: "Pedido confirmado o rechazado",
-    description: "Ofibites aceptó, ajustó o rechazó un pedido que hiciste.",
+    label: "Confirmación de pedidos",
+    description: "Cuando Ofibites confirme, ajuste o rechace un pedido tuyo.",
   },
   {
     type: "ORDER_STATUS_CHANGED",
     group: "pedidos",
-    label: "Cambios de estado",
-    description: "En preparación, en tránsito y entregado.",
+    label: "Seguimiento del pedido",
+    description: "Cuando pase a en preparación, en camino o entregado.",
   },
   {
     type: "INVOICE_GENERATED",
     group: "pedidos",
-    label: "Factura generada",
-    description: "Se emitió la factura de un pedido tuyo.",
+    label: "Factura emitida",
+    description: "Cuando se emita la factura de uno de tus pedidos.",
   },
   {
     type: "INVOICE_DUE_SOON_OR_OVERDUE",
     group: "pedidos",
-    label: "Factura próxima a vencer y vencida",
-    description: "Aviso 3 días antes del vencimiento y el día que vence.",
+    label: "Vencimiento de facturas",
+    description: "Te avisamos 3 días antes y el día en que vence.",
   },
   {
     type: "PAYMENT_STATUS_CHANGED",
     group: "pedidos",
-    label: "Pago registrado, validado o rechazado",
-    description: "Movimientos del comprobante que subiste.",
+    label: "Estado de los pagos",
+    description: "Cuando registremos, validemos o rechacemos un comprobante que subiste.",
   },
   {
     type: "NEW_ASSORTMENT",
     group: "novedades",
-    label: "Nuevo surtido disponible",
-    description: "Cuando entra un desayuno o una línea nueva al catálogo.",
+    label: "Nuevos surtidos",
+    description: "Cuando sumemos un surtido o una línea nueva al catálogo.",
   },
   {
     type: "QUICK_COFFEE_BREAK_OPTIONS",
     group: "novedades",
-    label: "Opciones rápidas para coffee break",
-    description: "Sugerencias armadas para pedidos de último momento.",
+    label: "Opciones rápidas",
+    description: "Ideas de coffee break para resolver pedidos de último momento.",
   },
   {
     type: "SUGGESTION_FOR_YOU",
     group: "novedades",
-    label: "Nuestra sugerencia para ti",
-    description: "Recomendaciones según lo que suele pedir tu oficina.",
+    label: "Recomendaciones",
+    description: "Ideas según lo que más pide tu equipo.",
   },
   {
     type: "TERMS_CHANGES",
     group: "novedades",
-    label: "Cambios en condiciones",
-    description: "Ajustes de precios, zonas o tiempos de entrega.",
+    label: "Cambios en el servicio",
+    description: "Ajustes en precios, zonas de entrega o tiempos.",
   },
 ];
 
@@ -75,8 +75,8 @@ export const NOTIFICATION_PREFERENCE_GROUP_INFO: Record<
   NotificationPreferenceGroup,
   { heading: string; badge: string }
 > = {
-  pedidos: { heading: "Sobre tus pedidos y facturas", badge: "Siempre activas en la plataforma" },
-  novedades: { heading: "Novedades y sugerencias", badge: "Puedes apagarlas todas" },
+  pedidos: { heading: "Pedidos y facturas", badge: "Siempre activas en la plataforma" },
+  novedades: { heading: "Novedades y recomendaciones", badge: "Opcionales" },
 };
 
 /** Orden de los grupos en la pantalla: pedidos primero, luego novedades. */
@@ -93,9 +93,9 @@ export function isPlatformChannelLocked(group: NotificationPreferenceGroup): boo
   return group === "pedidos";
 }
 
-export const NOTIFICATION_PREFERENCES_INTRO = "Elige por dónde quieres enterarte de cada cosa.";
+export const NOTIFICATION_PREFERENCES_INTRO = "Define cómo quieres recibir cada aviso.";
 
 export const NOTIFICATION_PREFERENCES_FOOTER_NOTE =
-  "Los avisos sobre pedidos y facturas siempre llegan a la campana de la plataforma: son parte del servicio y no se pueden apagar. Lo que eliges es si además te llegan por correo.";
+  "Los avisos de pedidos y facturas siempre aparecen en notificaciones porque forman parte del servicio. Tú decides si además los recibes por correo.";
 
 export const NOTIFICATION_PREFERENCES_SAVE_NOTE = "Los cambios aplican solo a tu usuario.";

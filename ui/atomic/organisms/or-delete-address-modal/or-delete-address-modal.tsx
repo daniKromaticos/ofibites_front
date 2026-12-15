@@ -52,8 +52,8 @@ export function OrDeleteAddressModal({
         </ModalHeader>
         <ModalBody className="flex flex-col gap-3 px-6 py-2">
           <p className="text-sm leading-[22px] text-muted">
-            Dejará de aparecer al armar pedidos. Los pedidos ya entregados conservan la dirección con la
-            que salieron.
+            Saldrá de la agenda y ya no se podrá elegir en pedidos nuevos. Los pedidos ya hechos
+            conservan su dirección.
           </p>
           {isCheckingBlockingOrders && (
             <p role="status" className="text-xs leading-4 text-muted">

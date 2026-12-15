@@ -33,6 +33,8 @@ interface IndicadoresProps {
   /** `COMPANY_ADMIN`/`COMPANY_FINANCE` de la empresa activa: solo ellos ven la pestaña "Usuario" del
    * desglose (el back es el gate real si alguien fuerza la llamada a `?dimension=user`). */
   canViewUserBreakdown: boolean;
+  /** Nombre de la empresa activa, para el subtítulo. */
+  companyName: string;
 }
 
 /**
@@ -41,7 +43,7 @@ interface IndicadoresProps {
  * consumo por sede/departamento/usuario, con exportar a CSV. Contrato IMPLEMENTADO (T-32a); los hooks
  * (`domain/hooks/dashboard`) llaman a la API real, sin datos de ejemplo.
  */
-export function Indicadores({ canViewUserBreakdown }: IndicadoresProps) {
+export function Indicadores({ canViewUserBreakdown, companyName }: IndicadoresProps) {
   const options = useMemo(() => monthOptions(), []);
   const [month, setMonth] = useState(options[0].value);
   const [dimension, setDimension] = useState<ConsumptionBreakdownDimension>("branch");
@@ -50,6 +52,7 @@ export function Indicadores({ canViewUserBreakdown }: IndicadoresProps) {
   const breakdownQuery = useConsumptionBreakdown(dimension, month);
   const exportConsumption = useExportConsumption();
   const [exportError, setExportError] = useState<string | null>(null);
+  const [exportOk, setExportOk] = useState(false);
 
   const indicators = indicatorsQuery.data;
   const ordersPerDay = indicators?.ordersPerDay ?? [];
@@ -70,14 +73,26 @@ export function Indicadores({ canViewUserBreakdown }: IndicadoresProps) {
       : "Sin pedidos en curso"
     : "";
 
+  const mesLabel = monthLabel(month).toLowerCase();
+  const descripcionDesglose =
+    dimension === "department"
+      ? `Consumo de ${mesLabel} por departamento, útil para distribuir costos dentro de la empresa.`
+      : dimension === "user"
+        ? "Quién pide, cuánto consume y para qué sede."
+        : "Mira el mes por sede, departamento o usuario";
+
   const puedeExportar = !exportConsumption.isPending;
 
   const exportar = () => {
     if (!puedeExportar) return;
     setExportError(null);
+    setExportOk(false);
     exportConsumption.mutate(
       { dimension, month },
-      { onError: (error) => setExportError(getApiErrorMessage(error, "No pudimos exportar el archivo. Inténtalo de nuevo.")) },
+      {
+        onSuccess: () => setExportOk(true),
+        onError: (error) => setExportError(getApiErrorMessage(error, "No pudimos preparar el archivo. Inténtalo de nuevo.")),
+      },
     );
   };
 
@@ -89,10 +104,10 @@ export function Indicadores({ canViewUserBreakdown }: IndicadoresProps) {
       <header className="flex flex-col gap-3 border-b border-border-subtle pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-1">
           <h2 id="perfil-indicadores-titulo" className="font-display text-xl font-bold leading-7 text-foreground">
-            Indicadores de la empresa
+            Indicadores de consumo
           </h2>
           <p className="text-xs leading-4 text-muted">
-            Consumo de tu empresa en {monthLabel(month).toLowerCase()}, con desglose por sede,
+            Así consumió {companyName || "tu empresa"} en {monthLabel(month).toLowerCase()}, por sede,
             departamento y usuario.
           </p>
         </div>
@@ -122,12 +137,17 @@ export function Indicadores({ canViewUserBreakdown }: IndicadoresProps) {
             isLoading={exportConsumption.isPending}
             onPress={exportar}
           >
-            Exportar
+            {exportConsumption.isPending ? "Preparando el reporte…" : "Exportar"}
           </AtButton>
         </div>
       </header>
 
       {exportError && <MlFormAlert title="No pudimos exportar.">{exportError}</MlFormAlert>}
+      {exportOk && (
+        <p role="status" className="text-xs font-semibold leading-4 text-brand">
+          Listo, descargamos el reporte.
+        </p>
+      )}
 
       {indicatorsQuery.isPending ? (
         <div aria-busy="true" className="flex flex-col gap-2">
@@ -145,10 +165,19 @@ export function Indicadores({ canViewUserBreakdown }: IndicadoresProps) {
           onAction={() => indicatorsQuery.refetch()}
           isActionLoading={indicatorsQuery.isFetching}
         />
+      ) : indicators.totalOrders === 0 ? (
+        <MlEmptyState
+          headingLevel={3}
+          illustrationSrc="/images/empty/tomate.png"
+          titleTone="brand"
+          title={`Sin pedidos en ${mesLabel}`}
+          description="Cuando haya pedidos de este período, aquí verás el consumo."
+          className="py-12"
+        />
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <MlKpiCard title="Total de pedidos" value={String(indicators.totalOrders)} subtitle="Suma de todos los pedidos" />
+            <MlKpiCard title="Pedidos del mes" value={String(indicators.totalOrders)} subtitle="En todas las sedes" />
             <MlKpiCard
               title="Pedidos en curso"
               value={String(indicators.inProgressOrders)}
@@ -156,16 +185,16 @@ export function Indicadores({ canViewUserBreakdown }: IndicadoresProps) {
               link={{ label: "Ver pedidos", href: RUTA_PEDIDOS }}
             />
             <MlKpiCard
-              title="Comensales atendidos"
+              title="Personas atendidas"
               value={indicators.dinersServed.toLocaleString("es-VE")}
-              subtitle={`Promedio ${avgDiners} por pedido`}
+              subtitle={`Promedio: ${avgDiners} por pedido`}
             />
             <MlKpiCard
-              title="Inversión del mes"
+              title="Total del mes"
               value={formatPrice(indicators.monthInvestment)}
               subtitle={
                 indicators.monthInvestmentChangePercent !== null
-                  ? `${formatSignedPercent(indicators.monthInvestmentChangePercent)} vs. ${previousMonthLabel(month)}`
+                  ? `${formatSignedPercent(indicators.monthInvestmentChangePercent)} frente a ${previousMonthLabel(month)}`
                   : undefined
               }
               subtitleTone={
@@ -185,7 +214,7 @@ export function Indicadores({ canViewUserBreakdown }: IndicadoresProps) {
                 {peakLabel && <span className="text-[10px] font-semibold leading-4 text-brand">{peakLabel}</span>}
               </div>
               <p className="text-[11px] leading-4 text-muted">
-                Todas las sedes · días hábiles de {monthLabel(month).toLowerCase()}
+                Todas las sedes, solo días hábiles de {monthLabel(month).toLowerCase()}
               </p>
               {indicators.ordersPerDay.length > 0 ? (
                 <MlBarChart
@@ -205,8 +234,8 @@ export function Indicadores({ canViewUserBreakdown }: IndicadoresProps) {
             </div>
 
             <div className="flex flex-col gap-3 rounded-card bg-background p-5">
-              <h3 className="text-sm font-semibold leading-5 text-foreground">Top productos del mes</h3>
-              <p className="text-[11px] leading-4 text-muted">Lo más pedido por toda la empresa</p>
+              <h3 className="text-sm font-semibold leading-5 text-foreground">Lo más pedido</h3>
+              <p className="text-[11px] leading-4 text-muted">Los favoritos de la empresa este mes</p>
               {indicators.topProducts.length > 0 ? (
                 <MlRankedList
                   items={indicators.topProducts.map((product) => ({
@@ -223,8 +252,8 @@ export function Indicadores({ canViewUserBreakdown }: IndicadoresProps) {
 
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-              <h3 className="text-sm font-semibold leading-5 text-foreground">Desglose del consumo</h3>
-              <p className="text-[11px] leading-4 text-muted">El mismo mes visto por sede, por departamento o por usuario</p>
+              <h3 className="text-sm font-semibold leading-5 text-foreground">Consumo detallado</h3>
+              <p className="text-[11px] leading-4 text-muted">{descripcionDesglose}</p>
             </div>
 
             {breakdownQuery.isPending ? (
@@ -254,8 +283,8 @@ export function Indicadores({ canViewUserBreakdown }: IndicadoresProps) {
 
           <p className="flex items-start gap-3 rounded-2xl bg-surface-sand/50 px-4 py-3.5 text-xs leading-[18px] text-foreground">
             <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand" />
-            Exportar entrega el mismo corte que estés viendo, con el histórico del rango seleccionado. El
-            desglose por usuario lo ven el administrador de empresa y el usuario financiero.
+            El archivo incluye la misma vista que estás consultando y el histórico del período elegido.
+            El detalle por usuario solo lo ven el administrador y el financiero.
           </p>
         </>
       )}
