@@ -625,7 +625,7 @@ export function OrCompanyRequestWizard({
                       maxLength={20}
                     />
                   </div>
-                  <p id={taxIdHelpId} className="text-xs font-semibold leading-4 text-accent">
+                  <p id={taxIdHelpId} className="text-pretty text-xs font-semibold leading-4 text-accent">
                     Escríbelo como aparece en el registro fiscal. Ejemplo: J-123456789.
                   </p>
                 </div>
@@ -667,7 +667,7 @@ export function OrCompanyRequestWizard({
                     isInvalid={Boolean(errors.contactPhone)}
                     errorMessage={errors.contactPhone}
                   />
-                  <p id={phoneHelpId} className="px-[19px] text-xs font-semibold leading-4 text-placeholder">
+                  <p id={phoneHelpId} className="text-pretty px-[19px] text-xs font-semibold leading-4 text-placeholder">
                     Si el número no es de Venezuela, busca el código del país en la lista.
                   </p>
                 </div>
@@ -684,7 +684,7 @@ export function OrCompanyRequestWizard({
                     aria-required="true"
                     aria-describedby={needHelpId}
                   />
-                  <p id={needHelpId} className="px-[19px] text-xs font-semibold leading-4 text-placeholder">
+                  <p id={needHelpId} className="text-pretty px-[19px] text-xs font-semibold leading-4 text-placeholder">
                     Por ejemplo: Almuerzos para las reuniones de los lunes.
                   </p>
                 </div>

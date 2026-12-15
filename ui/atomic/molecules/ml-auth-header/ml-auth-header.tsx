@@ -18,13 +18,13 @@ export function MlAuthHeader({
         ref={titleRef}
         tabIndex={titleRef ? -1 : undefined}
         className={cn(
-          "font-display text-[34px] font-black leading-[1.15] tracking-[-0.04em] text-brand outline-none sm:text-[41px] sm:leading-[46px]",
+          "text-balance font-display text-[34px] font-black leading-[1.15] tracking-[-0.04em] text-brand outline-none sm:text-[41px] sm:leading-[46px]",
           animateTitle && "ofi-title-weight",
         )}
       >
         {title}
       </h1>
-      {subtitle && <p className="text-base font-semibold leading-[21px] text-foreground">{subtitle}</p>}
+      {subtitle && <p className="text-balance text-base font-semibold leading-[21px] text-foreground">{subtitle}</p>}
     </div>
   );
 }

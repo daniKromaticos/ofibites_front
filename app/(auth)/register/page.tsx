@@ -138,7 +138,7 @@ function RequestSent({ request }: { request: CompanyRequestResponse }) {
                 >
                   {index + 1}
                 </span>
-                <p className="min-w-0 break-words pt-0.5 text-[13px] font-semibold leading-[19px] text-foreground">
+                <p className="min-w-0 text-pretty break-words pt-0.5 text-[13px] font-semibold leading-[19px] text-foreground">
                   {text}
                 </p>
               </li>
@@ -146,7 +146,7 @@ function RequestSent({ request }: { request: CompanyRequestResponse }) {
           </ol>
         </section>
 
-        <p className="mt-[42px] text-center text-[13px] font-semibold text-placeholder">
+        <p className="mt-[42px] text-balance text-center text-[13px] font-semibold text-placeholder">
           ¿Algo no quedó claro? Escríbenos a{" "}
           <a href="mailto:hola@ofibites.com" className={LINK_CLASSES}>
             hola@ofibites.com
