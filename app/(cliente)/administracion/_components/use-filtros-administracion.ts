@@ -9,8 +9,8 @@ import { MemberStatus } from "@/domain/models";
 const ESTADOS: readonly MemberStatus[] = ["active", "pending", "inactive"];
 
 /** `?orden=`: el Figma solo muestra "Nombre" cerrado; se añade "Última conexión" como segunda opción razonable. */
-export type OrdenMiembros = "nombre" | "conexion";
-const ORDENES: readonly OrdenMiembros[] = ["nombre", "conexion"];
+export type OrdenMiembros = "nombre" | "rol" | "departamento" | "conexion";
+const ORDENES: readonly OrdenMiembros[] = ["nombre", "rol", "departamento", "conexion"];
 const ORDEN_POR_DEFECTO: OrdenMiembros = "nombre";
 const MAX_BUSQUEDA = 100;
 

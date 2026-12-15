@@ -79,8 +79,8 @@ export function OrMemberFiltersBar({
     <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-center", className)}>
       <MlSearchBar
         variant="catalog"
-        label="Buscar usuario o correo"
-        placeholder="Buscar usuario o correo"
+        label="Buscar por nombre o correo"
+        placeholder="Buscar por nombre o correo"
         value={search}
         onValueChange={onSearchChange}
         // Dentro de la card blanca de la tabla: buscador crema de 40 px y sin borde, como el de pedidos.

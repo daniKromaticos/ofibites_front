@@ -23,7 +23,7 @@ import {
 } from "@/domain/models";
 import { useAuthStore } from "@/domain/stores";
 import { CompanyMember } from "@/domain/types";
-import { formatCaracasDateSlash, parseInternationalPhone, PHONE_ERROR_MESSAGE } from "@/shared/utils";
+import { formatCaracasDateSlash, parseInternationalPhone } from "@/shared/utils";
 import { AtButton, AtModal, AtSkeleton } from "@/ui/atomic/atoms";
 import { MlEmptyState, MlRoleGuide } from "@/ui/atomic/molecules";
 import { OrConfirmModal, OrMemberForm, OrMemberFormErrors, OrMemberFormField, OrMemberFormValues } from "@/ui/atomic/organisms";
@@ -115,6 +115,8 @@ function FormularioEdicion({ member }: FormularioEdicionProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
   const [showDeactivate, setShowDeactivate] = useState(false);
+  const [showReactivate, setShowReactivate] = useState(false);
+  const [showLeave, setShowLeave] = useState(false);
   const [isTogglingActive, setIsTogglingActive] = useState(false);
 
   const departmentOptions = departmentsQuery.data ?? [];
@@ -139,12 +141,12 @@ function FormularioEdicion({ member }: FormularioEdicionProps) {
       return;
     }
     if (!valores.role) {
-      setErrores({ role: "Selecciona un rol." });
+      setErrores({ role: "Elige un rol para continuar." });
       return;
     }
     // Solo se valida si se tocó: un teléfono viejo con otro formato no debe impedir guardar otros cambios.
     if (valores.phone !== (member.phone ?? "") && valores.phone && !parseInternationalPhone(valores.phone).ok) {
-      setErrores({ phone: PHONE_ERROR_MESSAGE });
+      setErrores({ phone: "Revisa el número de teléfono." });
       return;
     }
     setErrores({});
@@ -170,6 +172,10 @@ function FormularioEdicion({ member }: FormularioEdicionProps) {
     );
   };
 
+  // Los campos del formulario cambiaron respecto al usuario cargado (el estado activo se guarda al instante).
+  const hayCambios = JSON.stringify(valores) !== JSON.stringify(valoresDesde(member));
+  const salir = () => (hayCambios ? setShowLeave(true) : router.push(RUTA_ADMINISTRACION));
+
   const reactivar = () => {
     setIsTogglingActive(true);
     updateMember.mutate(
@@ -177,7 +183,10 @@ function FormularioEdicion({ member }: FormularioEdicionProps) {
       {
         onSuccess: () => setIsActive(true),
         onError: (error) => setFormError(mensajeErrorMiembro(error, "No pudimos reactivar al usuario.")),
-        onSettled: () => setIsTogglingActive(false),
+        onSettled: () => {
+          setIsTogglingActive(false);
+          setShowReactivate(false);
+        },
       },
     );
   };
@@ -209,11 +218,16 @@ function FormularioEdicion({ member }: FormularioEdicionProps) {
             Editar usuario
           </h1>
           <p className="max-w-[52ch] text-sm leading-[22px] text-muted">
-            Ajusta sus datos, su rol o su acceso. Los cambios se aplican de inmediato.
+            Ajusta los datos, el rol o el acceso. Los cambios se aplican al guardar.
           </p>
         </div>
         <Link
           href={RUTA_ADMINISTRACION}
+          onClick={(event) => {
+            if (!hayCambios) return;
+            event.preventDefault();
+            setShowLeave(true);
+          }}
           className="text-sm font-medium leading-5 text-foreground underline-offset-4 hover:underline"
         >
           ‹ Volver a usuarios
@@ -237,17 +251,19 @@ function FormularioEdicion({ member }: FormularioEdicionProps) {
             statusLabel: MEMBER_STATUS_LABELS[status],
             statusTone: MEMBER_STATUS_TONES[status],
             lastSeenLabel: formatMemberLastSeen(member.lastSeenAt),
-            createdLabel: `Creado el ${formatCaracasDateSlash(member.createdAt)}`,
+            createdLabel: `Invitado el ${formatCaracasDateSlash(member.createdAt)}`,
           }}
           isActive={isActive}
-          onActiveChange={(nuevoEstado) => (nuevoEstado ? reactivar() : setShowDeactivate(true))}
-          deactivateBlockedReason={esUnoMismo ? "No puedes desactivar tu propia cuenta." : null}
+          onActiveChange={(nuevoEstado) =>
+            nuevoEstado ? setShowReactivate(true) : setShowDeactivate(true)
+          }
+          deactivateBlockedReason={esUnoMismo ? "No puedes desactivar tu propio usuario." : null}
           formError={formError}
           onSubmit={guardar}
-          onCancel={() => router.push(RUTA_ADMINISTRACION)}
+          onCancel={salir}
           isSubmitting={updateMember.isPending && !isTogglingActive}
           submitLabel="Guardar cambios"
-          onDeactivateClick={() => (isActive ? setShowDeactivate(true) : reactivar())}
+          onDeactivateClick={() => (isActive ? setShowDeactivate(true) : setShowReactivate(true))}
           deactivateLabel={isActive ? "Desactivar usuario" : "Reactivar usuario"}
         />
         <MlRoleGuide items={ROLE_GUIDE_ITEMS} />
@@ -258,10 +274,31 @@ function FormularioEdicion({ member }: FormularioEdicionProps) {
         onClose={() => setShowDeactivate(false)}
         onConfirm={confirmarDesactivar}
         title={`¿Desactivar a ${name}?`}
-        description="Pierde acceso a la plataforma de inmediato. Sus pedidos y facturas se conservan y puedes reactivarlo cuando quieras."
+        description="Perderá el acceso a la plataforma de inmediato. Sus pedidos y facturas se conservan y puedes reactivarlo cuando quieras."
         confirmLabel="Desactivar usuario"
         isDestructive
         isConfirming={isTogglingActive}
+      />
+
+      <OrConfirmModal
+        isOpen={showReactivate}
+        onClose={() => setShowReactivate(false)}
+        onConfirm={reactivar}
+        title={`¿Reactivar a ${name}?`}
+        description="Recuperará el acceso con su rol y sede actuales."
+        confirmLabel="Reactivar usuario"
+        isConfirming={isTogglingActive}
+      />
+
+      <OrConfirmModal
+        isOpen={showLeave}
+        onClose={() => setShowLeave(false)}
+        onConfirm={() => router.push(RUTA_ADMINISTRACION)}
+        title="¿Salir sin guardar?"
+        description="Los cambios que hiciste no se van a guardar."
+        confirmLabel="Salir sin guardar"
+        cancelLabel="Seguir editando"
+        isDestructive
       />
 
       <AtModal isOpen={showSuccess} onOpenChange={(open) => !open && setShowSuccess(false)} placement="center" size="sm">
@@ -270,14 +307,14 @@ function FormularioEdicion({ member }: FormularioEdicionProps) {
             <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-full bg-surface-sand text-brand">
               <Sparkles className="size-5" />
             </span>
-            <span className="font-display text-xl font-bold leading-7 text-foreground">Usuario editado</span>
+            <span className="font-display text-xl font-bold leading-7 text-foreground">Cambios guardados</span>
           </ModalHeader>
           <ModalBody className="px-6 py-2">
-            <p className="text-sm leading-[22px] text-muted">Se han realizado los cambios en este usuario</p>
+            <p className="text-sm leading-[22px] text-muted">Actualizamos los datos de {name}.</p>
           </ModalBody>
           <ModalFooter className="px-6 pb-6 pt-4">
             <AtButton size="md" onPress={() => setShowSuccess(false)}>
-              Aceptar
+              Listo
             </AtButton>
           </ModalFooter>
         </ModalContent>

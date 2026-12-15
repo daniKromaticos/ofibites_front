@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-import { cn, SelectItem } from "@heroui/react";
+import { cn, SelectItem, Tooltip } from "@heroui/react";
 
 import { CompanyRole } from "@/domain/types";
 import {
@@ -185,7 +185,7 @@ export function OrMemberForm({
             <AtSelect
               label="Departamento"
               labelPlacement="outside-top"
-              placeholder="Selecciona un departamento"
+              placeholder="Elige un departamento"
               selectedKeys={values.departmentId ? [values.departmentId] : []}
               onChange={(event) => onChange("departmentId", event.target.value)}
               isLoading={isLoadingDepartments}
@@ -203,7 +203,7 @@ export function OrMemberForm({
             <AtSelect
               label="Sede a la que pertenece"
               labelPlacement="outside-top"
-              placeholder="Selecciona una sede"
+              placeholder="Elige una sede"
               selectedKeys={values.branchId ? [values.branchId] : []}
               onChange={(event) => onChange("branchId", event.target.value)}
               isLoading={isLoadingBranches}
@@ -220,7 +220,7 @@ export function OrMemberForm({
           <AtSelect
             label="Rol de usuario"
             labelPlacement="outside-top"
-            placeholder="Selecciona un rol"
+            placeholder="Elige un rol"
             selectedKeys={values.role ? [values.role] : []}
             onChange={(event) =>
               onChange("role", event.target.value as CompanyRole)
@@ -238,15 +238,19 @@ export function OrMemberForm({
 
         {!isCreate && (
           <div className="flex flex-col gap-1.5 bg-background px-4 py-3 rounded-control sm:w-fit">
-            <AtSwitch
-              isSelected={isActive}
-              onValueChange={onActiveChange}
-              isDisabled={Boolean(motivoBloqueo)}
-              aria-label="Estado del usuario"
-              aria-describedby={motivoBloqueo ? motivoBloqueoId : undefined}
-            >
-              {isActive ? "Activo" : "Inactivo"}
-            </AtSwitch>
+            <Tooltip content="Si lo desactivas, pierde el acceso al guardar." isDisabled={!isActive} placement="top-start">
+              <div className="w-fit">
+                <AtSwitch
+                  isSelected={isActive}
+                  onValueChange={onActiveChange}
+                  isDisabled={Boolean(motivoBloqueo)}
+                  aria-label="Estado del usuario"
+                  aria-describedby={motivoBloqueo ? motivoBloqueoId : undefined}
+                >
+                  {isActive ? "Activo" : "Inactivo"}
+                </AtSwitch>
+              </div>
+            </Tooltip>
             {motivoBloqueo && (
               <p
                 id={motivoBloqueoId}
@@ -261,7 +265,7 @@ export function OrMemberForm({
         {!isCreate && (
           <p className="bg-background px-4 py-3 rounded-control text-muted text-xs leading-[18px]">
             El correo no se puede cambiar. Si la persona cambió de correo,
-            desactiva este usuario y crea uno nuevo.
+            desactiva este usuario e invítala con el nuevo.
           </p>
         )}
       </div>

@@ -11,10 +11,10 @@ export const COMPANY_ROLE_LABELS: Record<CompanyRole, string> = {
 
 /** Descripción de "¿Qué puede hacer cada rol?" (añadir/editar usuario), texto literal del Figma. */
 export const COMPANY_ROLE_DESCRIPTIONS: Record<CompanyRole, string> = {
-  COMPANY_ADMIN: "Ve todo, gestiona usuarios y sedes, y aprueba pedidos de monto alto.",
-  COMPANY_BUYER: "Arma y confirma pedidos. No gestiona usuarios ni paga facturas.",
-  COMPANY_FINANCE: "Paga y concilia facturas. No crea pedidos.",
-  COMPANY_APPROVER: "Aprueba o rechaza pedidos que superan el umbral configurado.",
+  COMPANY_ADMIN: "Ve todos los pedidos y facturas, gestiona usuarios, sedes y puede aprobar pedidos de monto alto.",
+  COMPANY_BUYER: "Hace, repite pedidos y puede modificarlos antes de la confirmación. No gestiona usuarios.",
+  COMPANY_FINANCE: "Paga facturas y registra pagos. No hace pedidos ni gestiona usuarios.",
+  COMPANY_APPROVER: "Aprueba o rechaza pedidos de monto alto antes de que se preparen. Próximamente.",
 };
 
 /** Orden de los roles en el select y en la tarjeta de ayuda, igual que el Figma. */
@@ -38,6 +38,13 @@ export const MEMBER_STATUS_LABELS: Record<MemberStatus, string> = {
   active: "Activo",
   inactive: "Inactivo",
   pending: "Pendiente",
+};
+
+/** Opciones del filtro "Estado": en plural, a diferencia del chip de la fila. */
+export const MEMBER_STATUS_FILTER_LABELS: Record<MemberStatus, string> = {
+  active: "Activos",
+  inactive: "Inactivos",
+  pending: "Pendientes",
 };
 
 /** Tono del chip de estado del miembro (subconjunto de `AtStatusChipTone`, el mismo chip que "Pedidos realizados"). */

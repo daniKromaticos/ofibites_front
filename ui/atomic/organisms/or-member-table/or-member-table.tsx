@@ -23,7 +23,7 @@ import { AtAvatar, AtStatusChip } from "@/ui/atomic/atoms";
 
 import { OrMemberTableProps, OrMemberTableRow } from "./or-member-table.types";
 
-const NO_PUEDES_DESACTIVARTE = "No puedes desactivar tu propia cuenta.";
+const NO_PUEDES_DESACTIVARTE = "No puedes desactivar tu propio usuario.";
 
 const vineta = <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-primary/45" />;
 

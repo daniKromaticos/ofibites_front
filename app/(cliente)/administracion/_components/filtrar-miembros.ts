@@ -43,7 +43,7 @@ export function construirFilaMiembro(
     lastSeenLabel: formatMemberLastSeen(member.lastSeenAt),
     editHref: rutaMiembro(member.id),
     canResendInvite: status === "pending",
-    canResetPassword: status !== "pending",
+    canResetPassword: status === "active",
     isActive: member.isActive,
     isSelf: Boolean(currentUserId) && member.userId === currentUserId,
     status,
@@ -71,6 +71,10 @@ export function filtrarMiembros(
 }
 
 const porNombre = (a: FilaMiembro, b: FilaMiembro) => a.name.localeCompare(b.name, "es");
+const porRol = (a: FilaMiembro, b: FilaMiembro) =>
+  a.roleLabel.localeCompare(b.roleLabel, "es") || porNombre(a, b);
+const porDepartamento = (a: FilaMiembro, b: FilaMiembro) =>
+  (a.departmentLabel ?? "").localeCompare(b.departmentLabel ?? "", "es") || porNombre(a, b);
 const porConexionDesc = (a: FilaMiembro, b: FilaMiembro) => {
   if (!a.lastSeenAt && !b.lastSeenAt) return porNombre(a, b);
   if (!a.lastSeenAt) return 1;
@@ -78,7 +82,9 @@ const porConexionDesc = (a: FilaMiembro, b: FilaMiembro) => {
   return Date.parse(b.lastSeenAt) - Date.parse(a.lastSeenAt);
 };
 
-/** "Ordenar por: Nombre" (A-Z) o "Última conexión" (más reciente primero). */
+/** "Ordenar por": nombre, rol y departamento (A-Z) o última conexión (más reciente primero). */
 export function ordenarMiembros(filas: FilaMiembro[], orden: OrdenMiembros): FilaMiembro[] {
-  return [...filas].sort(orden === "conexion" ? porConexionDesc : porNombre);
+  return [...filas].sort(
+    { nombre: porNombre, rol: porRol, departamento: porDepartamento, conexion: porConexionDesc }[orden],
+  );
 }
