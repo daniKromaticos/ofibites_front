@@ -132,8 +132,8 @@ export function DetallePedido({ orderId, qa }: DetallePedidoProps) {
     { label: "Hora de entrega", value: horaPared(order.deliveryTime) },
     { label: "Nº de comensales", value: order.diners ? personasTexto(order.diners) : null },
     { label: "Dirección de entrega", value: direccion },
-    { label: "Contacto en recepción", value: contacto },
-    { label: "Usuario que realizó el pedido", value: quien },
+    { label: "Quién recibe", value: contacto },
+    { label: "Pedido hecho por", value: quien },
     { label: "Método de pago", value: pago.metodoPago },
     { label: "Notas", value: order.notes },
   ].filter((fila) => fila.value);

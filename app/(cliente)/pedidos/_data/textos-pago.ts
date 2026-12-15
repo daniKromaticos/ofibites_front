@@ -3,6 +3,7 @@ import {
   dateOnlyFromApi,
   formatCaracasDateSlash,
   formatCaracasTime,
+  formatDateOnlyCompact,
   formatWallTime,
   getApiErrorMessage,
   isApiError,
@@ -28,6 +29,24 @@ export function diaMesPura(value: string | null | undefined): string {
   return fechaPura(value).slice(0, 5);
 }
 
+/** "26 sep" de una fecha pura (avisos y notas de pago). */
+export function diaMesPuraTexto(value: string | null | undefined): string {
+  const fecha = dateOnlyFromApi(value);
+  return fecha ? formatDateOnlyCompact(fecha, false) : "—";
+}
+
+/** "6 nov 2026" de una fecha pura (vencimientos en los avisos). */
+export function fechaLargaPura(value: string | null | undefined): string {
+  const fecha = dateOnlyFromApi(value);
+  return fecha ? formatDateOnlyCompact(fecha) : "—";
+}
+
+/** "26 sep" de un instante, en hora de Caracas. */
+export function diaMesTexto(iso: string): string {
+  const [dia, mes] = formatCaracasDateSlash(iso).split("/");
+  return formatDateOnlyCompact(`2000-${mes}-${dia}`, false);
+}
+
 /** "26/09" de un instante, en hora de Caracas. */
 export function diaMes(iso: string): string {
   return formatCaracasDateSlash(iso).slice(0, 5);
@@ -51,7 +70,7 @@ export function esHoy(iso: string, now: Date = new Date()): boolean {
 
 /** "hoy a las 10:02 a. m." o "el 27/09 a las 10:02 a. m.". */
 export function cuando(iso: string, now?: Date): string {
-  return esHoy(iso, now) ? `hoy a las ${hora(iso)}` : `el ${diaMes(iso)} a las ${hora(iso)}`;
+  return esHoy(iso, now) ? `hoy a las ${hora(iso)}` : `el ${diaMesTexto(iso)} a las ${hora(iso)}`;
 }
 
 /** "hoy, 10:02 a. m." o "27/09, 10:02 a. m." (filas "Lo subió" / "Lo validó"). */

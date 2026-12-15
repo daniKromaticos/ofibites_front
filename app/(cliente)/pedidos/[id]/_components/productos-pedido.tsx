@@ -133,7 +133,7 @@ export function ProductosPedido({ items, diners }: ProductosPedidoProps) {
                 grupo="Complementos"
                 pista="se suman a las cajas, no las reemplazan"
                 columnaPrecio="PRECIO UNIT."
-                columnaCantidad="UNIDADES"
+                columnaCantidad="CANTIDAD"
                 lineas={complementos}
                 todas={items}
               />

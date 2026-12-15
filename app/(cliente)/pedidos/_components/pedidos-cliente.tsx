@@ -184,9 +184,9 @@ export function PedidosCliente({ estadoQa }: PedidosClienteProps) {
         <MlEmptyState
           headingLevel={2}
           illustrationSrc="/images/empty/tomate.png"
-          title="Todavía no has hecho ningún pedido"
-          description="Cuando hagas el primero, aquí vas a ver su estado de entrega y vas a poder repetirlo en dos clics."
-          actionLabel="Hacer mi primer pedido"
+          title="Todavía no hay pedidos"
+          description="Cuando hagan el primero, aparecerá aquí con su estado de entrega y de pago."
+          actionLabel="Hacer pedido"
           actionHref={RUTA_ORDENAR}
         />
       </div>
@@ -261,7 +261,7 @@ export function PedidosCliente({ estadoQa }: PedidosClienteProps) {
               illustrationSrc="/images/empty/tomate.png"
               titleTone="brand"
               title="No encontramos pedidos con esos filtros"
-              description="Prueba con un rango de fechas más amplio, o quita alguno de los filtros que tienes activos."
+              description="Prueba con un rango de fechas más amplio o quita algún filtro."
               actionLabel={hayFiltrosActivos ? "Limpiar filtros" : undefined}
               actionVariant="bordered"
               onAction={hayFiltrosActivos ? limpiarFiltros : undefined}
@@ -281,11 +281,11 @@ export function PedidosCliente({ estadoQa }: PedidosClienteProps) {
             Pedidos realizados
           </h1>
           <p className="text-sm leading-[17px] text-brand">
-            Todo lo que ha pedido tu empresa, con su estado de entrega y de pago.
+            Los pedidos de tu empresa, con su estado de entrega y de pago.
           </p>
         </div>
         <AtButton as={Link} href={RUTA_ORDENAR} size="md" startContent={<Plus aria-hidden="true" className="size-4" />}>
-          Nuevo pedido
+          Hacer pedido
         </AtButton>
       </div>
 

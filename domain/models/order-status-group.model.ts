@@ -4,7 +4,7 @@ import { OrderStatusGroup } from "@/domain/types";
 export const ORDER_STATUS_GROUP_LABELS: Record<OrderStatusGroup, string> = {
   received: "Recibido",
   scheduled: "Programado",
-  in_transit: "En tránsito",
+  in_transit: "En camino",
   delivered: "Entregado",
   cancelled: "Cancelado",
 };

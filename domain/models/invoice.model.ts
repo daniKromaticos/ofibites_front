@@ -25,13 +25,19 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
 export const PAYMENT_METHODS: readonly PaymentMethod[] = ["MOBILE_PAYMENT", "TRANSFER_VES", "TRANSFER_USD", "ZELLE"];
 
 /**
- * Columna PAGO de "Pedidos realizados" (Figma `3562:1180` solo dibuja "Pendiente" y "Completado"; acordado en T-06b):
- * `PAID` → Completado, `VOID` → Anulada y el resto → Pendiente.
+ * Columna PAGO de "Pedidos realizados" (textos de Gaby, T-53): Por pagar, Por confirmar, Pagado, No validado y
+ * A crédito (`PENDING` de una factura a crédito). `VOID` → Anulada; la vencida cuenta como "Por pagar".
  */
-export function paymentStatusListView(status: InvoicePaymentStatus): PaymentStatusView {
-  if (status === "PAID") return { label: "Completado", tone: "success" };
+export function paymentStatusListView(
+  status: InvoicePaymentStatus,
+  isCredit = false,
+): PaymentStatusView {
+  if (status === "PAID") return { label: "Pagado", tone: "success" };
   if (status === "VOID") return { label: "Anulada", tone: "neutral" };
-  return { label: "Pendiente", tone: "danger" };
+  if (status === "IN_REVIEW") return { label: "Por confirmar", tone: "warning" };
+  if (status === "REJECTED") return { label: "No validado", tone: "danger" };
+  if (status === "PENDING" && isCredit) return { label: "A crédito", tone: "warning" };
+  return { label: "Por pagar", tone: "danger" };
 }
 
 /** Chip de pago del detalle del pedido (Figma `3632:1686`, `3634:1842`, `3628:1608`, `3724:3013`, `3726:3051`). */
@@ -42,7 +48,7 @@ export function paymentStatusDetailView(invoice: Pick<OrderInvoice, "paymentStat
     case "IN_REVIEW":
       return { label: "Pago por confirmar", tone: "warning" };
     case "REJECTED":
-      return { label: "Comprobante rechazado", tone: "danger" };
+      return { label: "Comprobante no validado", tone: "danger" };
     case "OVERDUE":
       return { label: "Vencida", tone: "danger" };
     case "VOID":
@@ -57,7 +63,7 @@ export const PAYMENT_RECORD_STATUS_VIEW: Record<InvoicePaymentRecordStatus, Paym
   PENDING_REVIEW: { label: "En revisión", tone: "warning" },
   APPROVED: { label: "Validado", tone: "success" },
   REJECTED: { label: "Rechazado", tone: "danger" },
-  WITHDRAWN: { label: "Cancelado", tone: "neutral" },
+  WITHDRAWN: { label: "Retirado", tone: "neutral" },
 };
 
 /** Quién reporta pagos (contrato T-06, punto 3): `COMPANY_ADMIN` o `canPayInvoices` en la empresa activa. */

@@ -24,7 +24,7 @@ export function MlCreditLineCard({
   const titulo = isBlocked ? "Línea de crédito bloqueada" : "Línea de crédito";
   const porcentaje = usedRatio === null ? null : Math.round(Math.min(1, Math.max(0, usedRatio)) * 100);
   const filas = [
-    { label: "Comprometido", value: committedLabel, clase: "text-strength-medium-foreground" },
+    { label: "En uso", value: committedLabel, clase: "text-strength-medium-foreground" },
     availableLabel !== null && {
       label: "Disponible",
       value: isBlocked ? `${availableLabel} · bloqueado` : availableLabel,

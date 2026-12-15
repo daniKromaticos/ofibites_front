@@ -50,9 +50,11 @@ import {
   cuandoCorto,
   desdeHace,
   diaMes,
-  diaMesPura,
+  diaMesPuraTexto,
+  diaMesTexto,
   esHoy,
   esPdf,
+  fechaLargaPura,
   fechaPura,
   hora,
   mensajeErrorPago,
@@ -199,10 +201,16 @@ export function usePagoPedido(order: Order | undefined) {
 
   const bajarFactura = () => {
     setErrorAccion(null);
-    descargarFactura.mutateAsync(invoice).catch((err: unknown) => {
-      setErrorAccion(getApiErrorMessage(err, "No pudimos descargar la factura. Inténtalo de nuevo."));
-      if (!modal) enfocar(AVISO_ID);
-    });
+    descargarFactura
+      .mutateAsync(invoice)
+      .then(() => {
+        setAviso({ tone: "success", texto: "Listo, descargamos la factura." });
+        if (!modal) enfocar(AVISO_ID);
+      })
+      .catch((err: unknown) => {
+        setErrorAccion(getApiErrorMessage(err, "No pudimos descargar la factura. Inténtalo de nuevo."));
+        if (!modal) enfocar(AVISO_ID);
+      });
   };
   const bajarComprobante = () => {
     if (!ultimo) return;
@@ -236,8 +244,8 @@ export function usePagoPedido(order: Order | undefined) {
         setAviso({
           tone: "success",
           texto: reemplaza
-            ? "Enviamos el nuevo comprobante y cancelamos el anterior. Finanzas lo revisa en máximo 1 día hábil."
-            : "Recibimos tu comprobante. Finanzas lo revisa en máximo 1 día hábil; te avisamos por la campana.",
+            ? "Enviamos el nuevo comprobante y retiramos el anterior. Ofibites lo revisa en un máximo de 1 día hábil."
+            : "Recibimos tu comprobante. Ofibites lo revisa en un máximo de 1 día hábil; te avisamos por la campana.",
         });
         enfocar(AVISO_ID);
       })
@@ -250,12 +258,12 @@ export function usePagoPedido(order: Order | undefined) {
       .mutateAsync({ invoiceId: invoice.id, orderId: order.id, paymentId: ultimo.id })
       .then(() => {
         setModal(null);
-        setAviso({ tone: "neutral", texto: "Cancelaste el envío del comprobante. La factura vuelve a estar pendiente de pago." });
+        setAviso({ tone: "neutral", texto: "Retiramos el comprobante. Puedes subir otro cuando quieras." });
         enfocar(AVISO_ID);
       })
       .catch((err: unknown) => {
         setModal(null);
-        setAviso({ tone: "danger", texto: getApiErrorMessage(err, "No pudimos cancelar el envío. Inténtalo de nuevo.") });
+        setAviso({ tone: "danger", texto: getApiErrorMessage(err, "No pudimos retirar el comprobante. Inténtalo de nuevo.") });
         enfocar(AVISO_ID);
       });
   };
@@ -266,23 +274,23 @@ export function usePagoPedido(order: Order | undefined) {
     const recibido = ultimo?.status === "APPROVED" ? ultimo : null;
     banner = {
       tone: "success",
-      title: "Finanzas confirmó tu pago",
+      title: "Ofibites confirmó tu pago",
       children: [
         recibido
-          ? `Recibimos ${formatPrice(invoice.amountPaid)} el ${diaMesPura(recibido.paymentDate)} por ${PAYMENT_METHOD_LABELS[recibido.method]}.`
+          ? `Recibimos ${formatPrice(invoice.amountPaid)} por ${PAYMENT_METHOD_LABELS[recibido.method]} el ${diaMesPuraTexto(recibido.paymentDate)}.`
           : `Recibimos ${formatPrice(invoice.amountPaid)}.`,
         invoice.paidAt
-          ? `La factura ${numeroFactura} quedó saldada el ${diaMes(invoice.paidAt)} a las ${hora(invoice.paidAt)}.`
-          : `La factura ${numeroFactura} quedó saldada.`,
+          ? `La factura ${numeroFactura} quedó pagada el ${diaMesTexto(invoice.paidAt)} a las ${hora(invoice.paidAt)}.`
+          : `La factura ${numeroFactura} quedó pagada.`,
       ].join(" "),
     };
   } else if (estado === "IN_REVIEW" && ultimo) {
     banner = {
       tone: "warning",
-      title: "Recibimos tu comprobante, falta que finanzas lo confirme",
+      title: "Recibimos tu comprobante y Ofibites lo está revisando",
       children: [
         `Enviado ${cuando(ultimo.submittedAt)} por ${formatPrice(ultimo.amount)} · Ref. ${ultimo.reference}.`,
-        "Te avisamos en máximo 1 día hábil. Tu pedido sigue su curso normal.",
+        "Te avisamos en un máximo de 1 día hábil. Mientras tanto, el pedido sigue su curso.",
         invoice.isOverdue ? `La factura venció el ${vencida}: hasta que se confirme el pago tu empresa no puede crear pedidos nuevos.` : "",
       ]
         .filter(Boolean)
@@ -290,7 +298,7 @@ export function usePagoPedido(order: Order | undefined) {
       actions: [
         { label: "Ver comprobante", onPress: abrirComprobante, variant: "bordered" },
         ...(puedePagar
-          ? [{ label: "Cancelar envío", onPress: () => setModal("cancelar-envio"), variant: "danger-bordered" as const }]
+          ? [{ label: "Retirar comprobante", onPress: () => setModal("cancelar-envio"), variant: "danger-bordered" as const }]
           : []),
       ],
     };
@@ -298,10 +306,10 @@ export function usePagoPedido(order: Order | undefined) {
     banner = {
       tone: "danger",
       titleColor: "foreground",
-      title: "Finanzas rechazó tu comprobante de pago",
+      title: "No pudimos validar tu comprobante",
       children: [
         ultimo.rejectionReason ? `${ultimo.rejectionReason.replace(/\.$/, "")}.` : "",
-        ultimo.reviewedAt ? `Revisado el ${diaMes(ultimo.reviewedAt)} a las ${hora(ultimo.reviewedAt)}.` : "",
+        ultimo.reviewedAt ? `Revisado el ${diaMesTexto(ultimo.reviewedAt)} a las ${hora(ultimo.reviewedAt)}.` : "",
       ]
         .filter(Boolean)
         .join(" "),
@@ -311,15 +319,14 @@ export function usePagoPedido(order: Order | undefined) {
       ],
     };
   } else if (estado === "OVERDUE") {
-    const atraso = invoice.daysUntilDue !== null ? `, ${dueDistanceLabel(invoice.daysUntilDue)}` : "";
     banner = {
       tone: "danger",
       title: "La factura de este pedido está vencida",
       children: [
-        `${numeroFactura} venció el ${vencida}${atraso}. Mientras siga vencida tu empresa no puede crear pedidos nuevos.`,
+        `La factura ${numeroFactura} venció el ${fechaLargaPura(invoice.dueDate)}. Págala para poder programar pedidos nuevos.`,
         // `OVERDUE` tapa a `REJECTED` en el estado derivado: el motivo del último rechazo no se pierde.
         rechazadoVencida
-          ? `Finanzas rechazó tu último comprobante${ultimo?.rejectionReason ? `: ${ultimo.rejectionReason.replace(/\.$/, "")}` : ""}.`
+          ? `No pudimos validar tu último comprobante${ultimo?.rejectionReason ? `: ${ultimo.rejectionReason.replace(/\.$/, "")}` : ""}.`
           : "",
       ]
         .filter(Boolean)
@@ -329,8 +336,8 @@ export function usePagoPedido(order: Order | undefined) {
   } else if (estado === "PENDING" && invoice.isCredit) {
     banner = {
       tone: "credit",
-      title: "Este pedido se cargó a tu línea de crédito",
-      children: `La factura ${numeroFactura} vence el ${vencida}. No hace falta subir comprobante: se paga al vencimiento.`,
+      title: "Este pedido se cargó a la línea de crédito de tu empresa",
+      children: `La factura ${numeroFactura} vence el ${fechaLargaPura(invoice.dueDate)}. Cuando la pagues, sube aquí el comprobante.`,
     };
   }
 
@@ -367,7 +374,7 @@ export function usePagoPedido(order: Order | undefined) {
         title: "Pago completado",
         texto:
           ultimo?.status === "APPROVED" && ultimo.reviewedAt
-            ? `Validado por Finanzas el ${diaMes(ultimo.reviewedAt)} · Ref. ${ultimo.reference}`
+            ? `Confirmado por Ofibites el ${diaMesTexto(ultimo.reviewedAt)} · Ref. ${ultimo.reference}`
             : invoice.paidAt
               ? `Saldada el ${diaMes(invoice.paidAt)}`
               : `Factura ${numeroFactura}`,
@@ -378,15 +385,15 @@ export function usePagoPedido(order: Order | undefined) {
         tone: "warning",
         title: "Pago por confirmar",
         texto: ultimo
-          ? `Comprobante enviado ${esHoy(ultimo.submittedAt) ? "hoy" : `el ${diaMes(ultimo.submittedAt)}`} · respuesta en 1 día hábil`
-          : "Respuesta en 1 día hábil",
+          ? `Enviaste el comprobante ${esHoy(ultimo.submittedAt) ? "hoy" : `el ${diaMesTexto(ultimo.submittedAt)}`}. Respondemos en un máximo de 1 día hábil.`
+          : "Respondemos en un máximo de 1 día hábil.",
       };
       break;
     case "REJECTED":
       nota = {
         tone: "danger",
-        title: "Comprobante rechazado",
-        texto: `${ultimo?.reviewedAt ? `Revisado el ${diaMes(ultimo.reviewedAt)} · ` : ""}la factura vence el ${diaMesPura(invoice.dueDate)}`,
+        title: "Comprobante no validado",
+        texto: `${ultimo?.reviewedAt ? `Revisado el ${diaMesTexto(ultimo.reviewedAt)}. ` : ""}La factura vence el ${diaMesPuraTexto(invoice.dueDate)}.`,
       };
       break;
     case "OVERDUE":
@@ -432,8 +439,8 @@ export function usePagoPedido(order: Order | undefined) {
           isBlocked={bloqueada}
           note={
             bloqueada
-              ? "El cupo se libera apenas Finanzas registre el pago de la factura vencida."
-              : "El cupo se libera cuando Finanzas registra el pago de la factura."
+              ? "El cupo se libera cuando Ofibites confirme el pago de la factura vencida."
+              : "El cupo se libera cuando Ofibites confirme el pago de la factura."
           }
         />
       );
@@ -462,20 +469,20 @@ export function usePagoPedido(order: Order | undefined) {
         </AtButton>
       );
     }
-    if (ultimo) enlaces.push({ label: "Ver comprobante rechazado", onPress: abrirComprobante, tone: "primary" });
+    if (ultimo) enlaces.push({ label: "Ver comprobante no validado", onPress: abrirComprobante, tone: "primary" });
   } else if (estado === "OVERDUE" && pagable) {
     botonResumen = (
       <AtButton size="lg" className="h-[52px] w-full bg-accent text-sm text-white" onPress={abrirPago}>
         Pagar factura vencida
       </AtButton>
     );
-    if (rechazadoVencida) enlaces.push({ label: "Ver comprobante rechazado", onPress: abrirComprobante, tone: "primary" });
+    if (rechazadoVencida) enlaces.push({ label: "Ver comprobante no validado", onPress: abrirComprobante, tone: "primary" });
   } else if (estado === "OVERDUE" && rechazadoVencida) {
-    enlaces.push({ label: "Ver comprobante rechazado", onPress: abrirComprobante, tone: "primary" });
+    enlaces.push({ label: "Ver comprobante no validado", onPress: abrirComprobante, tone: "primary" });
   } else if (estado === "PENDING" && pagable) {
     botonResumen = invoice.isCredit ? (
       <AtButton size="lg" variant="bordered" className="h-[52px] w-full border-1 border-primary text-sm text-primary" onPress={abrirPago}>
-        Pagar antes del vencimiento
+        Pagar factura
       </AtButton>
     ) : (
       <AtButton size="lg" className="h-[52px] w-full text-sm" onPress={abrirPago}>
@@ -549,7 +556,7 @@ export function usePagoPedido(order: Order | undefined) {
   let notaComprobante: { tone: "success" | "warning" | "danger"; content: ReactNode } | undefined;
   let accionComprobante: { label: string; onPress: () => void; tone?: "primary" | "accent"; isLoading?: boolean } | undefined;
   if (ultimo) {
-    const subio = { label: "Lo subió", value: `${ultimo.submittedBy.name} · ${cuandoCorto(ultimo.submittedAt)}` };
+    const subio = { label: "Subido por", value: `${ultimo.submittedBy.name} · ${cuandoCorto(ultimo.submittedAt)}` };
     const comunes: OrPaymentProofModalRow[] = [
       { label: "Método", value: PAYMENT_METHOD_LABELS[ultimo.method] },
       ...(ultimo.bank ? [{ label: "Banco", value: ultimo.bank }] : []),
@@ -561,14 +568,14 @@ export function usePagoPedido(order: Order | undefined) {
         { label: "Monto pagado", value: formatPrice(ultimo.amount), emphasis: "amount" },
         ...comunes,
         subio,
-        ...(ultimo.reviewedAt ? [{ label: "Lo validó", value: `Finanzas Ofibites · ${cuandoCorto(ultimo.reviewedAt)}` }] : []),
+        ...(ultimo.reviewedAt ? [{ label: "Validado por", value: `Ofibites · ${cuandoCorto(ultimo.reviewedAt)}` }] : []),
       ];
       notaComprobante = {
         tone: "success",
         content:
           invoice.status === "PAID"
-            ? "La factura quedó marcada como pagada. El comprobante se archiva en el pedido y lo pueden consultar tú y el equipo de finanzas."
-            : `Finanzas aprobó este pago. La factura sigue con un saldo de ${formatPrice(invoice.balance)}.`,
+            ? "La factura quedó pagada. El comprobante queda guardado en el pedido para consultarlo cuando lo necesites."
+            : `Ofibites aprobó este pago. La factura sigue con un saldo de ${formatPrice(invoice.balance)}.`,
       };
       accionComprobante = { label: "Descargar factura", onPress: bajarFactura, isLoading: descargarFactura.isPending };
     } else if (ultimo.status === "PENDING_REVIEW") {
@@ -580,7 +587,7 @@ export function usePagoPedido(order: Order | undefined) {
       ];
       notaComprobante = {
         tone: "warning",
-        content: "Finanzas responde en máximo 1 día hábil. Mientras tanto la factura sigue pendiente y tu pedido sigue su curso normal.",
+        content: "Ofibites responde en un máximo de 1 día hábil. Mientras tanto la factura sigue pendiente y tu pedido sigue su curso.",
       };
       if (puedePagar) accionComprobante = { label: "Enviar otro comprobante", onPress: abrirPago };
     } else if (ultimo.status === "REJECTED") {
@@ -590,7 +597,7 @@ export function usePagoPedido(order: Order | undefined) {
         { label: "Monto de la factura", value: formatPrice(invoice.total) },
         ...comunes.filter((fila) => fila.label !== "Fecha del pago"),
         subio,
-        ...(ultimo.reviewedAt ? [{ label: "Lo revisó", value: `Finanzas Ofibites · ${cuandoCorto(ultimo.reviewedAt)}` }] : []),
+        ...(ultimo.reviewedAt ? [{ label: "Revisado por", value: `Ofibites · ${cuandoCorto(ultimo.reviewedAt)}` }] : []),
       ];
       notaComprobante = {
         tone: "danger",
@@ -667,7 +674,7 @@ export function usePagoPedido(order: Order | undefined) {
           primaryAction={accionComprobante}
           dangerAction={
             ultimo.status === "PENDING_REVIEW" && puedePagar
-              ? { label: "Cancelar envío", onPress: () => setModal("cancelar-envio") }
+              ? { label: "Retirar comprobante", onPress: () => setModal("cancelar-envio") }
               : undefined
           }
           error={modal === "comprobante" ? errorAccion : null}
@@ -728,10 +735,10 @@ export function usePagoPedido(order: Order | undefined) {
         onConfirm={cancelarEnvio}
         isConfirming={withdraw.isPending}
         isDestructive
-        title="¿Cancelar el envío del comprobante?"
-        description="Finanzas ya no lo revisará y la factura vuelve a quedar pendiente de pago. Puedes enviar otro cuando quieras."
-        confirmLabel="Cancelar envío"
-        cancelLabel="Mantenerlo"
+        title="¿Retirar el comprobante?"
+        description="Dejará de estar en revisión y podrás subir otro. El pedido sigue su curso."
+        confirmLabel="Retirar comprobante"
+        cancelLabel="Cancelar"
       />
     </>
   );

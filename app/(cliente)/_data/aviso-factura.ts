@@ -1,5 +1,5 @@
 import { CartResponse } from "@/domain/types";
-import { formatPrice } from "@/shared/utils";
+import { dateOnlyFromApi, formatDateOnlyCompact, formatPrice } from "@/shared/utils";
 import { MlNoticeBannerProps } from "@/ui/atomic";
 
 import { rutaPagarFactura, rutaPedido } from "../_navegacion";
@@ -18,6 +18,11 @@ export interface AvisosFactura {
   bloquea: boolean;
   /** Frase corta para el `aria-describedby` del botón bloqueado. */
   motivo: string | null;
+}
+
+function fechaLarga(value: string | null | undefined): string {
+  const fecha = dateOnlyFromApi(value);
+  return fecha ? formatDateOnlyCompact(fecha) : "—";
 }
 
 function cuandoVence(dias: number): string {
@@ -58,7 +63,7 @@ export function avisosFactura(
       ? "Ya enviaste el comprobante: se desbloquea en cuanto Finanzas lo confirme."
       : puedePagar
         ? null
-        : "Pídele a un administrador de tu empresa que la pague.";
+        : "El pago de esta factura lo gestiona el equipo financiero de tu empresa.";
 
     if (alerta.level === "OVERDUE") {
       motivo = "Tu empresa tiene una factura vencida: págala para continuar.";
@@ -68,9 +73,9 @@ export function avisosFactura(
         title:
           alerta.count > 1
             ? `Tienes ${alerta.count} facturas vencidas (la más antigua: ${cualVencida}).`
-            : `Tienes una factura vencida (${cualVencida}).`,
+            : `La factura ${factura.invoiceNumber} venció el ${fechaLarga(factura.dueDate)}.`,
         children: [
-          "Para programar pedidos nuevos primero hay que regularizarla.",
+          "Págala para poder programar pedidos nuevos.",
           puedePagar && !enRevision ? "Págala y vuelve directo al carrito: Lo que armaste seguirá aquí." : null,
           quien,
         ]
@@ -85,9 +90,9 @@ export function avisosFactura(
         title:
           alerta.count > 1
             ? `Tienes ${alerta.count} facturas por vencer (la más próxima ${cual}, ${cuandoVence(factura.daysUntilDue)}).`
-            : `Tu factura ${cual} ${cuandoVence(factura.daysUntilDue)}.`,
+            : `La factura ${factura.invoiceNumber} ${cuandoVence(factura.daysUntilDue)}.`,
         children: [
-          "Puedes seguir pidiendo. Si vence sin pagar, no podrás confirmar pedidos nuevos hasta saldarla.",
+          "Págala a tiempo para seguir pidiendo sin interrupciones.",
           quien,
         ]
           .filter(Boolean)
