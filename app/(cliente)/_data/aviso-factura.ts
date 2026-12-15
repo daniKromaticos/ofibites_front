@@ -46,6 +46,7 @@ export function avisosFactura(
     const enRevision = factura.paymentStatus === "IN_REVIEW";
     const cual = `#${factura.invoiceNumber}, ${formatPrice(factura.balance)}`;
     const cualVencida = `#${factura.invoiceNumber} · ${formatPrice(factura.balance)}`;
+    const cualUna = `${factura.invoiceNumber} (${formatPrice(factura.balance)})`;
     const pagar =
       puedePagar && !enRevision
         ? [
@@ -73,10 +74,11 @@ export function avisosFactura(
         title:
           alerta.count > 1
             ? `Tienes ${alerta.count} facturas vencidas (la más antigua: ${cualVencida}).`
-            : `La factura ${factura.invoiceNumber} venció el ${fechaLarga(factura.dueDate)}.`,
+            : "Hay una factura vencida: los pedidos nuevos están bloqueados",
         children: [
-          "Págala para poder programar pedidos nuevos.",
-          puedePagar && !enRevision ? "Págala y vuelve directo al carrito: Lo que armaste seguirá aquí." : null,
+          alerta.count > 1 ? null : `La factura ${cualUna} venció el ${fechaLarga(factura.dueDate)}.`,
+          "Podrás volver a pedir cuando Ofibites confirme el pago completo.",
+          puedePagar && !enRevision ? "Págala y vuelve directo al carrito: lo que armaste seguirá aquí." : null,
           quien,
         ]
           .filter(Boolean)

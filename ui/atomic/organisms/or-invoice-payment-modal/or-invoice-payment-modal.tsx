@@ -152,8 +152,8 @@ export function OrInvoicePaymentModal({
               Registrar el pago del pedido #{orderNumber}
             </h2>
             <p className="text-sm font-normal leading-[21px] text-muted">
-              Sube el comprobante de tu transferencia, Pago Móvil o Zelle. Ofibites lo revisa y
-              marca la factura como pagada.
+              Sube el comprobante de tu Pago Móvil, Zelle o transferencia. Ofibites lo revisa y marca
+              la factura como pagada.
             </p>
           </ModalHeader>
           <ModalBody className="gap-4 px-5 pb-0 pt-4 sm:px-7">
