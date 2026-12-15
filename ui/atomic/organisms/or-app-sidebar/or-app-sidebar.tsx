@@ -206,8 +206,8 @@ function SidebarLink({
           ICON_BOX,
           isActive
             ? "bg-nav-active-icon-bg text-white"
-            : // Al pasar el cursor queda solo el cuadro grande de fondo: la caja del icono se funde con él.
-              "bg-nav-icon-bg text-primary motion-safe:transition-colors motion-safe:duration-200 group-hover:bg-transparent group-focus-visible:bg-transparent",
+            : // Sin cuadro grande de fondo: al pasar el cursor o enfocar, solo la caja del icono se pinta gris.
+              "bg-nav-icon-bg text-primary motion-safe:transition-colors motion-safe:duration-200 group-hover:bg-[#C7C7C7] group-focus-visible:bg-[#C7C7C7]",
         )}
       >
         {item.icon}
@@ -263,7 +263,7 @@ function SidebarLink({
         )}
       >
         {/* Mismas capas activo o no (sin remontar al activarse); el activo, sin hover ni elevación. */}
-        <HoverLayer isOpen={isOpen} canLift={!isActive} hasHover={!isActive} />
+        <HoverLayer isOpen={isOpen} canLift={!isActive} hasHover={false} />
         <span className={liftContent(!isActive)}>{content}</span>
       </Link>
     </AtTooltip>
