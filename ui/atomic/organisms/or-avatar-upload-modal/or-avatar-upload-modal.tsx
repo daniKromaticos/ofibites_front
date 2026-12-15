@@ -64,20 +64,20 @@ function describirRechazo({ file, problems }: ImagenRechazada): { detalle: strin
   if (formato?.kind === "format") {
     return {
       detalle: pesado
-        ? `El archivo pesa ${peso} y está en formato ${formato.format}. Conviértelo a JPG o PNG y que pese menos de 2 MB.`
-        : `El archivo está en formato ${formato.format}. Conviértelo a JPG o PNG.`,
-      resumen: `${peso} · formato no soportado`,
+        ? `Está en formato ${formato.format} y pesa ${peso}. Usa una imagen JPG o PNG de hasta 2 MB.`
+        : `Está en formato ${formato.format}. Conviértela a JPG o PNG e inténtalo de nuevo.`,
+      resumen: `${peso} · formato no admitido`,
     };
   }
   const frases: string[] = [];
   const resumen: string[] = [peso];
   if (pesado) {
-    frases.push(`El archivo pesa ${peso}; elige una imagen de menos de 2 MB.`);
+    frases.push(`Pesa ${peso} y el máximo es 2 MB. Reduce el tamaño e inténtalo de nuevo.`);
     resumen.push("supera los 2 MB");
   }
   if (dims?.kind === "dimensions") {
     frases.push(
-      `La imagen mide ${dims.width} × ${dims.height} px; tiene que medir al menos ${REGLAS.minSide} × ${REGLAS.minSide} px.`,
+      `La imagen es muy pequeña. Usa una de al menos ${REGLAS.minSide} × ${REGLAS.minSide} px.`,
     );
     resumen.push("muy pequeña");
   }
@@ -273,21 +273,21 @@ export function OrAvatarUploadModal({
         {paso === "elegir" ? (
           <>
             <ModalHeader className="flex flex-col gap-1 px-5 pb-0 pt-6 sm:px-7 sm:pt-7">
-              <h2 className="font-display text-[22px] font-bold leading-7 text-foreground">Subir foto de perfil</h2>
+              <h2 className="font-display text-[22px] font-bold leading-7 text-foreground">Elige tu foto de perfil</h2>
               <p className="text-xs font-normal leading-4 text-muted">
-                Se muestra en tu perfil, en la barra superior y en el menú lateral.
+                Aparece en tu perfil y en los pedidos que hagas.
               </p>
             </ModalHeader>
             <ModalBody className="gap-4 px-5 pb-0 pt-4 sm:px-7">
               <div className="border-t border-border-subtle" />
               {descripcionRechazo && (
-                <MlFormAlert id={errorId} title="No pudimos usar ese archivo." className="bg-danger-50">
+                <MlFormAlert id={errorId} title="No pudimos cargar este archivo." className="bg-danger-50">
                   {descripcionRechazo.detalle}
                 </MlFormAlert>
               )}
               <MlFileDropzone
-                title={rechazo ? "Arrastra otra imagen" : "Arrastra la imagen aquí"}
-                browseLabel="Buscar en mi equipo"
+                title={rechazo ? "Suelta otra imagen aquí" : "Suelta la imagen aquí"}
+                browseLabel="Elegir del dispositivo"
                 accept={ACCEPT}
                 onFileSelect={(file) => void elegirArchivo(file)}
                 isInvalid={Boolean(rechazo)}
@@ -341,7 +341,7 @@ export function OrAvatarUploadModal({
                 </div>
               )}
               <p id={ayudaId} className="text-[11px] leading-4 text-muted">
-                JPG o PNG · máximo 2 MB · mínimo {REGLAS.minSide} × {REGLAS.minSide} px
+                JPG o PNG · hasta 2 MB · mínimo {REGLAS.minSide} × {REGLAS.minSide} px
               </p>
               {isChecking && (
                 <p role="status" className="sr-only">
@@ -350,7 +350,7 @@ export function OrAvatarUploadModal({
               )}
             </ModalBody>
             <ModalFooter className="mt-4 flex-col-reverse gap-3 border-t border-border-subtle px-5 pb-6 pt-4 sm:mx-7 sm:flex-row sm:items-center sm:px-0 sm:pb-7">
-              <p className="text-xs leading-4 text-muted sm:mr-auto">También puedes quedarte con tus iniciales.</p>
+              <p className="text-xs leading-4 text-muted sm:mr-auto">Si prefieres, puedes seguir con tus iniciales.</p>
               <div className="flex justify-end gap-3">
                 <AtButton
                   size="lg"
@@ -367,7 +367,7 @@ export function OrAvatarUploadModal({
                   isLoading={isChecking}
                   onPress={continuar}
                 >
-                  Continuar
+                  Usar foto
                 </AtButton>
               </div>
             </ModalFooter>

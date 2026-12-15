@@ -21,6 +21,7 @@ import {
   AtInputProps,
   AtSelect,
   AtTextarea,
+  AtTextLink,
 } from "@/ui/atomic/atoms";
 import {
   MlAuthHeader,
@@ -46,7 +47,7 @@ import {
 } from "./or-company-request-wizard.types";
 
 /** Nombres de los pasos (solo para lectores de pantalla; el Figma muestra números). */
-const STEP_NAMES = ["Tu empresa", "Tu contacto", "Tus necesidades", "Confirma y envía"];
+const STEP_NAMES = ["Empresa", "Contacto", "Lo que necesitan", "Confirma y envía"];
 
 /**
  * Copy literal del Figma (3244:12471 · 3346:1839 · 3346:1952), salvo el paso 3, que no está en
@@ -54,24 +55,28 @@ const STEP_NAMES = ["Tu empresa", "Tu contacto", "Tus necesidades", "Confirma y 
  */
 const STEP_COPY = [
   {
-    title: "Solicita tu acceso a la plataforma",
-    subtitle: "Cuatro pasos cortos. Revisamos tu solicitud en menos de 24 horas hábiles.",
+    title: "Solicita acceso para tu empresa",
+    subtitle: "Completa la solicitud en pocos minutos y te responderemos en menos de 24 horas hábiles.",
   },
   {
-    title: "Cuéntanos de ti",
-    subtitle: "Usamos estos datos para confirmar tu acceso y coordinar el primer pedido.",
+    title: "¿Con quién hablaremos?",
+    subtitle: "Usamos estos datos para confirmar el acceso. Si se aprueba, podrás invitar a tu equipo.",
   },
   {
-    title: "¿Qué necesita tu equipo?",
-    subtitle: "Con esto preparamos una propuesta a tu medida.",
+    title: "Cuéntanos qué necesitan",
+    subtitle: "Estas respuestas nos ayudan a evaluar la solicitud y a conocer lo que necesitan.",
   },
   {
     title: "Revisa antes de enviar",
-    subtitle: "Si algo no está bien, puedes corregirlo sin perder lo que ya cargaste.",
+    subtitle: "Si algo no está bien, puedes corregirlo sin perder lo que ya escribiste.",
   },
 ];
 
 const LAST_STEP = STEP_COPY.length - 1;
+
+const SUBMIT_ERROR_MESSAGE = "No pudimos enviar la solicitud. Tus respuestas siguen aquí: inténtalo de nuevo.";
+const TERMS_URL = "/terminos";
+const PRIVACY_URL = "/privacidad";
 
 type ErrorKey = CompanyRequestField | "terms";
 
@@ -184,7 +189,7 @@ function validateField(key: ErrorKey, values: FormValues): string | undefined {
   switch (key) {
     case "legalName": {
       const value = values.legalName.trim();
-      if (!value) return "Escribe la razón social de la empresa.";
+      if (!value) return "Escribe el nombre de la empresa.";
       if (value.length > MAX_LENGTH.legalName) return `Usa como máximo ${MAX_LENGTH.legalName} caracteres.`;
       return undefined;
     }
@@ -206,26 +211,26 @@ function validateField(key: ErrorKey, values: FormValues): string | undefined {
         : undefined;
     case "contactEmail": {
       const value = values.contactEmail.trim();
-      if (!value) return "Escribe tu correo corporativo.";
+      if (!value) return "Escribe el correo de la empresa.";
       if (value.length > MAX_LENGTH.contactEmail) return `Usa como máximo ${MAX_LENGTH.contactEmail} caracteres.`;
-      if (!EMAIL_PATTERN.test(value)) return "Escribe un correo válido, por ejemplo nombre@empresa.com.";
+      if (!EMAIL_PATTERN.test(value)) return "Revisa el correo: parece que falta algo.";
       return undefined;
     }
     case "contactPhone": {
-      if (!values.contactPhone) return "Escribe un teléfono de contacto.";
+      if (!values.contactPhone) return "Escribe el número de teléfono.";
       if (!parsePhone(values.contactPhone, values.phoneCountry.code).ok) {
-        return `Revisa el teléfono: no parece un número válido de ${values.phoneCountry.name}.`;
+        return "Revisa el número de teléfono.";
       }
       return undefined;
     }
     case "generalNeed": {
       const value = collapseSpaces(values.generalNeed);
-      if (!value) return "Cuéntanos en pocas palabras qué necesita tu equipo.";
+      if (!value) return "Cuéntanos en una frase qué necesitan.";
       if (value.length > MAX_LENGTH.generalNeed) return `Usa como máximo ${MAX_LENGTH.generalNeed} caracteres.`;
       return undefined;
     }
     case "interestedSolutions":
-      return values.interestedSolutions.length > 0 ? undefined : "Elige al menos una solución.";
+      return values.interestedSolutions.length > 0 ? undefined : "Elige al menos una opción.";
     case "orderFrequency":
       return values.orderFrequency ? undefined : "Elige cada cuánto harían pedidos.";
     case "peoplePerOrder":
@@ -237,7 +242,7 @@ function validateField(key: ErrorKey, values: FormValues): string | undefined {
     case "terms":
       return values.acceptTerms
         ? undefined
-        : "Para enviar la solicitud, acepta los términos de servicio y la política de privacidad.";
+        : "Acepta los términos y la política de privacidad para enviar la solicitud.";
   }
 }
 
@@ -504,7 +509,7 @@ export function OrCompanyRequestWizard({
     } catch (error) {
       const submitError: OrCompanyRequestWizardSubmitError = isSubmitError(error)
         ? error
-        : { message: "No pudimos enviar la solicitud. Inténtalo de nuevo." };
+        : { message: SUBMIT_ERROR_MESSAGE };
       const field = submitError.field;
       if (field) {
         setErrors((prev) => ({ ...prev, [field]: submitError.message }));
@@ -547,7 +552,11 @@ export function OrCompanyRequestWizard({
   const additionalComments = values.additionalComments.trim();
   const termsErrorId = `${id}-terms-error`;
   const primaryLabel =
-    step === LAST_STEP ? "Enviar solicitud" : isEditingFromSummary ? "Volver al resumen" : "Continuar";
+    step === LAST_STEP
+      ? isSubmitting
+        ? "Enviando la solicitud…"
+        : "Enviar solicitud"
+      : isEditingFromSummary ? "Volver al resumen" : "Continuar";
 
   return (
     <div ref={containerRef} className="flex min-h-0 flex-col gap-12 fit-viewport:gap-8">
@@ -604,7 +613,7 @@ export function OrCompanyRequestWizard({
                     <AtInput
                       name="taxIdNumber"
                       aria-label="Número de RIF"
-                      placeholder="1234567"
+                      placeholder="000000000-0"
                       inputMode="numeric"
                       autoComplete="off"
                       aria-required="true"
@@ -616,15 +625,14 @@ export function OrCompanyRequestWizard({
                       maxLength={20}
                     />
                   </div>
-                  <p id={taxIdHelpId} className="text-xs font-semibold leading-4 text-accent">
-                    Obligatorio. Tal como aparece en tu registro fiscal, con el dígito verificador
-                    al final, por ejemplo J-30123456-1.
+                  <p id={taxIdHelpId} className="text-pretty text-xs font-semibold leading-4 text-accent">
+                    Escríbelo como aparece en el registro fiscal. Ejemplo: J-123456789.
                   </p>
                 </div>
 
                 <MlChoiceChips
                   name="employeeRange"
-                  label="¿Cuántos empleados tiene la empresa?"
+                  label="¿Cuántas personas trabajan en la empresa?"
                   options={[...EMPLOYEE_RANGES]}
                   value={values.employeeRange}
                   onChange={(value) => !isJustAfterStepChange() && update("employeeRange", value, "employeeCount")}
@@ -659,9 +667,8 @@ export function OrCompanyRequestWizard({
                     isInvalid={Boolean(errors.contactPhone)}
                     errorMessage={errors.contactPhone}
                   />
-                  <p id={phoneHelpId} className="px-[19px] text-xs font-semibold leading-4 text-placeholder">
-                    Elige el código del país. Si tu representante está fuera de Venezuela,
-                    búscalo en la lista.
+                  <p id={phoneHelpId} className="text-pretty px-[19px] text-xs font-semibold leading-4 text-placeholder">
+                    Si el número no es de Venezuela, busca el código del país en la lista.
                   </p>
                 </div>
               </div>
@@ -672,21 +679,21 @@ export function OrCompanyRequestWizard({
               <div className="flex w-full flex-col gap-[25px] pb-8">
                 <div className="flex flex-col gap-2">
                   <AtInput
-                    {...inputProps("generalNeed", "Necesidad general")}
+                    {...inputProps("generalNeed", "En una frase, ¿qué necesitan?")}
                     autoComplete="off"
                     aria-required="true"
                     aria-describedby={needHelpId}
                   />
-                  <p id={needHelpId} className="px-[19px] text-xs font-semibold leading-4 text-placeholder">
-                    En una frase, por ejemplo: desayunos para las reuniones de los lunes.
+                  <p id={needHelpId} className="text-pretty px-[19px] text-xs font-semibold leading-4 text-placeholder">
+                    Por ejemplo: Almuerzos para las reuniones de los lunes.
                   </p>
                 </div>
 
                 <MlChoiceChips
                   selectionMode="multiple"
                   name={CONTROL_NAME.interestedSolutions}
-                  label="¿Qué soluciones te interesan?"
-                  description="Elige todas las que apliquen."
+                  label="¿Qué les gustaría pedir?"
+                  description="Elige todas las opciones que apliquen."
                   options={SOLUTION_OPTIONS}
                   columns={3}
                   value={values.interestedSolutions}
@@ -721,9 +728,9 @@ export function OrCompanyRequestWizard({
 
                 <AtTextarea
                   name={CONTROL_NAME.additionalComments}
-                  label="Comentarios adicionales (opcional)"
+                  label="¿Algo más que debamos saber? (opcional)"
                   labelPlacement="outside-top"
-                  placeholder="Alergias, horarios de entrega o cualquier detalle que debamos saber."
+                  placeholder="Alergias, horarios de entrega o cualquier otro detalle importante."
                   minRows={3}
                   maxRows={8}
                   value={values.additionalComments}
@@ -740,18 +747,18 @@ export function OrCompanyRequestWizard({
               <div className="flex w-full flex-col gap-[18px]">
                 <div className="flex flex-col gap-[18px] rounded-2xl bg-content1 px-[22px] py-5">
                   <SummaryBlock
-                    title="Tu empresa"
+                    title="Empresa"
                     onEdit={() => !isJustAfterStepChange() && editFromSummary(0)}
                     isDisabled={isSubmitting}
                     rows={[
                       { label: "Nombre", value: collapseSpaces(values.legalName) },
                       { label: "RIF", value: formatTaxId(values) },
-                      { label: "Empleados", value: employeeLabel ?? "Sin indicar" },
+                      { label: "Personas en la empresa", value: employeeLabel ?? "Sin indicar" },
                     ]}
                   />
                   <hr className="border-surface-sand" />
                   <SummaryBlock
-                    title="Tu contacto"
+                    title="Contacto"
                     onEdit={() => !isJustAfterStepChange() && editFromSummary(1)}
                     isDisabled={isSubmitting}
                     rows={[
@@ -763,12 +770,12 @@ export function OrCompanyRequestWizard({
                   />
                   <hr className="border-surface-sand" />
                   <SummaryBlock
-                    title="Tus necesidades"
+                    title="Lo que necesitan"
                     onEdit={() => !isJustAfterStepChange() && editFromSummary(2)}
                     isDisabled={isSubmitting}
                     rows={[
                       { label: "Necesidad", value: collapseSpaces(values.generalNeed), isLong: true },
-                      { label: "Soluciones", value: solutionsLabel },
+                      { label: "Qué quieren pedir", value: solutionsLabel },
                       {
                         label: "Frecuencia",
                         value: values.orderFrequency ? ORDER_FREQUENCY_LABELS[values.orderFrequency] : "Sin indicar",
@@ -795,7 +802,15 @@ export function OrCompanyRequestWizard({
                     aria-describedby={errors.terms ? termsErrorId : undefined}
                     isDisabled={isSubmitting}
                   >
-                    Acepto los términos de servicio y la política de privacidad de Ofibites.
+                    Acepto los{" "}
+                    <AtTextLink href={TERMS_URL} target="_blank">
+                      términos de servicio
+                    </AtTextLink>{" "}
+                    y la{" "}
+                    <AtTextLink href={PRIVACY_URL} target="_blank">
+                      política de privacidad
+                    </AtTextLink>
+                    .
                   </AtCheckbox>
                   {errors.terms && (
                     <p
@@ -836,7 +851,7 @@ export function OrCompanyRequestWizard({
         </MlForm>
       </div>
 
-      {footer}
+      {step === 0 && footer}
     </div>
   );
 }

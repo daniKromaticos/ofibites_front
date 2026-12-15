@@ -29,9 +29,9 @@ export const ORDER_FREQUENCIES = [
 export type OrderFrequency = (typeof ORDER_FREQUENCIES)[number];
 
 export const ORDER_FREQUENCY_LABELS: Record<OrderFrequency, string> = {
-  DAILY: "Diaria",
-  SEVERAL_TIMES_A_WEEK: "Varias veces por semana",
-  WEEKLY: "Semanal",
+  DAILY: "Todos los días",
+  SEVERAL_TIMES_A_WEEK: "De 2 a 4 veces por semana",
+  WEEKLY: "Una vez por semana",
   BIWEEKLY: "Quincenal",
   MONTHLY: "Mensual",
   OCCASIONAL: "Ocasional",

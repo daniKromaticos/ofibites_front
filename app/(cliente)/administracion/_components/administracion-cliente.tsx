@@ -12,7 +12,7 @@ import {
   useUpdateCompanyMember,
 } from "@/domain/hooks/company-members";
 import { useDepartments } from "@/domain/hooks/departments";
-import { MEMBER_STATUS_FILTERS, MEMBER_STATUS_LABELS } from "@/domain/models";
+import { MEMBER_STATUS_FILTER_LABELS, MEMBER_STATUS_FILTERS } from "@/domain/models";
 import { useAuthStore } from "@/domain/stores";
 import {
   AtButton,
@@ -35,6 +35,8 @@ const PAGE_SIZE = 10;
 
 const SORT_OPTIONS = [
   { value: "nombre", label: "Nombre" },
+  { value: "rol", label: "Rol" },
+  { value: "departamento", label: "Departamento" },
   { value: "conexion", label: "Última conexión" },
 ];
 
@@ -99,6 +101,8 @@ export function AdministracionCliente() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [memberToDeactivate, setMemberToDeactivate] = useState<FilaMiembro | null>(null);
+  const [memberToReactivate, setMemberToReactivate] = useState<FilaMiembro | null>(null);
+  const [memberToReset, setMemberToReset] = useState<FilaMiembro | null>(null);
 
   const members = useMemo(() => membersQuery.data ?? [], [membersQuery.data]);
   const departments = useMemo(() => departmentsQuery.data ?? [], [departmentsQuery.data]);
@@ -120,7 +124,10 @@ export function AdministracionCliente() {
   const statusOptions = useMemo(
     () => [
       { value: "all", label: "Todos" },
-      ...MEMBER_STATUS_FILTERS.map((estado) => ({ value: estado, label: MEMBER_STATUS_LABELS[estado] })),
+      ...MEMBER_STATUS_FILTERS.map((estado) => ({
+        value: estado,
+        label: MEMBER_STATUS_FILTER_LABELS[estado],
+      })),
     ],
     [],
   );
@@ -132,19 +139,28 @@ export function AdministracionCliente() {
     setBusyId(row.id);
     setAviso(null);
     resendInvite.mutate(row.id, {
-      onSuccess: (res) => setAviso({ tone: "success", message: res.message }),
+      onSuccess: () => setAviso({ tone: "success", message: `Reenviamos la invitación a ${row.email}.` }),
       onError: (error) => setAviso({ tone: "error", message: mensajeErrorMiembro(error, "No pudimos reenviar la invitación.") }),
       onSettled: () => setBusyId(null),
     });
   };
 
   const handleResetPassword = (row: OrMemberTableRow) => {
-    setBusyId(row.id);
+    setMemberToReset(filasFiltradas.find((fila) => fila.id === row.id) ?? null);
+  };
+
+  const confirmarRestablecer = () => {
+    if (!memberToReset) return;
+    const { id, email } = memberToReset;
+    setBusyId(id);
     setAviso(null);
-    resetPassword.mutate(row.id, {
-      onSuccess: (res) => setAviso({ tone: "success", message: res.message }),
+    resetPassword.mutate(id, {
+      onSuccess: () => setAviso({ tone: "success", message: `Enviamos el enlace a ${email}.` }),
       onError: (error) => setAviso({ tone: "error", message: mensajeErrorMiembro(error, "No pudimos restablecer la contraseña.") }),
-      onSettled: () => setBusyId(null),
+      onSettled: () => {
+        setBusyId(null);
+        setMemberToReset(null);
+      },
     });
   };
 
@@ -155,14 +171,23 @@ export function AdministracionCliente() {
       setMemberToDeactivate(filasFiltradas.find((fila) => fila.id === row.id) ?? null);
       return;
     }
-    setBusyId(row.id);
+    setMemberToReactivate(filasFiltradas.find((fila) => fila.id === row.id) ?? null);
+  };
+
+  const confirmarReactivar = () => {
+    if (!memberToReactivate) return;
+    const { id, name } = memberToReactivate;
+    setBusyId(id);
     setAviso(null);
     updateMember.mutate(
-      { id: row.id, body: { isActive: true } },
+      { id, body: { isActive: true } },
       {
-        onSuccess: () => setAviso({ tone: "success", message: `${row.name} fue reactivado.` }),
+        onSuccess: () => setAviso({ tone: "success", message: `Reactivamos a ${name}.` }),
         onError: (error) => setAviso({ tone: "error", message: mensajeErrorMiembro(error, "No pudimos reactivar al usuario.") }),
-        onSettled: () => setBusyId(null),
+        onSettled: () => {
+          setBusyId(null);
+          setMemberToReactivate(null);
+        },
       },
     );
   };
@@ -175,7 +200,7 @@ export function AdministracionCliente() {
       { id, body: { isActive: false } },
       {
         onSuccess: () => {
-          setAviso({ tone: "success", message: `${name} fue desactivado.` });
+          setAviso({ tone: "success", message: `Desactivamos a ${name}.` });
           setMemberToDeactivate(null);
         },
         // Se cierra el modal para que el aviso (p. ej. el 403 del back) quede a la vista.
@@ -267,8 +292,8 @@ export function AdministracionCliente() {
             headingLevel={2}
             illustrationSrc="/images/empty/tomate.png"
             titleTone="brand"
-            title="No encontramos usuarios con esos filtros"
-            description="Prueba con otro texto o quita alguno de los filtros que tienes activos."
+            title="No encontramos usuarios"
+            description="Revisa cómo lo escribiste o cambia los filtros."
             actionLabel={hayFiltrosActivos ? "Limpiar filtros" : undefined}
             actionVariant="bordered"
             onAction={hayFiltrosActivos ? limpiarFiltros : undefined}
@@ -287,7 +312,7 @@ export function AdministracionCliente() {
             Administración de usuarios
           </h1>
           <p className="text-sm leading-[17px] text-brand">
-            Define quién puede pedir, aprobar y pagar en nombre de tu empresa.
+            Invita a tu equipo y define quién puede pedir, aprobar y pagar por la empresa.
           </p>
         </div>
         <AtButton as={Link} href={RUTA_ADMINISTRACION_NUEVO} size="md" startContent={<Plus aria-hidden="true" className="size-4" />}>
@@ -304,10 +329,30 @@ export function AdministracionCliente() {
         onClose={() => setMemberToDeactivate(null)}
         onConfirm={confirmarDesactivar}
         title={memberToDeactivate ? `¿Desactivar a ${memberToDeactivate.name}?` : ""}
-        description="Pierde acceso a la plataforma de inmediato. Sus pedidos y facturas se conservan y puedes reactivarlo cuando quieras."
+        description="Perderá el acceso a la plataforma de inmediato. Sus pedidos y facturas se conservan y puedes reactivarlo cuando quieras."
         confirmLabel="Desactivar usuario"
         isDestructive
         isConfirming={Boolean(memberToDeactivate) && busyId === memberToDeactivate?.id}
+      />
+
+      <OrConfirmModal
+        isOpen={Boolean(memberToReactivate)}
+        onClose={() => setMemberToReactivate(null)}
+        onConfirm={confirmarReactivar}
+        title={memberToReactivate ? `¿Reactivar a ${memberToReactivate.name}?` : ""}
+        description="Recuperará el acceso con su rol y sede actuales."
+        confirmLabel="Reactivar usuario"
+        isConfirming={Boolean(memberToReactivate) && busyId === memberToReactivate?.id}
+      />
+
+      <OrConfirmModal
+        isOpen={Boolean(memberToReset)}
+        onClose={() => setMemberToReset(null)}
+        onConfirm={confirmarRestablecer}
+        title={memberToReset ? `¿Restablecer la contraseña de ${memberToReset.name}?` : ""}
+        description={memberToReset ? `Enviaremos un enlace a ${memberToReset.email} para que cree una nueva.` : ""}
+        confirmLabel="Enviar enlace"
+        isConfirming={Boolean(memberToReset) && busyId === memberToReset?.id}
       />
     </div>
   );

@@ -40,7 +40,7 @@ function GroupTable({
       </div>
       <Table aria-label={`Notificaciones: ${heading}`} shadow="none" radius="lg" className="min-w-full">
         <TableHeader>
-          <TableColumn>AVISO</TableColumn>
+          <TableColumn>TIPO DE AVISO</TableColumn>
           <TableColumn align="center" width={96}>
             CORREO
           </TableColumn>

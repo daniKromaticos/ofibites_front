@@ -1,5 +1,5 @@
 import { CartResponse } from "@/domain/types";
-import { formatPrice } from "@/shared/utils";
+import { dateOnlyFromApi, formatDateOnlyCompact, formatPrice } from "@/shared/utils";
 import { MlNoticeBannerProps } from "@/ui/atomic";
 
 import { rutaPagarFactura, rutaPedido } from "../_navegacion";
@@ -18,6 +18,11 @@ export interface AvisosFactura {
   bloquea: boolean;
   /** Frase corta para el `aria-describedby` del botón bloqueado. */
   motivo: string | null;
+}
+
+function fechaLarga(value: string | null | undefined): string {
+  const fecha = dateOnlyFromApi(value);
+  return fecha ? formatDateOnlyCompact(fecha) : "—";
 }
 
 function cuandoVence(dias: number): string {
@@ -41,6 +46,7 @@ export function avisosFactura(
     const enRevision = factura.paymentStatus === "IN_REVIEW";
     const cual = `#${factura.invoiceNumber}, ${formatPrice(factura.balance)}`;
     const cualVencida = `#${factura.invoiceNumber} · ${formatPrice(factura.balance)}`;
+    const cualUna = `${factura.invoiceNumber} (${formatPrice(factura.balance)})`;
     const pagar =
       puedePagar && !enRevision
         ? [
@@ -54,11 +60,12 @@ export function avisosFactura(
         : enRevision
           ? [{ label: "Ver pedido", href: rutaPedido(factura.orderId), variant: "bordered" as const }]
           : [];
+    const sinPermiso = !puedePagar && !enRevision;
     const quien = enRevision
       ? "Ya enviaste el comprobante: se desbloquea en cuanto Finanzas lo confirme."
       : puedePagar
         ? null
-        : "Pídele a un administrador de tu empresa que la pague.";
+        : "El pago de esta factura lo gestiona el equipo financiero de tu empresa.";
 
     if (alerta.level === "OVERDUE") {
       motivo = "Tu empresa tiene una factura vencida: págala para continuar.";
@@ -68,14 +75,17 @@ export function avisosFactura(
         title:
           alerta.count > 1
             ? `Tienes ${alerta.count} facturas vencidas (la más antigua: ${cualVencida}).`
-            : `Tienes una factura vencida (${cualVencida}).`,
-        children: [
-          "Para programar pedidos nuevos primero hay que regularizarla.",
-          puedePagar && !enRevision ? "Págala y vuelve directo al carrito: Lo que armaste seguirá aquí." : null,
-          quien,
-        ]
-          .filter(Boolean)
-          .join(" "),
+            : "Hay una factura vencida: los pedidos nuevos están bloqueados",
+        children: sinPermiso
+          ? "Es una factura de tu empresa. Avisa a quien administra la cuenta o al equipo financiero para que la pague."
+          : [
+              alerta.count > 1 ? null : `La factura ${cualUna} venció el ${fechaLarga(factura.dueDate)}.`,
+              "Podrás volver a pedir cuando Ofibites confirme el pago completo.",
+              !enRevision ? "Págala y vuelve directo al carrito: lo que armaste seguirá aquí." : null,
+              quien,
+            ]
+              .filter(Boolean)
+              .join(" "),
         actions: pagar,
       });
     } else {
@@ -85,9 +95,9 @@ export function avisosFactura(
         title:
           alerta.count > 1
             ? `Tienes ${alerta.count} facturas por vencer (la más próxima ${cual}, ${cuandoVence(factura.daysUntilDue)}).`
-            : `Tu factura ${cual} ${cuandoVence(factura.daysUntilDue)}.`,
+            : `La factura ${factura.invoiceNumber} ${cuandoVence(factura.daysUntilDue)}.`,
         children: [
-          "Puedes seguir pidiendo. Si vence sin pagar, no podrás confirmar pedidos nuevos hasta saldarla.",
+          "Págala a tiempo para seguir pidiendo sin interrupciones.",
           quien,
         ]
           .filter(Boolean)

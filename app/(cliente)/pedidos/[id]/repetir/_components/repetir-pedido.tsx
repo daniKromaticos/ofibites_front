@@ -467,7 +467,7 @@ export function RepetirPedido({ orderId, qa }: RepetirPedidoProps) {
     if (precioCambio > 0) {
       nota = {
         tone: "warning",
-        texto: `${precioCambio === 1 ? "Cambió el precio de 1 producto" : `Cambió el precio de ${precioCambio} productos`} desde el pedido del ${fecha}. El resumen ya usa los precios de hoy.`,
+        texto: `Hay precios distintos a los del pedido del ${fecha}. Revisa el total antes de continuar.`,
       };
     } else if (order.total !== null && summary.total === order.total) {
       nota = { tone: "success", texto: `Mismo monto que el pedido del ${fecha}. Ningún precio cambió.` };
@@ -508,7 +508,7 @@ export function RepetirPedido({ orderId, qa }: RepetirPedidoProps) {
         const sede = addressesQuery.data?.find((address) => address.id === order.deliveryAddressId);
         const filas: FilaAgregado[] = [];
         if (sede) filas.push({ label: "Sede", value: [sede.label, sede.city].filter(Boolean).join(" · ") });
-        if (totalCajas > 0) filas.push({ label: "Cajas", value: `${cajasTexto(totalCajas)} para ${comensales} comensales` });
+        if (totalCajas > 0) filas.push({ label: "Pedido", value: `${cajasTexto(totalCajas)} para ${comensales} comensales` });
         if (resumenVisto) filas.push({ label: "Total", value: formatPrice(resumenVisto.total) });
         // `enviando` se queda en `true`: repetir otra vez sumaría las cantidades al carrito.
         setHecho(true);
@@ -555,7 +555,8 @@ export function RepetirPedido({ orderId, qa }: RepetirPedidoProps) {
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-[28px] font-bold leading-9 tracking-[-0.04em] text-foreground">Repetir pedido</h1>
           <p className="text-sm leading-5 text-brand">
-            Revisa las cantidades. Al confirmar se agrega al carrito, no se envía todavía.
+            Revisa la fecha, la sede y las cantidades. Al agregarlo al carrito, el pedido aún no se
+            envía.
           </p>
         </div>
         <p className="rounded-full bg-content1/70 px-3 py-1.5 text-xs text-muted">
@@ -571,7 +572,7 @@ export function RepetirPedido({ orderId, qa }: RepetirPedidoProps) {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex min-w-0 flex-col gap-1">
               <h2 id="repetir-productos-titulo" className={CLASE_TITULO_BLOQUE}>
-                Cajas y complementos
+                Detalles del pedido
               </h2>
               <p className="text-xs leading-[18px] text-muted">
                 {pista ? `${pista.charAt(0).toUpperCase()}${pista.slice(1)}. ` : ""}
@@ -615,7 +616,7 @@ export function RepetirPedido({ orderId, qa }: RepetirPedidoProps) {
                     <GrupoLineas
                       grupo="Complementos"
                       pista="se suman a las cajas"
-                      columnaCantidad="UNIDADES"
+                      columnaCantidad="CANTIDAD"
                       lineas={complementos}
                     >
                       {renderLinea}
@@ -735,7 +736,7 @@ export function RepetirPedido({ orderId, qa }: RepetirPedidoProps) {
               Cancelar
             </AtButton>
             <p className="text-center text-[11px] leading-4 text-subtle">
-              El pedido se confirma en el carrito, junto con el método de pago.
+              En el carrito confirmas el pedido y eliges cómo pagar.
             </p>
           </OrOrderSummary>
         </div>

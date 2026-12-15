@@ -50,11 +50,11 @@ export function AgregadoAlCarrito(props: AgregadoAlCarritoProps) {
           <span aria-hidden="true" className="relative size-16">
             <Image src="/images/empty/tomate.png" alt="" fill sizes="64px" className="object-contain" />
           </span>
-          <span className="font-display text-[22px] font-bold leading-7 text-foreground">Está en tu carrito</span>
+          <span className="font-display text-[22px] font-bold leading-7 text-foreground">Agregado al carrito</span>
         </ModalHeader>
         <ModalBody className="flex flex-col gap-4 px-8 py-1">
           <p className="text-center text-[13px] leading-5 text-ghost-foreground">
-            Todavía no se envió. Confirma en el carrito para que Ofibites lo reciba.
+            Aún no se envió. Confírmalo en el carrito para que Ofibites lo reciba.
           </p>
           <dl className="flex flex-col gap-1.5 rounded-2xl bg-background px-4 py-3 text-xs leading-5">
             {filas.map((fila) => (
@@ -73,10 +73,10 @@ export function AgregadoAlCarrito(props: AgregadoAlCarritoProps) {
             className="h-12 flex-1 border-primary text-sm text-primary"
             onPress={onSeguirEnCatalogo}
           >
-            Seguir en el catálogo
+            Seguir explorando
           </AtButton>
           <AtButton size="lg" className="h-12 flex-1 text-sm" onPress={onIrAlCheckout}>
-            Ir al checkout
+            Ir al carrito
           </AtButton>
         </ModalFooter>
       </ModalContent>

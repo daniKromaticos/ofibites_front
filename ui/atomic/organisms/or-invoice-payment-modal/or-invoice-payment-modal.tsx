@@ -152,8 +152,8 @@ export function OrInvoicePaymentModal({
               Registrar el pago del pedido #{orderNumber}
             </h2>
             <p className="text-sm font-normal leading-[21px] text-muted">
-              Sube el comprobante de tu transferencia o pago móvil. Finanzas de Ofibites lo revisa
-              y marca la factura como pagada.
+              Sube el comprobante de tu Pago Móvil, Zelle o transferencia. Ofibites lo revisa y marca
+              la factura como pagada.
             </p>
           </ModalHeader>
           <ModalBody className="gap-4 px-5 pb-0 pt-4 sm:px-7">
@@ -181,7 +181,7 @@ export function OrInvoicePaymentModal({
 
             <AtSelect
               name="method"
-              label="Método de pago usado"
+              label="Método de pago"
               labelPlacement="outside"
               placeholder="Elige un método"
               selectedKeys={method ? [method] : []}
@@ -240,7 +240,7 @@ export function OrInvoicePaymentModal({
               />
               <AtInput
                 name="reference"
-                label="Referencia o confirmación"
+                label="Número de referencia"
                 labelPlacement="outside-top"
                 placeholder="Ej. 0102-88431"
                 value={reference}
@@ -279,7 +279,7 @@ export function OrInvoicePaymentModal({
 
             <div className="flex flex-col gap-2">
               <MlFileDropzone
-                title="Arrastra el comprobante o búscalo en tu computadora"
+                title="Arrastra el comprobante aquí o haz clic para subirlo"
                 browseLabel={file ? "Cambiar comprobante" : "Buscar comprobante"}
                 accept={PAYMENT_PROOF_ACCEPT}
                 onFileSelect={elegirArchivo}
@@ -325,8 +325,8 @@ export function OrInvoicePaymentModal({
             </div>
 
             <MlStatusNote tone="warning">
-              Finanzas de Ofibites revisa el comprobante en máximo 1 día hábil. Mientras tanto tu
-              pedido sigue su curso normal.
+              Ofibites revisa el comprobante en un máximo de 1 día hábil. Mientras tanto, el pedido
+              sigue su curso.
             </MlStatusNote>
           </ModalBody>
           <ModalFooter className="flex-wrap justify-end gap-3 px-5 pb-6 pt-5 sm:px-7 sm:pb-7">

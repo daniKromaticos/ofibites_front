@@ -44,7 +44,9 @@ export function construirFilaPedido(order: Order): FilaPedido {
     amountLabel: order.total !== null ? formatPrice(order.total) : SIN_DATO,
     statusGroup: order.statusGroup,
     statusLabel: ORDER_STATUS_GROUP_LABELS[order.statusGroup],
-    payment: order.invoice ? paymentStatusListView(order.invoice.paymentStatus) : null,
+    payment: order.invoice
+      ? paymentStatusListView(order.invoice.paymentStatus, order.invoice.isCredit)
+      : null,
     detailHref: rutaPedido(order.id),
     branchId: order.branchId,
     filterUserId,

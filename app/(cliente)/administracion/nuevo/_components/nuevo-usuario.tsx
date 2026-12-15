@@ -11,10 +11,16 @@ import { useInviteCompanyMember } from "@/domain/hooks/company-members";
 import { useDepartments } from "@/domain/hooks/departments";
 import { COMPANY_ROLE_DESCRIPTIONS, COMPANY_ROLE_LABELS, COMPANY_ROLE_OPTIONS } from "@/domain/models";
 import { CompanyRole } from "@/domain/types";
-import { enfocarPrimerCampoInvalido, parseInternationalPhone, PHONE_ERROR_MESSAGE } from "@/shared/utils";
+import { enfocarPrimerCampoInvalido, parseInternationalPhone } from "@/shared/utils";
 import { AtButton } from "@/ui/atomic/atoms";
 import { MlRoleGuide } from "@/ui/atomic/molecules";
-import { OrMemberForm, OrMemberFormErrors, OrMemberFormField, OrMemberFormValues } from "@/ui/atomic/organisms";
+import {
+  OrConfirmModal,
+  OrMemberForm,
+  OrMemberFormErrors,
+  OrMemberFormField,
+  OrMemberFormValues,
+} from "@/ui/atomic/organisms";
 
 import { RUTA_ADMINISTRACION } from "../../../_navegacion";
 import { mensajeErrorMiembro } from "../../_data/errores-administracion";
@@ -36,10 +42,10 @@ function validar(valores: OrMemberFormValues): OrMemberFormErrors {
   const errores: OrMemberFormErrors = {};
   if (!valores.firstName.trim()) errores.firstName = "Escribe el nombre.";
   if (!valores.lastName.trim()) errores.lastName = "Escribe el apellido.";
-  if (!valores.email.trim()) errores.email = "Escribe el correo.";
-  else if (!EMAIL_RE.test(valores.email.trim())) errores.email = "Escribe un correo válido.";
-  if (valores.phone && !parseInternationalPhone(valores.phone).ok) errores.phone = PHONE_ERROR_MESSAGE;
-  if (!valores.role) errores.role = "Selecciona un rol.";
+  if (!valores.email.trim()) errores.email = "Escribe el correo de la persona.";
+  else if (!EMAIL_RE.test(valores.email.trim())) errores.email = "Revisa el correo: parece que falta algo.";
+  if (valores.phone && !parseInternationalPhone(valores.phone).ok) errores.phone = "Revisa el número de teléfono.";
+  if (!valores.role) errores.role = "Elige un rol para continuar.";
   return errores;
 }
 
@@ -70,6 +76,7 @@ export function NuevoUsuario() {
   const [errores, setErrores] = useState<OrMemberFormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [creado, setCreado] = useState<UsuarioCreado | null>(null);
+  const [showLeave, setShowLeave] = useState(false);
 
   const departmentOptions = departmentsQuery.data ?? [];
   const branchOptions = branchesQuery.data ?? [];
@@ -82,6 +89,9 @@ export function NuevoUsuario() {
     setValores((actual) => ({ ...actual, [field]: value }));
     if (errores[field]) setErrores((actual) => ({ ...actual, [field]: undefined }));
   };
+
+  const hayCambios = JSON.stringify(valores) !== JSON.stringify(VALORES_INICIALES);
+  const salir = () => (hayCambios ? setShowLeave(true) : router.push(RUTA_ADMINISTRACION));
 
   const reiniciar = () => {
     setValores(VALORES_INICIALES);
@@ -123,7 +133,7 @@ export function NuevoUsuario() {
           branchLabel: branchOptions.find((b) => b.id === valores.branchId)?.name ?? "—",
         });
       })
-      .catch((error: unknown) => setFormError(mensajeErrorMiembro(error, "No pudimos crear el usuario. Inténtalo de nuevo.")));
+      .catch((error: unknown) => setFormError(mensajeErrorMiembro(error, "No pudimos enviar la invitación. Tus datos siguen aquí: inténtalo de nuevo.")));
   };
 
   if (creado) {
@@ -135,11 +145,11 @@ export function NuevoUsuario() {
           </span>
           <div className="flex flex-col gap-2">
             <h1 className="font-display text-[28px] font-bold leading-9 tracking-[-0.04em] text-foreground">
-              Usuario creado
+              ¡Invitación enviada!
             </h1>
             <p className="text-sm leading-[22px] text-muted">
-              El usuario con el correo{" "}
-              <span className="font-semibold text-accent">{creado.email}</span> ya puede acceder a Ofibites
+              Enviamos la invitación a <span className="font-semibold text-accent">{creado.email}</span>. Podrá
+              entrar cuando cree su contraseña.
             </p>
           </div>
 
@@ -167,12 +177,12 @@ export function NuevoUsuario() {
               Volver a usuarios
             </AtButton>
             <AtButton size="md" variant="bordered" color="default" onPress={reiniciar}>
-              Añadir otro usuario
+              Invitar a otra persona
             </AtButton>
           </div>
 
           <p className="text-xs leading-[18px] text-muted">
-            Si no la recibe, puedes reenviar la invitación desde la lista de usuarios.
+            ¿No le llegó? Pídele que revise el spam o reenvía la invitación desde la lista.
           </p>
         </div>
       </div>
@@ -184,14 +194,19 @@ export function NuevoUsuario() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-[28px] font-bold leading-9 tracking-[-0.04em] text-foreground">
-            Añadir usuario
+            Invitar usuario
           </h1>
           <p className="max-w-[52ch] text-sm leading-[22px] text-muted">
-            La persona recibe un correo y entra con sus propias credenciales.
+            Le llega un correo para que cree su contraseña y entre con su propio acceso.
           </p>
         </div>
         <Link
           href={RUTA_ADMINISTRACION}
+          onClick={(event) => {
+            if (!hayCambios) return;
+            event.preventDefault();
+            setShowLeave(true);
+          }}
           className="text-sm font-medium leading-5 text-foreground underline-offset-4 hover:underline"
         >
           ‹ Volver a usuarios
@@ -211,12 +226,23 @@ export function NuevoUsuario() {
           isLoadingBranches={branchesQuery.isPending}
           formError={formError}
           onSubmit={enviar}
-          onCancel={() => router.push(RUTA_ADMINISTRACION)}
+          onCancel={salir}
           isSubmitting={invite.isPending}
-          submitLabel="Crear usuario"
+          submitLabel="Enviar invitación"
         />
         <MlRoleGuide items={ROLE_GUIDE_ITEMS} />
       </div>
+
+      <OrConfirmModal
+        isOpen={showLeave}
+        onClose={() => setShowLeave(false)}
+        onConfirm={() => router.push(RUTA_ADMINISTRACION)}
+        title="¿Salir sin guardar?"
+        description="Los cambios que hiciste no se van a guardar."
+        confirmLabel="Salir sin guardar"
+        cancelLabel="Seguir editando"
+        isDestructive
+      />
     </div>
   );
 }

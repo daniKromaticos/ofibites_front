@@ -5,7 +5,7 @@ const CONTRASENA_FALLBACK = "No pudimos actualizar la contraseña. Inténtalo de
 const DEMASIADOS_INTENTOS = "Hiciste demasiados intentos seguidos. Espera unos minutos y vuelve a intentar.";
 const SUBIR_FOTO_FALLBACK = "No pudimos guardar tu foto. Inténtalo de nuevo.";
 const QUITAR_FOTO_FALLBACK = "No pudimos quitar tu foto. Inténtalo de nuevo.";
-const NOTIFICACIONES_FALLBACK = "No pudimos guardar tus preferencias. Inténtalo de nuevo.";
+const NOTIFICACIONES_FALLBACK = "No pudimos guardar las preferencias. Inténtalo de nuevo.";
 
 /**
  * Mensaje de un error de `PATCH /auth/me`. Los 400 de validación llegan como array de mensajes por campo

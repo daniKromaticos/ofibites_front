@@ -142,6 +142,15 @@ export function dateOnlyFromApi(value: string | null | undefined): string | null
   return isDateOnly(date) ? date : null;
 }
 
+const COMPACT_MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+/** Fecha pura compacta de los avisos: "6 nov 2026" (o "6 nov" sin año). Con una fecha inválida devuelve "—". */
+export function formatDateOnlyCompact(date: string, withYear = true): string {
+  if (!isDateOnly(date)) return INVALID_DATE_LABEL;
+  const [year, month, day] = date.split("-").map(Number);
+  return `${day} ${COMPACT_MONTHS[month - 1]}${withYear ? ` ${year}` : ""}`;
+}
+
 /** Fecha pura larga del checkout: "Jueves 26 de septiembre". Con una fecha inválida devuelve "—". */
 export function formatDateOnlyLong(date: string): string {
   if (!isDateOnly(date)) return INVALID_DATE_LABEL;

@@ -42,7 +42,7 @@ export function OrAddressFormModal({
   typeOptions,
   title,
   description,
-  createSubmitLabel = "Guardar dirección",
+  createSubmitLabel = "Guardar sede",
   formError,
   isSubmitting = false,
   onSubmit,
@@ -82,13 +82,13 @@ export function OrAddressFormModal({
       <ModalContent>
         <ModalHeader className="flex flex-col gap-1 px-5 pb-0 pt-6 sm:px-7 sm:pt-7">
           <h2 className="font-display text-[22px] font-bold leading-7 text-foreground">
-            {title ?? (isCreate ? "Añadir sede" : "Editar sede")}
+            {title ?? (isCreate ? "Agregar sede" : "Editar sede")}
           </h2>
           <p className="text-xs font-normal leading-4 text-muted">
             {description ??
               (isCreate
-                ? "Esta dirección queda disponible para toda la empresa al armar un pedido."
-                : "Los cambios aplican a los pedidos nuevos. Los pedidos ya entregados conservan la dirección con la que salieron.")}
+                ? "Estará disponible para toda la empresa al hacer un pedido."
+                : "Los cambios se aplican a los pedidos nuevos. Los pedidos ya hechos conservan la dirección original.")}
           </p>
         </ModalHeader>
         <ModalBody className="gap-4 px-5 pb-0 pt-4 sm:px-7">
@@ -96,7 +96,7 @@ export function OrAddressFormModal({
           {formError && <MlFormAlert title="No pudimos guardar la sede.">{formError}</MlFormAlert>}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <AtInput {...campo("label")} label="Nombre de la sede" labelPlacement="outside-top" placeholder="Ej. Torre Principal" isRequired />
+            <AtInput {...campo("label")} label="Nombre de la sede" labelPlacement="outside-top" placeholder="Ej. Torre Principal" description="Es el nombre que verá el equipo al elegir dónde entregar." isRequired />
             <AtInput {...campo("city")} label="Ciudad" labelPlacement="outside-top" isRequired />
           </div>
           <AtInput
@@ -157,7 +157,7 @@ export function OrAddressFormModal({
             isDisabled={isSubmitting}
             classNames={{ label: "text-sm font-medium text-foreground" }}
           >
-            Marcar como sede principal
+            Usar como sede principal
           </AtSwitch>
         </ModalBody>
         <ModalFooter className="mt-4 flex-wrap items-center gap-3 border-t border-border-subtle px-5 pb-6 pt-4 sm:mx-7 sm:px-0 sm:pb-7">
